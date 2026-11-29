@@ -1084,7 +1084,7 @@ const TodaySchoolBrief = React.memo(function TodaySchoolBrief({ currentPlan, onJ
             {isWeekend ? `${dayData?.day || style.label}` : `Hoy`}
           </span>
           <span className="truncate sm:whitespace-normal">
-            {items.join("  ·  ")}
+            {renderFormattedText(items.join("  ·  "))}
           </span>
         </div>
         <button
@@ -1110,13 +1110,115 @@ const INITIAL_BOOKMARKS = [
 
 const INITIAL_WEEKLY_PLANS = [
   {
+    id: "plan-semana-30-nov-4-dic-2026",
+    weekTitle: "Semana del 30 de Noviembre al 4 de Diciembre",
+    academicYear: "2026/2027",
+    summary: "Operación Euro, actividades Constitución, reunión 60.º aniversario / por cursos y revisión ítems Infantil.",
+    publishedAt: "2026-11-30",
+    author: "Dirección & Jefatura de Estudios",
+    isCurrent: true,
+    createdAt: 1795996800000,
+    days: [
+      {
+        day: "Lunes",
+        date: "30 Nov",
+        items: [
+          "Inicio Operación Euro (hasta 21 dic)",
+          "Concurso decoración navideña (montaje 14–18 dic)"
+        ]
+      },
+      {
+        day: "Martes",
+        date: "1 Dic",
+        items: [
+          "Calefacción: avisar incidencias a Antonio"
+        ]
+      },
+      {
+        day: "Miércoles",
+        date: "2 Dic",
+        items: [
+          "Constitución: coordinar actividades ([Propuestas Infantil](https://docs.google.com/document/d/12r3qJ3KmXw2f3DuBKyN28V985YwQbtDkXZ0l8wxc8Co/edit?usp=sharing))"
+        ]
+      },
+      {
+        day: "Jueves",
+        date: "3 Dic",
+        items: [
+          "16:30h Comisión 60.º aniversario (con Javi) / Reunión por cursos",
+          "Infantil: revisar ítems Educamos ([Carpeta ítems](https://drive.google.com/drive/folders/1ef8LyT-vloqeOtaxkJ4gaAq5ZayPDml4?usp=sharing))"
+        ]
+      },
+      {
+        day: "Viernes",
+        date: "4 Dic",
+        items: [
+          "Celebración Día de la Constitución"
+        ]
+      }
+    ],
+    generalNotes: "Juntas 1.ª Ev. (saloncito): Mar 15 (1.º–3.º) · Mié 16 (4.º–6.º) · Jue 17 (Inf.). Festivales Navidad: 11–18 dic. Mar 22 dic: horario septiembre (sin extraescolares).",
+    fullEmailText: `Hola a todos:
+
+Comenzamos diciembre y con esto viene que pronto terminará el trimestre. Ha llegado el frío y la vuelta a la calefacción: si alguien ve que en alguna clase hace frío o demasiado calor decídselo a Antonio; en caso de no verle, al que no debéis decírselo nunca es a Pedro.
+
+OPERACIÓN EURO
+Esta semana ponemos en marcha la Operación Euro, que toma el relevo de la tradicional Operación Kilo. Susana López ya os ha explicado la campaña en Educamos y José Manuel Pulido os ha enviado las indicaciones para trabajarla en las tutorías.
+Los donativos se destinarán a Cáritas Parroquial, que los convertirá en tarjetas monedero para que las familias del barrio puedan elegir y comprar en un supermercado de la zona los alimentos que necesiten. Es una oportunidad para hablar con el alumnado de una solidaridad que respeta la dignidad y la capacidad de decisión de cada familia.
+El equipo de tutoría de 2.º de ESO, en coordinación con Pastoral, ha preparado materiales para trabajar la campaña en el aula. Os animo a aprovecharlos e implicar también a las familias. El lunes 21 de diciembre es el último día para recoger los donativos. Cada tutor o tutora recogerá lo aportado por su grupo y lo llevará a portería. Gracias por vuestra ayuda en estas semanas tan llenas.
+
+ACTIVIDADES POR EL DÍA DE LA CONSTITUCIÓN
+El equipo de Educación Infantil ha preparado varias actividades para celebrar el Día de la Constitución Española. Os dejo el documento con las propuestas y animo a los equipos de Primaria a echarles un vistazo y sumarse a alguna que encaje con su grupo: [Propuestas de Infantil para el Día de la Constitución](https://docs.google.com/document/d/12r3qJ3KmXw2f3DuBKyN28V985YwQbtDkXZ0l8wxc8Co/edit?usp=sharing)
+Si alguna os interesa, podéis poneros en contacto con las profesoras del curso de Infantil que vaya a realizarla y acordar qué parte podéis hacer juntos, según los horarios y las posibilidades de cada grupo. Si esta vez no os encaja, no pasa nada. Estoy seguro de que algún curso encontrará la ocasión de compartir una actividad. Estos ratos enriquecen mucho a los niños y nos ayudan a trabajar más cerca entre las dos etapas.
+
+REUNIÓN DEL JUEVES Y CIERRE DEL TRIMESTRE
+Este jueves, 3 de diciembre, quienes el curso pasado pedisteis formar parte de la comisión del 60.º aniversario os reuniréis con Javi a las 16:30. Él os indicará dónde será la reunión. Los demás nos reuniremos por cursos.
+A las profesoras de Infantil os pido que, durante la reunión del jueves, cada una compruebe en Educamos que tiene todos los ítems que necesita para evaluar. Si os falta alguno o veis algún error, comprobad primero que el ítem está actualizado y aparece correctamente en el documento de referencia. Después, enviadme un correo breve indicando qué ítem falta o qué hay que corregir, para que pueda dejarlo resuelto ese mismo jueves: [Carpeta de ítems de Infantil trimestre](https://drive.google.com/drive/folders/1ef8LyT-vloqeOtaxkJ4gaAq5ZayPDml4?usp=sharing)
+Es muy probable que esta sea la última reunión de equipos docentes del trimestre. Os animo a aprovecharla para revisar lo que queda pendiente y acordar cómo cerrar estas últimas semanas. En principio, el jueves 10 de diciembre se presentará el plan estratégico del año. La siguiente reunión será la de la junta de evaluación.
+
+JUNTAS DE LA PRIMERA EVALUACIÓN (TODAS EN EL SALONCITO)
+• Martes 15 de diciembre · 1.º a 3.º de Primaria, de 16:30 a 18:30.
+• Miércoles 16 de diciembre · 4.º a 6.º de Primaria, de 16:30 a 18:30.
+• Jueves 17 de diciembre · Educación Infantil, de 16:15 a 18:00.
+
+FESTIVALES Y ACTIVIDADES DE NAVIDAD
+• Viernes 11 de diciembre · Festival de 2.º de Primaria.
+• Lunes 14 de diciembre · Festival de 1.º de Primaria.
+• Martes 15 de diciembre · Festival de 3 años.
+• Miércoles 16 de diciembre · Festival de 4 años.
+• Jueves 17 de diciembre · Festival de 5 años.
+• Viernes 18 de diciembre · Festival de 3.º a 6.º de Primaria.
+• Lunes 21 de diciembre · Excursión al Retiro de 4.º B y C de Primaria.
+• Martes 22 de diciembre · Jornada Navideña y visita del Cartero Real en Infantil y Primaria.
+
+CONCURSO DE DECORACIÓN NAVIDEÑA
+Este año os propongo que cada curso prepare su propia decoración. Es bonito que el colegio respire Navidad y que, al recorrerlo, cada alumno pueda reconocer algo que ha ayudado a crear.
+La condición principal es que participe todo el curso y que cada alumno tenga un papel. A partir de ahí, tenéis total libertad creativa. Si os encaja con lo que estáis trabajando en clase, podéis aprovechar la actividad para valorar aprendizajes dentro de asignaturas como plástica.
+Cada curso se organizará con los recursos que tenga a su alcance y podrá pedir al alumnado que aporte los materiales que considere oportunos, ya sea para hacer un belén o para cualquier otra idea. La decoración tendrá que poder retirarse fácilmente cuando acabe la Navidad.
+La idea es que todo quede montado durante la semana del 14 al 18 de diciembre, para que podamos disfrutar de la decoración esos días. El lunes 21 por la tarde, el jurado recorrerá el colegio para ver las decoraciones y elegir a los ganadores. Lo formarán representantes del alumnado y concretaremos más adelante cómo seleccionarlos:
+• Los representantes de 4.º a 6.º de Primaria valorarán las decoraciones de Infantil.
+• Los representantes de Infantil valorarán las de 1.º a 3.º de Primaria.
+• Los representantes de 1.º a 3.º de Primaria valorarán las de 4.º a 6.º de Primaria.
+Habrá un curso ganador por categoría y cada ganador podrá elegir una salida para el tercer trimestre, entre las opciones que podamos organizar. También me gustaría que esa tarde aprovecháramos para visitar a los compañeros de otros cursos, enseñarles lo que hemos preparado y, si nos animamos, cantar algún villancico juntos.
+
+HORARIO DEL ÚLTIMO DÍA
+El martes 22, último día lectivo del trimestre, recuperamos la jornada de septiembre, con los horarios de 9:00 a 13:00 y de 8:45 a 12:45, según el grupo. El comedor será de 13:00 a 15:00 y ese día no habrá extraescolares ni al mediodía ni por la tarde. La semana que viene escribiré a las familias para recordarles los horarios y explicarles cómo se organizará el comedor ese día.
+
+REFLEXIÓN DEL EVANGELIO · ADVIENTO
+Para terminar, me gustaría quedarme con una palabra que Jesús repite en el Evangelio de este primer domingo de Adviento: «Velad». Al leerla, me he preguntado cuántas veces estoy delante de alguien y, sin embargo, mi atención ya está en lo siguiente. En el colegio es fácil que me pase. Mientras un niño intenta contarme algo, ya estoy pensando en ese mensaje que aún tengo que responder.
+Vivir atentos exige, a veces, quitar algo de en medio. Dejar el móvil boca abajo, cerrar un momento el ordenador o resistir la tentación de llenar cada silencio con una respuesta. Como profes, sabemos cuánto puede cambiar una conversación cuando un niño se da cuenta de que tiene tiempo para encontrar las palabras y decir lo que le pasa.
+El Adviento me recuerda que el Señor viene y que puedo pasar de largo si voy demasiado deprisa. Por eso, en estas semanas tan llenas, quiero hacerme una pregunta al terminar el día: ¿a quién he mirado hoy con la calma suficiente para descubrir algo que las prisas me habrían hecho pasar por alto? Quizá esa sea una manera sencilla de preparar la Navidad en el colegio: hacer sitio, de verdad, a quien tengo delante o en la clase junto a la mía...
+
+Os deseo una feliz semana y un buen comienzo de Adviento.`
+  },
+  {
     id: "plan-semana-23-27-nov-2026",
     weekTitle: "Semana del 23 al 27 de Noviembre",
     academicYear: "2026/2027",
     summary: "Talleres 5.º EP, Beti Jai (6.º), Educapop, Cross Escolar, Mis familias en el cole y Musical San Francisco.",
     publishedAt: "2026-11-23",
     author: "Dirección & Jefatura de Estudios",
-    isCurrent: true,
+    isCurrent: false,
     createdAt: 1795392000000,
     days: [
       {

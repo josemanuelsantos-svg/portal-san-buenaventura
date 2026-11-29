@@ -1,4 +1,4 @@
-const CACHE_NAME = 'portal-san-buenaventura-v43';
+const CACHE_NAME = 'portal-san-buenaventura-v44';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
