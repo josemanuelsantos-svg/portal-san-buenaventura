@@ -1110,13 +1110,99 @@ const INITIAL_BOOKMARKS = [
 
 const INITIAL_WEEKLY_PLANS = [
   {
+    id: "plan-semana-7-11-dic-2026",
+    weekTitle: "Semana del 7 al 11 de Diciembre",
+    academicYear: "2026/2027",
+    summary: "Educación vial 6.º EP, Fortea (2.º y 4.º), Retiro 4.º A, Plan Anual y Festival 2.º EP.",
+    publishedAt: "2026-12-08",
+    author: "Dirección & Jefatura de Estudios",
+    isCurrent: true,
+    createdAt: 1796688000000,
+    days: [
+      {
+        day: "Lunes",
+        date: "7 Dic",
+        items: [
+          "Día no lectivo"
+        ]
+      },
+      {
+        day: "Martes",
+        date: "8 Dic",
+        items: [
+          "Festivo · Inmaculada Concepción"
+        ]
+      },
+      {
+        day: "Miércoles",
+        date: "9 Dic",
+        items: [
+          "9:00–12:30h Educación vial · 6.º A y B (Álvaro y José)",
+          "11:00–12:00h Fortea · 2.º y 4.º EP (salón; relevo 11:45h)",
+          "Infantil: ítems cargados en Educamos"
+        ]
+      },
+      {
+        day: "Jueves",
+        date: "10 Dic",
+        items: [
+          "9:00–12:30h Educación vial · 6.º C (Pili y Dani)",
+          "Mañana: Salida al Retiro · 4.º A (Lorena y María V.)",
+          "Ensayo general prioritario 2.º EP",
+          "16:30–18:00h Reunión general · Plan Anual con Javi (saloncito)"
+        ]
+      },
+      {
+        day: "Viernes",
+        date: "11 Dic",
+        items: [
+          "9:15–10:30h Festival Navidad · 2.º EP (atentos a sustituciones)"
+        ]
+      }
+    ],
+    generalNotes: "Salidas 6.º y 4.º A: especialistas liberados cubren al tutor acompañante. Vídeo Inmaculada: [Juan Duns Escoto](https://www.youtube.com/watch?v=12d1GhYtp70).",
+    fullEmailText: `Hola a todos,
+
+Espero que hayáis disfrutado del puente. Esta semana tenemos solo tres días lectivos, pero vienen llenos de actividades. Os dejo la organización para que tengamos a mano los horarios, los acompañamientos y las sustituciones.
+
+EDUCACIÓN VIAL · 6.º DE PRIMARIA
+• Miércoles 9 de diciembre: salen 6.º A y 6.º B, acompañados por sus tutores, Álvaro Ortega y José M. Santos.
+• Jueves 10 de diciembre: sale 6.º C, acompañado por su tutora, Pili Pérez, y Daniel Asenjo.
+Los dos días saldrán del colegio a las 9:00 para coger el metro y estarán de vuelta a las 12:30. Si durante la salida tenéis clase con alguno de los grupos que está fuera, os pido que cubráis la clase que su tutor o tutora tenga asignada en esa misma sesión.
+
+FORTEA EN EL COLE · 2.º Y 4.º DE PRIMARIA
+El miércoles 9, de 11:00 a 12:00, tendremos esta actividad en el salón de actos. Al terminar el recreo, los grupos bajarán directamente al salón con el profesor que tenga clase con ellos a las 11:00, sin subir antes al aula.
+Como la actividad ocupa parte de dos sesiones, os pido especial atención al relevo de las 11:45. En ese momento, el profesor de cuarta hora se incorporará al salón de actos y acompañará al grupo hasta que termine la actividad.
+
+SALIDA AL RETIRO · 4.º A DE PRIMARIA
+El jueves 10 por la mañana, 4.º A irá al Retiro con Lorena, su tutora, y María Vázquez. El autocar recogerá al grupo directamente en el metro de Batán.
+Quienes tengáis clase con 4.º A durante la salida cubriréis la sesión que Lorena tenga asignada en ese momento y haréis el trabajo que os haya dejado indicado.
+
+FESTIVALES Y ENSAYOS GENERALES
+El viernes 11 comienza el primer festival con familias, el de 2.º de Primaria. Empezará entre las 9:15 y las 9:20, aproximadamente, y se prolongará hasta la hora del recreo. Los tutores estarán con sus grupos en el salón de actos durante el festival. A partir de ese día, os pido que estéis especialmente atentos a los horarios de sustituciones, porque con los festivales suele haber más cambios de lo habitual.
+Os recuerdo también que el ensayo general del día anterior al festival tiene prioridad sobre los ensayos ordinarios. Si el jueves coincide el ensayo general de 2.º con un ensayo de otro curso, tendrá preferencia el de 2.º y habrá que recolocar el otro turno.
+
+ÍTEMS DE EVALUACIÓN DE INFANTIL
+Mañana, miércoles 9, quedarán cargados en Educamos todos los cambios que me habéis indicado. En principio, ya os deberían aparecer todos los ítems que necesitáis para evaluar. Si al revisarlos seguís echando algo en falta o veis algún error, escribidme de nuevo y lo reviso.
+
+REUNIÓN DEL JUEVES
+El jueves 10, de 16:30 a 18:00, nos reuniremos todo el colegio en el saloncito. Javi nos presentará cómo se concreta el Plan Anual en el trabajo de este curso.
+En el correo de la semana que viene os dejaré el documento para que podáis ir rellenando las actas de las juntas de evaluación.
+
+VÍDEO · INMACULADA CONCEPCIÓN Y JUAN DUNS ESCOTO
+Para terminar, os comparto un [vídeo](https://www.youtube.com/watch?v=12d1GhYtp70) que he visto hoy, en la fiesta de la Inmaculada Concepción, y que me ha parecido muy interesante. Me ha gustado especialmente descubrir el papel del franciscano Juan Duns Escoto, cuya aportación teológica ayudó a comprender mejor la Inmaculada Concepción. Si tenéis un rato, creo que os gustará.
+
+¡Feliz semana a todos!
+Un abrazo,`
+  },
+  {
     id: "plan-semana-30-nov-4-dic-2026",
     weekTitle: "Semana del 30 de Noviembre al 4 de Diciembre",
     academicYear: "2026/2027",
     summary: "Operación Euro, actividades Constitución, reunión 60.º aniversario / por cursos y revisión ítems Infantil.",
     publishedAt: "2026-11-30",
     author: "Dirección & Jefatura de Estudios",
-    isCurrent: true,
+    isCurrent: false,
     createdAt: 1795996800000,
     days: [
       {
