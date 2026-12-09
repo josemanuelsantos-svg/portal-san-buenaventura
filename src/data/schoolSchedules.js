@@ -8831,14 +8831,26 @@ export function getInfantilPatioWeeksForMonth(year, monthIndex) {
     if (!currentWeekDays || dayIdx === 0) {
       if (currentWeekDays) weeks.push(currentWeekDays);
       currentWeekDays = [
-        { dayIdx: 0, dayName: "Lunes", date: null, turno: null },
-        { dayIdx: 1, dayName: "Martes", date: null, turno: null },
-        { dayIdx: 2, dayName: "Miércoles", date: null, turno: null },
-        { dayIdx: 3, dayName: "Jueves", date: null, turno: null },
-        { dayIdx: 4, dayName: "Viernes", date: null, turno: null }
+        { dayIdx: 0, dayName: "Lunes", date: null, turno: null, prevMonthPad: weeks.length === 0 && dayIdx > 0 },
+        { dayIdx: 1, dayName: "Martes", date: null, turno: null, prevMonthPad: weeks.length === 0 && dayIdx > 1 },
+        { dayIdx: 2, dayName: "Miércoles", date: null, turno: null, prevMonthPad: weeks.length === 0 && dayIdx > 2 },
+        { dayIdx: 3, dayName: "Jueves", date: null, turno: null, prevMonthPad: weeks.length === 0 && dayIdx > 3 },
+        { dayIdx: 4, dayName: "Viernes", date: null, turno: null, prevMonthPad: false }
       ];
     }
     const reason = getMadridNonTeachingReason(dt);
+    const isLongVacation = reason === "Vacaciones de Navidad" || reason === "Semana Santa";
+    if (isLongVacation) {
+      // Igual que en el cuadrante oficial: días de vacaciones quedan en blanco sin número
+      currentWeekDays[dayIdx] = {
+        dayIdx,
+        dayName: dayNames[dayIdx],
+        date: null,
+        turno: null,
+        vacaciones: true
+      };
+      continue;
+    }
     const turno = reason ? null : getInfantilPatioLetterForDate(dt);
     currentWeekDays[dayIdx] = {
       dayIdx,
@@ -8850,7 +8862,10 @@ export function getInfantilPatioWeeksForMonth(year, monthIndex) {
   }
   if (currentWeekDays) weeks.push(currentWeekDays);
 
-  return weeks.map((wDays, idx) => {
+  // Filtrar semanas íntegras de vacaciones sin ningún día lectivo/festivo puntual
+  const activeWeeks = weeks.filter(wDays => wDays.some(d => d.date !== null));
+
+  return activeWeeks.map((wDays, idx) => {
     const validDates = wDays.map(d => d.date).filter(Boolean);
     const firstD = validDates[0];
     const lastD = validDates[validDates.length - 1];

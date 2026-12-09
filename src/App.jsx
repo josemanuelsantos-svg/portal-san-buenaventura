@@ -2960,13 +2960,15 @@ export function App() {
   const [selectedInfantilPatioWeek, setSelectedInfantilPatioWeek] = useState(() => {
     const today = new Date();
     const d = today.getDate();
-    const m = today.getMonth();
-    if (m === 10) { // November
-      if (d <= 6) return 1;
-      if (d <= 13) return 2;
-      if (d <= 20) return 3;
-      if (d <= 27) return 4;
-      return 5;
+    // Buscar la semana del mes activo que contiene el día de hoy (o la más cercana si es fin de semana)
+    const exactWeek = INFANTIL_PATIO_WEEKS_NOVEMBER_2026.find(w =>
+      w.days.some(day => day.date === d)
+    );
+    if (exactWeek) return exactWeek.id;
+    for (let i = INFANTIL_PATIO_WEEKS_NOVEMBER_2026.length - 1; i >= 0; i--) {
+      const w = INFANTIL_PATIO_WEEKS_NOVEMBER_2026[i];
+      const firstDate = w.days.map(x => x.date).find(Boolean);
+      if (firstDate && d >= firstDate) return w.id;
     }
     return 1;
   });
@@ -6062,7 +6064,7 @@ export function App() {
                                     ? "bg-amber-100 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700 hover:bg-amber-200 shadow-xs"
                                     : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-200"
                                 }`}
-                                title="Ver cuadrante oficial de patios de Infantil (Mes Noviembre)"
+                                title="Ver cuadrante oficial de patios de Infantil del mes actual"
                               >
                                 <span>🛝 {INFANTIL_TUTOR_LETTERS[currentTeacher.id]
                                   ? `Patio: Turno Letra ${INFANTIL_TUTOR_LETTERS[currentTeacher.id]}`
@@ -9849,8 +9851,14 @@ export function App() {
         </ErrorBoundary>
       )}
 
-      {/* MODAL: CUADRANTE COMPLETO PATIOS INFANTIL (MES NOVIEMBRE) */}
-      {showInfantilPatioMonthGrid && (
+      {/* MODAL: CUADRANTE COMPLETO PATIOS INFANTIL (MES ACTUAL) */}
+      {showInfantilPatioMonthGrid && (() => {
+        const currentMonthTitle = [
+          "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+          "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+        ][nowDateObj.getMonth()] || "Diciembre";
+
+        return (
         <div
           className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md"
           role="dialog"
@@ -9858,17 +9866,17 @@ export function App() {
           onClick={() => setShowInfantilPatioMonthGrid(false)}
         >
           <div
-            className="w-full max-w-4xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-scale-up"
+            className="w-full max-w-4xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-scale-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 bg-gradient-to-r from-amber-600 via-amber-500 to-orange-600 text-white flex items-center justify-between gap-3">
+            <div className="px-5 py-3.5 bg-white dark:bg-slate-900 border-b border-stone-200 dark:border-slate-800 border-t-[3px] border-t-[#6D4C3D] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="text-2xl">🛝</span>
                 <div>
-                  <h3 className="font-extrabold text-base sm:text-lg leading-tight">
-                    Cuadrante Oficial · Turnos de Patio Infantil (Noviembre)
+                  <h3 className="font-extrabold text-base sm:text-lg text-stone-900 dark:text-white leading-tight">
+                    Cuadrante Oficial · Turnos de Patio Infantil ({currentMonthTitle})
                   </h3>
-                  <p className="text-[11px] text-amber-100 font-medium">
+                  <p className="text-[11px] text-stone-500 dark:text-slate-400 font-medium">
                     Letra A: 3A, 4A, 5A · Letra B: 3B, 4B, 5B · Letra C: 3C, 4C, 5C
                   </p>
                 </div>
@@ -9876,57 +9884,61 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setShowInfantilPatioMonthGrid(false)}
-                className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center font-bold text-sm transition cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 font-bold text-xs transition cursor-pointer"
               >
-                ✕
+                ✕ Cerrar
               </button>
             </div>
 
             <div className="p-4 sm:p-6 overflow-y-auto space-y-4">
-              <div className="overflow-x-auto rounded-2xl border border-slate-300 dark:border-slate-700 shadow-sm">
+              <div className="overflow-x-auto rounded-2xl border border-stone-300 dark:border-slate-700 shadow-sm">
                 <table className="w-full text-center border-collapse text-xs font-black">
                   <thead>
-                    <tr className="bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white border-b border-slate-300 dark:border-slate-700">
-                      <th colSpan={5} className="py-2 uppercase tracking-wider text-sm font-extrabold bg-slate-300 dark:bg-slate-700">
-                        Mes Noviembre
+                    <tr className="bg-stone-200 dark:bg-slate-800 text-stone-900 dark:text-white border-b border-stone-300 dark:border-slate-700">
+                      <th colSpan={5} className="py-2 tracking-wide text-sm font-extrabold bg-stone-200/90 dark:bg-slate-700">
+                        Mes {currentMonthTitle}
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-900">
+                  <tbody className="divide-y divide-stone-200 dark:divide-slate-700 bg-white dark:bg-slate-900">
                     {INFANTIL_PATIO_WEEKS_NOVEMBER_2026.map(w => (
                       <React.Fragment key={w.id}>
-                        <tr className="bg-slate-50 dark:bg-slate-950/80 text-slate-700 dark:text-slate-300 text-[11px] font-extrabold border-t border-slate-300 dark:border-slate-700">
+                        <tr className="bg-white dark:bg-slate-950/80 text-stone-800 dark:text-slate-200 text-[11px] font-bold border-t border-stone-300 dark:border-slate-700">
                           {w.days.map((d, dIdx) => (
-                            <td key={dIdx} className="py-1.5 px-2 border-r border-slate-200 dark:border-slate-800 last:border-r-0">
-                              {d.date ? `${d.dayName} ${d.date}` : "—"}
+                            <td key={dIdx} className="py-1.5 px-2 border-r border-stone-300 dark:border-slate-800 last:border-r-0">
+                              {d.date ? `${d.dayName} ${d.date}` : d.dayName}
                             </td>
                           ))}
                         </tr>
-                        <tr className="border-b border-slate-300 dark:border-slate-700">
+                        <tr className="border-b border-stone-300 dark:border-slate-700">
                           {w.days.map((d, dIdx) => {
-                            if (!d.date) {
-                              return <td key={dIdx} className="py-2.5 px-2 bg-slate-50 dark:bg-slate-950/40 text-slate-400 border-r border-slate-200 dark:border-slate-800 last:border-r-0">—</td>;
-                            }
-                            if (d.festivo) {
+                            if (d.festivo || d.prevMonthPad) {
                               return (
-                                <td key={dIdx} className="py-2.5 px-2 bg-rose-200 dark:bg-rose-950/70 text-rose-900 dark:text-rose-200 font-extrabold border-r border-slate-200 dark:border-slate-800 last:border-r-0">
-                                  Festivo
+                                <td key={dIdx} className="py-2.5 px-2 bg-rose-200/90 dark:bg-rose-950/70 text-rose-900 dark:text-rose-200 font-extrabold border-r border-stone-300 dark:border-slate-800 last:border-r-0">
+                                  &nbsp;
                                 </td>
                               );
                             }
-                            const teacherLetter = INFANTIL_TUTOR_LETTERS[selectedViewTeacherId] || null;
+                            if (!d.date) {
+                              return (
+                                <td key={dIdx} className="py-2.5 px-2 bg-white dark:bg-slate-950/40 text-stone-400 border-r border-stone-300 dark:border-slate-800 last:border-r-0">
+                                  &nbsp;
+                                </td>
+                              );
+                            }
+                            const teacherLetter = INFANTIL_TUTOR_LETTERS[selectedViewTeacherId] || INFANTIL_TUTOR_LETTERS[myTeacherId] || null;
                             const isTeacherTurn = teacherLetter && d.turno === teacherLetter;
                             const bgClass = d.turno === "A"
                               ? "bg-blue-500 text-white"
                               : d.turno === "B"
-                              ? "bg-yellow-400 text-slate-950"
+                              ? "bg-yellow-300 text-slate-950"
                               : "bg-emerald-500 text-white";
 
                             return (
-                              <td key={dIdx} className={`py-2.5 px-2 border-r border-slate-200 dark:border-slate-800 last:border-r-0 font-black ${bgClass} ${isTeacherTurn ? "ring-3 ring-inset ring-amber-400 relative" : ""}`}>
+                              <td key={dIdx} className={`py-2.5 px-2 border-r border-stone-300 dark:border-slate-800 last:border-r-0 font-black ${bgClass} ${isTeacherTurn ? "ring-2 ring-inset ring-stone-900/40 relative" : ""}`}>
                                 <div className="flex items-center justify-center gap-1">
                                   <span>{d.turno}</span>
-                                  {isTeacherTurn && <span title="¡Turno del docente seleccionado!">⭐</span>}
+                                  {isTeacherTurn && <span title="¡Tu turno de patio!">⭐</span>}
                                 </div>
                               </td>
                             );
@@ -9939,18 +9951,19 @@ export function App() {
               </div>
             </div>
 
-            <div className="px-5 py-3 bg-slate-100 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-700/60 flex justify-end">
+            <div className="px-5 py-3 bg-stone-50 dark:bg-slate-800/60 border-t border-stone-200 dark:border-slate-700/60 flex justify-end">
               <button
                 type="button"
                 onClick={() => setShowInfantilPatioMonthGrid(false)}
-                className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-stone-200 dark:bg-slate-700 text-stone-800 dark:text-slate-200 text-xs font-bold hover:bg-stone-300 dark:hover:bg-slate-600 transition cursor-pointer"
               >
                 Cerrar
               </button>
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* MODAL: CUADRANTE COMPLETO PATIOS Y FILAS PRIMARIA */}
       {showPrimariaPatioGrid && (
