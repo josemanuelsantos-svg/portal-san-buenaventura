@@ -1110,13 +1110,121 @@ const INITIAL_BOOKMARKS = [
 
 const INITIAL_WEEKLY_PLANS = [
   {
+    id: "plan-semana-14-18-dic-2026",
+    weekTitle: "Semana del 14 al 18 de Diciembre",
+    academicYear: "2026/2027",
+    summary: "Juntas de 1.ª evaluación, festivales de Navidad, boletines (viernes 12:30h), penitenciales y Operación Euro.",
+    publishedAt: "2026-12-14",
+    author: "Dirección & Jefatura de Estudios",
+    isCurrent: true,
+    createdAt: 1797206400000,
+    days: [
+      {
+        day: "Lunes",
+        date: "14 Dic",
+        items: [
+          "9:00–11:00h Festival Navidad · 1.º EP (ensayos desde 11:00h)",
+          "Actas de junta: [SanBuenActas](https://sanbuenactas.vercel.app/) (clave: SanBuena26)"
+        ]
+      },
+      {
+        day: "Martes",
+        date: "15 Dic",
+        items: [
+          "9:00–11:00h Festival Navidad · 3 años",
+          "Penitenciales (capilla): 9:00h 5.º EP · 9:45h 6.º EP",
+          "16:30h Junta 1.ª Ev. · 1.º, 2.º y 3.º EP (saloncito)"
+        ]
+      },
+      {
+        day: "Miércoles",
+        date: "16 Dic",
+        items: [
+          "8:20h Diez minutos con Dios (iglesia · toda la comunidad)",
+          "9:00–11:00h Festival Navidad · 4 años",
+          "16:30h Junta 1.ª Ev. · 4.º, 5.º y 6.º EP (saloncito)"
+        ]
+      },
+      {
+        day: "Jueves",
+        date: "17 Dic",
+        items: [
+          "9:00–11:00h Festival Navidad · 5 años",
+          "16:15h Junta 1.ª Ev. · Educación Infantil (saloncito)"
+        ]
+      },
+      {
+        day: "Viernes",
+        date: "18 Dic",
+        items: [
+          "Mañana: Festival Navidad · 3.º a 6.º EP (salón toda la mañana)",
+          "12:30h Publicación boletines Educamos (+ papel en Infantil)"
+        ]
+      }
+    ],
+    generalNotes: "Operación Euro: hasta lun 21 ([Info Cáritas](https://drive.google.com/file/d/1xLf-QcV6F_dDWdDfnahzuzWRpU1Xju0i/view?usp=drive_link)). Decoración navideña: jurado lun 21 tarde. Comida Navidad: inscribirse en portería.",
+    fullEmailText: `Buenos días, compañeros:
+
+Entramos en una semana de juntas de evaluación y festivales.
+
+JUNTAS DE EVALUACIÓN Y PUBLICACIÓN DE BOLETINES
+Todas las juntas serán en el saloncito:
+• Martes 15 de diciembre, a las 16:30 · 1.º, 2.º y 3.º de Primaria.
+• Miércoles 16 de diciembre, a las 16:30 · 4.º, 5.º y 6.º de Primaria.
+• Jueves 17 de diciembre, a las 16:15 · Toda Educación Infantil.
+
+Las calificaciones deben estar introducidas antes de la junta de cada curso. Los boletines de Infantil y Primaria se publicarán en Educamos el viernes 18 a las 12:30. Ese mismo viernes, en Infantil se las entregaremos también a las familias en papel junto con la explicación de los ítems.
+
+Para llevar las actas preparadas y agilizar las juntas, cada profe introducirá directamente su aportación en el acta del curso en cuestión. Así, los especialistas podrán recoger sus observaciones en el acta sin que el tutor tenga que recopilar los informes y trasladarlos al formulario. Al entrar, seleccionad vuestro perfil con vuestro nombre de usuario. La contraseña común es SanBuena26, con la S y la B mayúsculas y todo seguido. Cuando hayáis terminado, podéis descargar el acta en PDF para llevarla preparada para la lectura en la junta: [App Actas de Evaluación](https://sanbuenactas.vercel.app/) (la dejo en el portal igualmente enlazada).
+
+Os recuerdo que todos los comentarios deben estar puestos antes de la publicación de los boletines. Siempre que sea posible, los tutores escribiremos la valoración general en el apartado del tutor y los especialistas dejarán sus observaciones en sus asignaturas. Si hay algo concreto que señalar en una materia, como un aspecto que el alumno necesita mejorar, dejadlo también en esa asignatura, aunque seáis sus tutores. En el caso de Infantil, como ya se hiciera el curso pasado, no se pondrán las observaciones por cada ítem; se pondrán directamente en las observaciones finales como tutora.
+
+Desearles una feliz Navidad está fenomenal, y os pido que dediquemos un momento a escribir algo personal. A muchos niños les importa especialmente lo que les decimos ahí. Un avance que hayamos visto, algo que les reconozcamos o una orientación concreta para seguir mejorando pueden significar mucho. Si os ayuda, podéis dictar vuestras ideas a una herramienta de IA sin incluir nombres ni datos identificativos, y revisar después el texto para que refleje lo que queréis decir.
+
+FESTIVALES DE NAVIDAD Y ENSAYOS
+• Lunes 14 · 1.º de Primaria.
+• Martes 15 · 3 años.
+• Miércoles 16 · 4 años.
+• Jueves 17 · 5 años.
+• Viernes 18 · De 3.º a 6.º de Primaria.
+
+De lunes a jueves, el salón de actos estará ocupado aproximadamente de 9:00 a 11:00. A partir de las 11:00 se podrá utilizar para ensayar y tendrá prioridad el ensayo general del curso que celebre su festival al día siguiente. El viernes, el salón estará ocupado toda la mañana.
+Os pido que estéis especialmente atentos a las sustituciones en Calendar. Entre quienes estarán en la parte técnica y quienes tengan que acompañar a sus grupos a ensayar, habrá más cambios de lo habitual.
+
+OPERACIÓN EURO
+Entramos en la recta final de la campaña. Os animo a seguir motivando la participación y a dedicar un rato en clase a explicar el paso de la Operación Kilo a la Operación Euro. Gracias a las tarjetas monedero, las familias pueden elegir los alimentos que necesitan y hacer su compra con mayor autonomía. Os dejo de nuevo los datos que nos facilita Cáritas para trabajar la campaña con el alumnado. Recordad que el lunes 21 es el último día para recoger los donativos: [Información de Cáritas para trabajar en clase](https://drive.google.com/file/d/1xLf-QcV6F_dDWdDfnahzuzWRpU1Xju0i/view?usp=drive_link)
+
+CELEBRACIONES PENITENCIALES DE 5.º Y 6.º DE PRIMARIA
+El martes 15 de diciembre, los sacerdotes recibirán a los dos cursos en la capilla para este encuentro de Adviento, tal como os ha indicado Susana en Educamos:
+• 5.º de Primaria · 9:00.
+• 6.º de Primaria · 9:45.
+
+DIEZ MINUTOS CON DIOS PARA TODOS
+El miércoles 16 de diciembre, a las 8:20, tendremos un rato de oración en la iglesia del colegio con toda la comunidad educativa. Ojalá podamos coincidir muchos. Os animo también a recordar la invitación a las familias de vuestra tutoría para que puedan acompañarnos.
+
+CANCIONES CON ALMA Y JORNADA NAVIDEÑA
+A lo largo de la semana recibiremos información sobre Canciones con alma, la propuesta que están preparando 5.º y 6.º de Primaria dentro de Tejiendo Compromiso Social en Red para llenar de música y alegría estos últimos días de Adviento. También nos llegarán las actividades de la Jornada Navideña del martes 22. Estad atentos.
+
+CONCURSO DE DECORACIÓN NAVIDEÑA
+El lunes 21 por la tarde recorreremos el colegio para valorar las decoraciones. Habrá un curso ganador en cada una de las tres categorías: Infantil, de 1.º a 3.º de Primaria y de 4.º a 6.º de Primaria. La valoración y el premio son para el curso completo. Por ejemplo, si gana 5.º, el premio será para todo 5.º de Primaria y el curso podrá elegir una salida para el tercer trimestre entre las opciones que podamos organizar.
+
+COMIDA DE NAVIDAD
+Quienes vayáis a asistir, pasad por portería para inscribiros cuanto antes, tal como nos indicó Javi.
+
+REFLEXIÓN DEL EVANGELIO · TERCER DOMINGO DE ADVIENTO
+Para terminar, me quedo con la humildad de Juan en el Evangelio de este tercer domingo de Adviento. Cuando le preguntan quién es, se presenta como la voz que pide allanar el camino del Señor. Tiene muy clara su misión y pone su voz al servicio de alguien más. Me pregunto cuánto de nuestro trabajo como profes tiene que ver con eso. A veces allanamos el camino cuando hacemos una buena pregunta y sabemos esperar, cuando damos a un niño tiempo para intentar de nuevo lo que le cuesta o cuando celebramos que por fin se atreva a hacer por sí mismo algo que hasta entonces hacía con nosotros.
+En una semana en la que toca poner notas, me gusta recordar que hay una parte de nuestro trabajo que difícilmente cabe en un boletín. Está en esas veces en las que alguien se sintió capaz porque le dimos tiempo, confianza y espacio. Ahí encuentro el sentido de hacer por hacer y no hacer por ser. Poner el cuidado en lo que hacemos porque le hace bien a quien tenemos delante, incluso cuando ese gesto pasa desapercibido.
+
+¡Feliz semana a todos!`
+  },
+  {
     id: "plan-semana-7-11-dic-2026",
     weekTitle: "Semana del 7 al 11 de Diciembre",
     academicYear: "2026/2027",
     summary: "Educación vial 6.º EP, Fortea (2.º y 4.º), Retiro 4.º A, Plan Anual y Festival 2.º EP.",
     publishedAt: "2026-12-08",
     author: "Dirección & Jefatura de Estudios",
-    isCurrent: true,
+    isCurrent: false,
     createdAt: 1796688000000,
     days: [
       {
@@ -2420,6 +2528,15 @@ const SIDEBAR_SECTIONS = [
   {
     title: "Accesos Diarios & Gestión",
     items: [
+      {
+        id: "actas-evaluacion",
+        title: "Actas de Evaluación",
+        subtitle: "Juntas y descarga en PDF",
+        url: "https://sanbuenactas.vercel.app/",
+        icon: "ClipboardList",
+        color: "text-amber-800 bg-amber-50 border-amber-300 dark:text-amber-300 dark:bg-amber-500/20 dark:border-amber-500/30",
+        isNew: true
+      },
       {
         id: "comedor",
         title: "Comedor Escolar",
@@ -4462,8 +4579,8 @@ export function App() {
                               <div className="overflow-hidden">
                                 <div className="flex items-center gap-1.5">
                                   <span className="text-xs font-semibold block truncate leading-snug">{item.title}</span>
-                                  {item.pendingUrl && (
-                                    <span className="text-[9px] bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 font-bold px-1.5 py-0.2 rounded border border-indigo-200 dark:border-indigo-500/30 shrink-0">
+                                  {(item.pendingUrl || item.isNew) && (
+                                    <span className="text-[9px] bg-tau text-white font-extrabold px-1.5 py-0.2 rounded shrink-0">
                                       NUEVA
                                     </span>
                                   )}
