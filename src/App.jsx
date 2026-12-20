@@ -1110,13 +1110,130 @@ const INITIAL_BOOKMARKS = [
 
 const INITIAL_WEEKLY_PLANS = [
   {
+    id: "plan-semana-21-22-dic-2026",
+    weekTitle: "Semana del 21 al 22 de Diciembre · Cierre 1.er Trimestre",
+    academicYear: "2026/2027",
+    summary: "Tutores con su grupo ambos días. Retiro 4.º B/C, concurso decoración y preuvas (lun), Rey Mago, Jornada Navideña y comida del claustro (mar).",
+    publishedAt: "2026-12-21",
+    author: "Dirección & Jefatura de Estudios",
+    isCurrent: true,
+    createdAt: 1797811200000,
+    days: [
+      {
+        day: "Lunes",
+        date: "21 Dic",
+        items: [
+          "9:00–12:30h Salida al Retiro · 4.º B y C (Bea, Pedro Vega y Dani)",
+          "Recreo / 14:00h (Parking): Regalo de Navidad del colegio",
+          "Concurso decoración: visitas (mañana Inf. · 14:15h Prim.) · 15:00h Patio (villancicos, premios y preuvas)",
+          "Reparto materiales/desayunos AMPA · Entregar Operación Euro en portería"
+        ]
+      },
+      {
+        day: "Martes",
+        date: "22 Dic",
+        items: [
+          "9:00h Rey Mago · Inf., 1.º y 2.º (salón) · 10:00h Jornada Navideña · 11:30h Despedida en aulas",
+          "Jornada intensiva (sin extraescolares) · Comedor Inf. 12:45h / Prim. 13:00h",
+          "14:15h Oración, bendición Niños Jesús y comida de Navidad"
+        ]
+      },
+      {
+        day: "Miércoles",
+        date: "23 Dic",
+        items: [
+          "Vacaciones de Navidad"
+        ]
+      },
+      {
+        day: "Jueves",
+        date: "24 Dic",
+        items: [
+          "Vacaciones de Navidad · Nochebuena"
+        ]
+      },
+      {
+        day: "Viernes",
+        date: "25 Dic",
+        items: [
+          "Navidad"
+        ]
+      }
+    ],
+    generalNotes: "Cerrar y revisar actas 1.ª Ev. antes de vacaciones (NEAE y refuerzos 2.º trim.). 21–22 dic: Canciones con alma (5.º–6.º EP).",
+    fullEmailText: `Buenos días a todos:
+
+¡Llegamos a la última semana del trimestre! Y, aunque ya tenemos la Navidad prácticamente encima, todavía nos quedan un par de días bastante especiales para disfrutar con nuestros alumnos, compartir algunos momentos juntos y despedir este primer trimestre como se merece.
+
+LUNES 21 Y MARTES 22 – ORGANIZACIÓN GENERAL
+De cara a la organización de estos dos últimos días del trimestre, os recuerdo que tanto el lunes 21 como el martes 22 de diciembre los tutores permaneceremos con nuestros respectivos grupos durante toda la jornada escolar, salvo aquellas actividades que requieran una organización específica.
+
+SALIDA DE 4.º B Y 4.º C AL RETIRO
+El lunes, los alumnos de 4.º B y 4.º C de Educación Primaria realizarán una excursión al Parque del Retiro, acompañados por Bea, Pedro Vega y Dani.
+Saldrán del colegio para coger el autobús a las 9:00 h y, si todo transcurre según lo previsto, estarán de vuelta aproximadamente a las 12:30 h.
+
+REGALO DE NAVIDAD DEL COLEGIO
+El lunes 21, durante la hora del recreo y a las 14:00 h, estamos todos emplazados a pasar por el parking del colegio para recoger el regalo de Navidad que el centro ha preparado para nosotros.
+
+CONCURSO DE DECORACIÓN NAVIDEÑA – LUNES 21
+El lunes tendremos nuestro esperado concurso de decoración navideña, en el que podremos conocer el trabajo que han realizado los diferentes cursos durante estas últimas semanas.
+• Durante la mañana (Educación Infantil): los grupos de Infantil podrán pasar con total libertad por las clases de Primaria para visitar a sus compañeros, disfrutar de las decoraciones y elegir sus favoritas. En su caso, Infantil votará la decoración que más le guste entre los cursos de 1.º y 2.º de Primaria.
+• Durante la tarde (visitas entre cursos):
+  - A las 14:15 h: los alumnos de 1.º, 2.º y 3.º de Primaria visitarán las clases de 3.º, 4.º, 5.º y 6.º, para conocer sus decoraciones y elegir la que más les guste.
+  - Cuando termine la visita de los pequeños, los alumnos de 4.º, 5.º y 6.º de Primaria pasarán por las clases de Infantil, para disfrutar de sus decoraciones y elegir sus favoritas.
+• A las 15:00 h nos encontraremos todos directamente en el patio, tanto Infantil como Primaria, para compartir juntos un pequeño momento de celebración navideña. Allí pondremos villancicos, cantaremos todos juntos y terminaremos de recoger las votaciones de los diferentes cursos para conocer a los ganadores de nuestro concurso. Recordad que todos los alumnos pueden traer ese día panderetas y otros pequeños instrumentos u objetos musicales navideños.
+Después anunciaremos los cursos ganadores y haremos entrega de los premios. Y, para terminar, celebraremos nuestras particulares preuvas navideñas, esta vez con gusanitos. Reuniremos a todos los niños y compartiremos este pequeño momento juntos para despedir el trimestre con alegría.
+
+MARTES 22 DE DICIEMBRE – JORNADA NAVIDEÑA
+El martes tendremos nuestro último día de colegio antes de las vacaciones, con una jornada especial que comenzará desde primera hora:
+• 9:00 h – Visita del Rey Mago y sus pajes: los alumnos de Educación Infantil, 1.º y 2.º de Primaria recibirán la visita del Rey Mago y sus pajes en el Salón de Actos.
+  - 1.º y 2.º de Primaria: según vayan llegando al colegio, bajarán directamente al Salón de Actos.
+  - Educación Infantil: a las 9:00 h nos encontraremos también directamente en el Salón de Actos.
+  - Los niños podrán llevar sus cartas para entregárselas personalmente al Rey Mago.
+• 10:00 h – Jornada navideña: a partir de las 10:00 h comenzaremos con las actividades de nuestra jornada navideña. Toda la organización, distribución y explicación de las diferentes actividades la tenéis recogida en el correo que nos envió Susana, por lo que os pido que lo reviséis para tener claro el desarrollo de la mañana.
+• Materiales y desayuno de la AMPA: mañana, lunes 21, se repartirán las fotocopias necesarias para los talleres de la Jornada Navideña, así como los desayunos preparados por la AMPA. Se dejarán en la clase de los hermanos pequeños y, a partir de ahí, cada uno podrá organizar cómo y cuándo tomar el desayuno con su grupo. Además, mañana enviaremos un nuevo correo recordando las agrupaciones y los horarios de las diferentes actividades para que todos tengamos clara la organización.
+• 11:30 h – Despedida con nuestros grupos: volveremos cada tutor con su grupo para terminar de recoger las cosas del trimestre y disfrutar de un último ratito juntos (amigo invisible, juegos, pequeño almuerzo o compartir este último momento antes de vacaciones).
+
+MARTES 22 – ORGANIZACIÓN DEL COMEDOR
+Este último día tendremos también un horario especial de comedor:
+• Educación Infantil (12:45 a 15:00 h) · Primer turno de profesores (12:45 a 13:45 h): Nuria, Gema, Alejandra, Cristina y Paula.
+• Educación Primaria (13:00 a 15:00 h) · Primer turno de profesores (13:00 a 14:00 h): David, Rubén, Dani, Julia y Pedro.
+Una vez finalizado este primer turno, los monitores de comedor se harán cargo de la organización y atención de los alumnos hasta que termine el servicio, previsto para las 15:00 h.
+
+MARTES 22 – ORACIÓN Y ENCUENTRO DE NAVIDAD
+Como nos comentó Javi, en principio estamos convocados el martes a las 14:15 h para compartir nuestra oración de Navidad y el posterior cóctel/comida navideña.
+Antes de la comida tendremos también un momento muy especial: la bendición de los Niños Jesús de nuestros belenes. Por ello, quien quiera puede traer el Niño Jesús del belén de su casa para que sea bendecido durante ese encuentro. Será una bonita manera de compartir también este pequeño gesto que nos ayuda a recordar el verdadero sentido de la Navidad.
+
+OPERACIÓN EURO
+Os recuerdo que el dinero recaudado durante la Operación Euro deberá entregarse en portería antes del martes 22 de diciembre. Por favor, intentemos dejarlo todo recogido y entregado para poder cerrar también esta iniciativa antes de las vacaciones.
+
+6 MESES, 6 CAUSAS – CANCIONES CON ALMA
+Durante los días 21 y 22 de diciembre sonarán en nuestro colegio nuestras Canciones con alma, unos villancicos interpretados por los alumnos de 5.º y 6.º de Educación Primaria y dedicados especialmente a las personas mayores de nuestro barrio. Con este pequeño gesto nos sumamos a la propuesta «6 meses, 6 causas», compartiendo con nuestros mayores un poquito del cariño, la alegría y la ilusión de nuestros alumnos.
+
+CIERRE DE LAS ACTAS DE EVALUACIÓN DEL PRIMER TRIMESTRE
+Antes de marcharnos de vacaciones, os pido también que dejemos completamente cerradas y revisadas todas las actas de evaluación.
+Es importante que dediquemos unos minutos a comprobar que toda la información está correctamente recogida, especialmente en lo referente a los alumnos con necesidades educativas y su correcta ubicación o clasificación. Si detectáis cualquier error, incoherencia o algo que consideréis que debemos modificar, por favor, hacédmelo saber para que podamos revisarlo.
+Además, es fundamental que queden perfectamente identificados los alumnos que van a recibir refuerzo educativo durante el segundo trimestre. Necesitamos que esta información esté clara para poder organizar adecuadamente los apoyos a nuestra vuelta.
+Por tanto, os pido que antes de terminar el trimestre todas las actas estén completamente revisadas y finalizadas. Recordad que, cuando pulsamos «Guardar y aceptar», estamos confirmando que toda la información es correcta y que hemos realizado las comprobaciones necesarias.
+
+REFLEXIÓN DEL EVANGELIO · CUARTO DOMINGO DE ADVIENTO
+Hoy, en este cuarto domingo de Adviento, el Evangelio nos recuerda cómo Dios se hace presente en nuestra historia de una manera inesperada, a través de la sencillez y la confianza de quienes están dispuestos a acogerlo.
+Y creo que hay algo muy bonito en esto. Dios podría haber elegido llegar al mundo de cualquier manera, naciendo en un palacio, rodeado de comodidades y sin ninguna dificultad. Pero eligió venir al mundo en medio de la sencillez, las dificultades y hasta de cierto caos. Lo más extraordinario de nuestra historia comenzó de la manera más sencilla y, seguramente, más caótica posible.
+Durante estas semanas hemos preparado festivales, decorado nuestras clases, organizado actividades y dedicado muchísimo tiempo a intentar que nuestros alumnos vivan una Navidad especial. Y todo eso está fenomenal, pero no deberíamos olvidar que lo verdaderamente importante de nuestro trabajo muchas veces sucede en cosas que apenas se ven.
+Quizá sea esa una de las enseñanzas más bonitas de estos días: que no necesitamos grandes escenarios ni que todo salga perfecto para hacer cosas verdaderamente importantes. Muchas veces basta con estar, acompañar, cuidar y conseguir que alguien se sienta un poquito más querido.
+Al final, la Navidad no consiste tanto en preparar cosas bonitas como en conseguir que las personas que tenemos cerca se sientan queridas. Y ojalá seamos capaces de no olvidarlo cuando volvamos en enero y las prisas, las reuniones y las obligaciones recuperen su sitio.
+Que estos días podamos disfrutar de nuestras familias, descansar de verdad y dedicar tiempo a las personas que más queremos.
+
+¡Feliz semana a todos!`
+  },
+  {
     id: "plan-semana-14-18-dic-2026",
     weekTitle: "Semana del 14 al 18 de Diciembre",
     academicYear: "2026/2027",
     summary: "Juntas de 1.ª evaluación, festivales de Navidad, boletines (viernes 12:30h), penitenciales y Operación Euro.",
     publishedAt: "2026-12-14",
     author: "Dirección & Jefatura de Estudios",
-    isCurrent: true,
+    isCurrent: false,
     createdAt: 1797206400000,
     days: [
       {
