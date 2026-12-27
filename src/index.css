@@ -83,6 +83,46 @@
   padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
 }
 
+/* ==========================================================================
+   MODO IMPRESIÓN / EXPORTACIÓN PDF A4 LIMPIA (PROGRAMACIÓN Y CIRCULAR)
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  html, body {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    font-size: 12pt !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  header,
+  aside,
+  #calendario-escolar,
+  .md\:hidden.fixed,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  main > section:not(#programacion-semanal) {
+    display: none !important;
+  }
+  #programacion-semanal {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  #programacion-semanal button,
+  #programacion-semanal select {
+    display: none !important;
+  }
+}
+
 /* Glassmorphism & Micro-animations */
 .glass-panel {
   background: rgba(15, 23, 42, 0.65);

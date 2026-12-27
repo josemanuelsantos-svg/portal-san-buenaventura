@@ -23,12 +23,23 @@ export default {
         },
         sanfrancisco: {
           gold: '#D4AF37',
-          brown: '#5C3A21',
+          brown: '#6D4C3D',
           navy: '#0A192F',
+        },
+        tau: {
+          50: '#FAF7F5',
+          100: '#F6F1EE',
+          200: '#E8DCD5',
+          500: '#8C624F',
+          600: '#6D4C3D',
+          700: '#563B2F',
+          800: '#422D24',
+          900: '#2E1F19',
         }
       },
       fontFamily: {
         sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+        display: ['Outfit', 'Plus Jakarta Sans', 'sans-serif'],
       },
       boxShadow: {
         'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.15)',

@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#4338CA",
-  "theme_color": "#4338CA",
+  "background_color": "#FAF9F7",
+  "theme_color": "#6D4C3D",
   "categories": ["education", "productivity"],
   "icons": [
     {
@@ -43,6 +43,13 @@
     }
   ],
   "shortcuts": [
+    {
+      "name": "Actas de Evaluación",
+      "short_name": "Actas",
+      "description": "Rellenar actas de juntas y descargar PDF",
+      "url": "https://sanbuenactas.vercel.app/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
     {
       "name": "Comedor Escolar",
       "short_name": "Comedor",
