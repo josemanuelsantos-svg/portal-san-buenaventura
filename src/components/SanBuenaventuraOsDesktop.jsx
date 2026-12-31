@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Search,
   Sun,
@@ -8,11 +8,9 @@ import {
   BookOpen,
   FolderOpen,
   Bell,
+  BellRing,
   Plus,
   X,
-  Minus,
-  Maximize2,
-  Minimize2,
   ExternalLink,
   RefreshCw,
   KeyRound,
@@ -37,6 +35,7 @@ import {
   Shield,
   Zap,
   FileText,
+  FileSpreadsheet,
   Award,
   Target,
   DoorOpen,
@@ -47,14 +46,24 @@ import {
   ArrowLeftRight,
   Radio,
   Presentation,
-  Home,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Star,
+  Globe,
+  Share2,
+  Printer,
+  ChevronRight,
+  Maximize2,
+  ArrowUpRight,
 } from 'lucide-react';
 import { supabase } from '../services/supabaseClient';
 import {
   signInWithSchoolGoogle,
   signOutSchool,
   resolveOsUser,
+  consumeOAuthErrorFromUrl,
   getSsoLaunchUrl,
+  launchSsoApp,
   fetchWorkspaceDay,
   fetchOsNotices,
   publishOsNotice,
@@ -62,10 +71,15 @@ import {
 import { OS_DOMAINS, OS_APPS_CATALOG, filterAppsForUser } from '../data/osAppsCatalog';
 import {
   SCHOOL_TEACHERS,
-  SCHOOL_CLASSROOMS,
   TEACHER_SCHEDULES,
   SCHEDULE_PERIOD_COLUMNS,
   SCHEDULE_PERIOD_COLUMNS_INFANTIL,
+  DANIEL_ASENJO_CUSTOM_TIMETABLE,
+  getSupportForSession,
+  formatSupportText,
+  getInfantilPatioInfo,
+  getPrimariaPatioInfo,
+  getMadridNonTeachingReason,
 } from '../data/schoolSchedules';
 
 const ICON_MAP = {
@@ -85,6 +99,7 @@ const ICON_MAP = {
   Shield,
   Zap,
   FileText,
+  FileSpreadsheet,
   Award,
   Target,
   DoorOpen,
@@ -92,85 +107,164 @@ const ICON_MAP = {
   Shirt,
   Landmark,
   Sun,
+  Clock,
+  FolderOpen,
+  Globe,
+  ArrowLeftRight,
 };
 
-function AppIcon({ name, className = 'w-5 h-5' }) {
+function AppGlyph({ name, className = 'w-4 h-4' }) {
   const Comp = ICON_MAP[name] || LayoutGrid;
   return <Comp className={className} />;
+}
+
+const WEEKDAYS_SHORT = ['L', 'M', 'X', 'J', 'V'];
+const WEEKDAYS_FULL = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+
+function shortAula(aula = '') {
+  return String(aula)
+    .replace('Educación Infantil', 'EI')
+    .replace('Infantil', 'EI')
+    .replace('Primaria', 'EP')
+    .replace(' años ', '')
+    .trim();
+}
+
+function shortSubject(subj = '') {
+  return String(subj)
+    .replace('Lengua Castellana y Literatura', 'Lengua')
+    .replace('Conocimiento del Medio', 'Cono. Medio')
+    .replace('Educación Física', 'Ed. Física')
+    .replace('Valores Cívicos y Éticos', 'Valores')
+    .trim();
+}
+
+function parseTimeRangeToMinutes(shortTime = '') {
+  // Formats like "09:00-09:45" or "9:00 - 9:45"
+  const m = String(shortTime).match(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  return {
+    start: Number(m[1]) * 60 + Number(m[2]),
+    end: Number(m[3]) * 60 + Number(m[4]),
+  };
 }
 
 export default function SanBuenaventuraOsDesktop({
   myTeacherId,
   onSelectTeacherId,
   onUserResolved,
-  onOpenRadar,
-  onOpenSubstitutions,
-  onOpenClassroomKit,
-  onOpenTeacherSchedule,
-  onOpenClassroomView,
-  rainModeToday,
+  // Calendar state from App.jsx
+  activeCalendarSrc,
+  activeCalTab,
+  onSelectCalTab,
+  calViewMode,
+  onSelectCalViewMode,
+  calendarExternalUrl,
+  // Weekly plans & notices from App.jsx
+  weeklyPlans = [],
+  selectedWeekId,
+  onSelectWeekId,
+  renderEditorialEmailFn,
+  onShareWhatsApp,
+  portalNotices = [],
+  urgentNotice = null,
+  onOpenPortalAdmin,
+  // Live helpers & modals from App.jsx
+  activeDayForSchedule = 0,
+  currentWeekdayIdx = -1,
+  livePeriodIdNow = '',
+  rainModeToday = false,
   onToggleRainMode,
-  isDark,
+  onOpenRainProtocol,
+  getRainProtocolForTeacherFn,
+  onOpenInfantilPatios,
+  onOpenPrimariaPatios,
+  smartAlertsEnabled = false,
+  onToggleSmartAlerts,
+  onOpenCommandPalette,
+  // Inline heavy spaces from App.jsx
+  activeSpace,
+  onChangeSpace,
+  onRadarSlotRef,
+  onAulaSlotRef,
+  onJumpToTeacherMatrix,
+  onJumpToSubstitutions,
+  // Theme & escape hatch
+  isDark = false,
   onToggleDark,
   onSwitchToClassic,
 }) {
-  // Identity & Workspace state
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [osUser, setOsUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [authError, setAuthError] = useState('');
+  const [authError, setAuthError] = useState(() => consumeOAuthErrorFromUrl() || '');
+  const [toast, setToast] = useState('');
+  const [now, setNow] = useState(() => new Date());
+
+  // Inspector right column tab in "Mi Día"
+  const [inspectorTab, setInspectorTab] = useState('hoy'); // 'hoy' | 'workspace' | 'favoritos'
+  const [previewDayIdx, setPreviewDayIdx] = useState(activeDayForSchedule);
+
+  // Apps directory state
+  const [selectedDomain, setSelectedDomain] = useState('all');
+  const [appQuery, setAppQuery] = useState('');
+  const [pinnedAppIds, setPinnedAppIds] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sb_os_pinned_apps') || 'null');
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+    } catch {
+      // ignore
+    }
+    return OS_APPS_CATALOG.filter((a) => a.defaultPinned).map((a) => a.id);
+  });
+  const [embeddedApp, setEmbeddedApp] = useState(null); // { app, url, ssoMode }
+
+  // Space 3 (Programación) email mode
+  const [editorialMode, setEditorialMode] = useState(true);
+  const [stageOnlyFilter, setStageOnlyFilter] = useState(false);
+
+  // Workspace + Supabase notices
   const [workspaceData, setWorkspaceData] = useState(null);
   const [workspaceLoading, setWorkspaceLoading] = useState(false);
-
-  // Authenticated notices (Supabase)
-  const [notices, setNotices] = useState([]);
-  const [showNoticeForm, setShowNoticeForm] = useState(false);
+  const [osNotices, setOsNotices] = useState([]);
+  const [composerOpen, setComposerOpen] = useState(false);
   const [noticeTitle, setNoticeTitle] = useState('');
   const [noticeBody, setNoticeBody] = useState('');
   const [noticeStage, setNoticeStage] = useState('all');
   const [savingNotice, setSavingNotice] = useState(false);
 
-  // OS UI state
-  const [now, setNow] = useState(() => new Date());
-  const [selectedDomain, setSelectedDomain] = useState('all');
-  const [spotlightOpen, setSpotlightOpen] = useState(false);
-  const [spotlightQuery, setSpotlightQuery] = useState('');
-  const [toast, setToast] = useState('');
-  const spotlightInputRef = useRef(null);
-
-  // Multi-Window OS App Manager
-  // Each window: { id, app, url, ssoMode, minimized, maximized, reloadKey }
-  const [openWindows, setOpenWindows] = useState([]);
-  const [activeWindowId, setActiveWindowId] = useState(null);
-
-  // Live clock
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 30000);
+    setPreviewDayIdx(activeDayForSchedule);
+  }, [activeDayForSchedule]);
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 20000);
     return () => clearInterval(t);
   }, []);
 
-  // Global Cmd+K / Ctrl+K Spotlight shortcut
+  // Keyboard shortcuts 1..5 for spaces & [ for sidebar collapse
   useEffect(() => {
-    const onKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setSpotlightOpen((prev) => !prev);
-      } else if (e.key === 'Escape' && spotlightOpen) {
-        setSpotlightOpen(false);
-      }
+    const onKey = (e) => {
+      const tag = document.activeElement?.tagName;
+      const editable =
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        document.activeElement?.isContentEditable;
+      if (editable || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === '1') onChangeSpace('midia');
+      else if (e.key === '2') onChangeSpace('radar');
+      else if (e.key === '3') onChangeSpace('programacion');
+      else if (e.key === '4') onChangeSpace('apps');
+      else if (e.key === '5') onChangeSpace('aula');
+      else if (e.key === '[') setSidebarCollapsed((v) => !v);
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [spotlightOpen]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onChangeSpace]);
 
-  useEffect(() => {
-    if (spotlightOpen) {
-      setTimeout(() => spotlightInputRef.current?.focus(), 40);
-    } else {
-      setSpotlightQuery('');
-    }
-  }, [spotlightOpen]);
-
-  // Hydrate Supabase Google Workspace session
+  // Hydrate Supabase session
   useEffect(() => {
     let mounted = true;
     async function hydrate(session) {
@@ -183,7 +277,6 @@ export default function SanBuenaventuraOsDesktop({
         return;
       }
       try {
-        setAuthError('');
         const resolved = await resolveOsUser(session);
         if (mounted) {
           setOsUser(resolved);
@@ -192,7 +285,7 @@ export default function SanBuenaventuraOsDesktop({
         }
       } catch (err) {
         if (mounted) {
-          setAuthError(err.message || 'Solo se permite acceso con cuentas @sanbuenaventura.org.');
+          setAuthError(err.message || 'Acceso restringido a @sanbuenaventura.org.');
           setOsUser(null);
           setAuthLoading(false);
           onUserResolved?.(null);
@@ -208,14 +301,13 @@ export default function SanBuenaventuraOsDesktop({
     };
   }, []);
 
-  // Fetch Workspace + Notices once signed in
   useEffect(() => {
     if (!osUser) {
       setWorkspaceData(null);
-      setNotices([]);
+      setOsNotices([]);
       return;
     }
-    fetchOsNotices().then(setNotices);
+    fetchOsNotices().then(setOsNotices);
     if (osUser.providerToken) {
       setWorkspaceLoading(true);
       fetchWorkspaceDay(osUser)
@@ -224,181 +316,218 @@ export default function SanBuenaventuraOsDesktop({
     }
   }, [osUser?.id, osUser?.providerToken]);
 
-  const showToast = (msg) => {
+  const notify = (msg) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 3800);
+    setTimeout(() => setToast(''), 3500);
   };
 
-  // Current teacher profile (matched via Google SSO or manual selector)
+  const togglePinApp = (appId, e) => {
+    e?.stopPropagation();
+    setPinnedAppIds((prev) => {
+      const next = prev.includes(appId) ? prev.filter((x) => x !== appId) : [...prev, appId];
+      try {
+        localStorage.setItem('sb_os_pinned_apps', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  // Active teacher resolution
   const activeTeacher = useMemo(() => {
     const id = osUser?.teacherId || myTeacherId;
     return SCHOOL_TEACHERS.find((t) => t.id === id) || null;
   }, [osUser?.teacherId, myTeacherId]);
 
-  const firstName = useMemo(() => {
-    if (osUser?.name) return osUser.name.split(' ')[0];
-    if (activeTeacher?.name) return activeTeacher.name.split(' ')[0];
-    return 'Claustro';
-  }, [osUser, activeTeacher]);
-
-  const greeting = useMemo(() => {
-    const h = now.getHours();
-    if (h < 13) return 'Buenos días';
-    if (h < 20) return 'Buenas tardes';
-    return 'Buenas noches';
+  const nonTeachingReason = useMemo(() => {
+    try {
+      return getMadridNonTeachingReason ? getMadridNonTeachingReason(now) : null;
+    } catch {
+      return null;
+    }
   }, [now]);
 
-  const formattedDate = useMemo(
-    () =>
-      now.toLocaleDateString('es-ES', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-      }),
-    [now]
-  );
-
-  const formattedTime = useMemo(
-    () => now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
-    [now]
-  );
-
-  // Today's teaching sessions for active teacher
-  const todaySessions = useMemo(() => {
-    if (!activeTeacher) return [];
-    const jsDay = now.getDay(); // 1..5
-    const dayIdx = jsDay >= 1 && jsDay <= 5 ? jsDay - 1 : 0;
-    const sched = TEACHER_SCHEDULES[activeTeacher.id]?.[dayIdx] || {};
-    const cols =
-      activeTeacher.stage === 'Infantil'
-        ? SCHEDULE_PERIOD_COLUMNS_INFANTIL
-        : SCHEDULE_PERIOD_COLUMNS;
-
-    return cols
-      .map((col) => {
-        const raw = sched[col.id];
-        if (!raw) return null;
-        const label =
-          typeof raw === 'string'
-            ? raw
-            : [raw.subject || raw.label || raw.text, raw.room || raw.group || raw.classroom]
-                .filter(Boolean)
-                .join(' · ');
-        if (!label) return null;
-        return {
-          id: col.id,
-          time: col.time || col.label || col.id,
-          label,
-        };
-      })
-      .filter(Boolean);
+  // Patio badge calculation (100% faithful to Portal logic)
+  const patioBadge = useMemo(() => {
+    if (!activeTeacher) return null;
+    if (activeTeacher.id === 'dasenjo') {
+      return { text: 'Patio asignado', active: true, tone: 'amber' };
+    }
+    if (activeTeacher.id === 'mvazquez') {
+      return { text: 'Turno Patio activo', active: true, tone: 'rose' };
+    }
+    if (activeTeacher.stage === 'Infantil') {
+      const info = getInfantilPatioInfo(activeTeacher.id, now);
+      if (info?.isInfantilTutor) {
+        return info.hasDutyToday
+          ? { text: `Hoy Patio · Turno ${info.teacherLetter}`, active: true, tone: 'emerald' }
+          : { text: `Patio · Turno ${info.teacherLetter}`, active: false, tone: 'neutral' };
+      }
+    } else {
+      const prim = getPrimariaPatioInfo(activeTeacher.id, now);
+      if (prim?.hasPatioAssigned) {
+        return prim.hasDutyToday
+          ? { text: `Hoy Fila y Patio · ${prim.assignment.space}`, active: true, tone: 'emerald' }
+          : {
+              text: `Patio ${prim.assignment.dayName} · ${prim.assignment.space}`,
+              active: false,
+              tone: 'neutral',
+            };
+      }
+    }
+    return null;
   }, [activeTeacher, now]);
 
-  // Visible apps for user
-  const visibleApps = useMemo(() => {
-    const list = filterAppsForUser(osUser);
-    if (selectedDomain === 'all') return list;
-    return list.filter((a) => a.domain === selectedDomain);
-  }, [osUser, selectedDomain]);
+  const rainInfo = useMemo(() => {
+    if (!rainModeToday || !activeTeacher || !getRainProtocolForTeacherFn) return null;
+    return getRainProtocolForTeacherFn(activeTeacher);
+  }, [rainModeToday, activeTeacher, getRainProtocolForTeacherFn]);
 
-  // Launch an app inside an OS Window (or external tab if non-embeddable)
-  const openAppInOs = async (app, forceExternal = false) => {
-    setSpotlightOpen(false);
-    const { url, mode } = await getSsoLaunchUrl(app, osUser);
-    if (!url) return;
+  // Detailed sessions for previewDayIdx + live countdown calculation
+  const { daySlots, liveSummary } = useMemo(() => {
+    if (!activeTeacher) return { daySlots: [], liveSummary: null };
 
-    if (mode === 'sso') {
-      showToast(`Acceso SSO sin contraseña activado para ${app.name}`);
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    const isRealToday =
+      !nonTeachingReason &&
+      currentWeekdayIdx >= 0 &&
+      currentWeekdayIdx <= 4 &&
+      currentWeekdayIdx === previewDayIdx;
+
+    if (activeTeacher.id === 'dasenjo') {
+      const raw = DANIEL_ASENJO_CUSTOM_TIMETABLE[String(previewDayIdx)] || [];
+      const mapped = raw.map((ses, idx) => {
+        const [sH, sM] = ses.start.split(':').map(Number);
+        const [eH, eM] = ses.end.split(':').map(Number);
+        const start = sH * 60 + sM;
+        const end = eH * 60 + eM;
+        const isNow = isRealToday && nowMins >= start && nowMins < end;
+        return {
+          id: `da-${idx}`,
+          order: `${idx + 1}.ª`,
+          time: ses.time,
+          start,
+          end,
+          type: 'L',
+          aula: shortAula(ses.aula),
+          subject: shortSubject(ses.materia),
+          support: ses.studentsShort || ses.students || '',
+          isNow,
+        };
+      });
+      const current = mapped.find((s) => s.isNow);
+      const next = isRealToday ? mapped.find((s) => s.start > nowMins) : null;
+      return {
+        daySlots: mapped,
+        liveSummary: current
+          ? {
+              state: 'live',
+              label: `${current.subject} · ${current.aula}`,
+              minsLeft: current.end - nowMins,
+              progress: Math.min(
+                100,
+                Math.max(4, Math.round(((nowMins - current.start) / (current.end - current.start)) * 100))
+              ),
+            }
+          : next
+            ? {
+                state: 'next',
+                label: `Próxima: ${next.subject} (${next.aula})`,
+                minsUntil: next.start - nowMins,
+              }
+            : null,
+      };
     }
 
-    if (forceExternal || !app.embeddable) {
-      window.open(url, '_blank', 'noopener,noreferrer');
+    const isInf = activeTeacher.stage === 'Infantil';
+    const cols = (isInf ? SCHEDULE_PERIOD_COLUMNS_INFANTIL : SCHEDULE_PERIOD_COLUMNS).filter(
+      (c) => !c.isBreak
+    );
+
+    const mapped = cols.map((col, idx) => {
+      const slot = TEACHER_SCHEDULES[activeTeacher.id]?.[String(previewDayIdx)]?.[col.id];
+      const type = slot ? slot[0] : 'N';
+      const aulaRaw = slot ? slot[1] : '';
+      const materiaRaw = slot ? slot[2] : '';
+      const range = parseTimeRangeToMinutes(col.shortTime || col.time || '');
+      const isNow =
+        isRealToday &&
+        (livePeriodIdNow === col.id ||
+          (range && nowMins >= range.start && nowMins < range.end));
+
+      const supports =
+        slot && aulaRaw
+          ? getSupportForSession(previewDayIdx, col.id, aulaRaw, activeTeacher.id)
+          : [];
+
+      return {
+        id: col.id,
+        order: `${idx + 1}.ª`,
+        time: col.shortTime || col.label || '',
+        start: range?.start ?? null,
+        end: range?.end ?? null,
+        type,
+        aula: aulaRaw ? shortAula(aulaRaw) : type === 'D' ? 'APOYO' : '',
+        subject:
+          type === 'L'
+            ? shortSubject(materiaRaw)
+            : type === 'D'
+              ? shortSubject(materiaRaw || 'Guardia / Apoyo')
+              : 'Libre / Comp.',
+        support: supports.length > 0 ? formatSupportText(supports) : '',
+        isNow,
+      };
+    });
+
+    const current = mapped.find((s) => s.isNow && s.type !== 'N');
+    const next = isRealToday
+      ? mapped.find((s) => s.type !== 'N' && s.start !== null && s.start > nowMins)
+      : null;
+
+    return {
+      daySlots: mapped,
+      liveSummary: current
+        ? {
+            state: 'live',
+            label: `${current.subject}${current.aula ? ` · ${current.aula}` : ''}`,
+            minsLeft: current.end ? Math.max(1, current.end - nowMins) : null,
+            progress:
+              current.start && current.end
+                ? Math.min(
+                    100,
+                    Math.max(
+                      5,
+                      Math.round(((nowMins - current.start) / (current.end - current.start)) * 100)
+                    )
+                  )
+                : 50,
+          }
+        : next
+          ? {
+              state: 'next',
+              label: `Siguiente: ${next.subject}${next.aula ? ` (${next.aula})` : ''}`,
+              minsUntil: next.start - nowMins,
+            }
+          : null,
+    };
+  }, [activeTeacher, previewDayIdx, now, nonTeachingReason, currentWeekdayIdx, livePeriodIdNow]);
+
+  // Launch app (new tab with SSO or embedded canvas)
+  const handleLaunchApp = async (app, openEmbedded = false) => {
+    if (!app) return;
+    if (openEmbedded && app.embeddable) {
+      const { url, mode } = await getSsoLaunchUrl(app, osUser);
+      setEmbeddedApp({ app, url, ssoMode: mode });
+      if (activeSpace !== 'apps') onChangeSpace('apps');
+      if (mode === 'sso') notify(`Sesión SSO iniciada en ${app.name}`);
       return;
     }
-
-    setOpenWindows((prev) => {
-      const existing = prev.find((w) => w.id === app.id);
-      if (existing) {
-        return prev.map((w) =>
-          w.id === app.id
-            ? { ...w, url, ssoMode: mode, minimized: false }
-            : w
-        );
-      }
-      return [
-        ...prev,
-        {
-          id: app.id,
-          app,
-          url,
-          ssoMode: mode,
-          minimized: false,
-          maximized: true,
-          reloadKey: 0,
-        },
-      ];
-    });
-    setActiveWindowId(app.id);
+    const res = await launchSsoApp(app, osUser);
+    if (res.mode === 'sso') notify(`Abriendo ${app.name} con SSO sin contraseña`);
   };
 
-  const closeWindow = (id) => {
-    setOpenWindows((prev) => prev.filter((w) => w.id !== id));
-    if (activeWindowId === id) {
-      setActiveWindowId(null);
-    }
-  };
-
-  const minimizeWindow = (id) => {
-    setOpenWindows((prev) =>
-      prev.map((w) => (w.id === id ? { ...w, minimized: true } : w))
-    );
-    if (activeWindowId === id) {
-      setActiveWindowId(null);
-    }
-  };
-
-  const activeWindow = useMemo(
-    () => openWindows.find((w) => w.id === activeWindowId && !w.minimized) || null,
-    [openWindows, activeWindowId]
-  );
-
-  // Spotlight filtered results
-  const spotlightResults = useMemo(() => {
-    const q = spotlightQuery.trim().toLowerCase();
-    const apps = filterAppsForUser(osUser)
-      .filter(
-        (a) =>
-          !q ||
-          a.name.toLowerCase().includes(q) ||
-          a.description.toLowerCase().includes(q)
-      )
-      .slice(0, 6);
-
-    const teachers = q
-      ? SCHOOL_TEACHERS.filter(
-          (t) =>
-            t.name.toLowerCase().includes(q) ||
-            (t.dept || '').toLowerCase().includes(q) ||
-            (t.email || '').toLowerCase().includes(q)
-        ).slice(0, 5)
-      : [];
-
-    const rooms = q
-      ? SCHOOL_CLASSROOMS.filter((r) => r.toLowerCase().includes(q)).slice(0, 4)
-      : [];
-
-    return { apps, teachers, rooms };
-  }, [spotlightQuery, osUser]);
-
-  // Dock pinned apps
-  const dockApps = useMemo(() => {
-    const ids = ['sanbuenactas', 'orientacion', 'comedor', 'dispositivos', 'incidencias-tic', 'aiudateca'];
-    return ids
-      .map((id) => OS_APPS_CATALOG.find((a) => a.id === id))
-      .filter(Boolean);
-  }, []);
-
-  const handlePublishNotice = async (e) => {
+  const handlePublishOsNotice = async (e) => {
     e.preventDefault();
     if (!osUser || !noticeTitle.trim() || !noticeBody.trim()) return;
     setSavingNotice(true);
@@ -407,11 +536,11 @@ export default function SanBuenaventuraOsDesktop({
         { title: noticeTitle, body: noticeBody, stage: noticeStage },
         osUser
       );
-      setNotices((prev) => [created, ...prev]);
+      setOsNotices((prev) => [created, ...prev]);
       setNoticeTitle('');
       setNoticeBody('');
-      setShowNoticeForm(false);
-      showToast('Aviso publicado en San Buenaventura OS');
+      setComposerOpen(false);
+      notify('Aviso publicado');
     } catch (err) {
       setAuthError(err.message || 'No se pudo publicar el aviso.');
     } finally {
@@ -419,543 +548,763 @@ export default function SanBuenaventuraOsDesktop({
     }
   };
 
-  const bgShell = isDark
-    ? 'bg-[#0C0F14] text-stone-100'
-    : 'bg-[#F5F2EC] text-stone-900';
-  const surface = isDark
-    ? 'bg-[#141821]/90 border-white/10'
-    : 'bg-white/90 border-stone-200/90';
-  const subtleSurface = isDark
-    ? 'bg-white/[0.04] border-white/10'
-    : 'bg-stone-50/90 border-stone-200/70';
+  // Filtered apps for Space 4
+  const filteredApps = useMemo(() => {
+    const q = appQuery.trim().toLowerCase();
+    return filterAppsForUser(osUser).filter((app) => {
+      const domainOk = selectedDomain === 'all' || app.domain === selectedDomain;
+      const queryOk =
+        !q ||
+        app.name.toLowerCase().includes(q) ||
+        app.description.toLowerCase().includes(q);
+      return domainOk && queryOk;
+    });
+  }, [osUser, selectedDomain, appQuery]);
+
+  const pinnedApps = useMemo(
+    () =>
+      pinnedAppIds
+        .map((id) => OS_APPS_CATALOG.find((a) => a.id === id))
+        .filter(Boolean),
+    [pinnedAppIds]
+  );
+
+  // Active weekly plan for today's summary and Space 3
+  const currentWeeklyPlan = useMemo(
+    () => weeklyPlans.find((p) => p.id === selectedWeekId) || weeklyPlans.find((p) => p.isCurrent) || weeklyPlans[0] || null,
+    [weeklyPlans, selectedWeekId]
+  );
+
+  const todayPlanItems = useMemo(() => {
+    const activePlan = weeklyPlans.find((p) => p.isCurrent) || weeklyPlans[0];
+    if (!activePlan?.days?.length) return [];
+    const dayName = WEEKDAYS_FULL[previewDayIdx] || 'Lunes';
+    const found = activePlan.days.find((d) =>
+      (d.day || '').toLowerCase().includes(dayName.toLowerCase())
+    );
+    return found?.items || [];
+  }, [weeklyPlans, previewDayIdx]);
+
+  const combinedNotices = useMemo(() => {
+    const supa = osNotices.map((n) => ({
+      id: `os-${n.id}`,
+      title: n.title,
+      content: n.body,
+      author: n.author_name,
+      date: new Date(n.created_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }),
+      source: 'OS',
+    }));
+    const legacy = (portalNotices || []).map((n) => ({
+      id: `p-${n.id}`,
+      title: n.title,
+      content: n.content,
+      author: n.author || 'Dirección',
+      date: n.date || '',
+      source: 'Portal',
+    }));
+    return [...supa, ...legacy];
+  }, [osNotices, portalNotices]);
+
+  const SPACES = [
+    { id: 'midia', label: 'Mi Día', keyHint: '1', icon: Calendar },
+    { id: 'radar', label: 'Radar y Sustituciones', keyHint: '2', icon: Radio },
+    { id: 'programacion', label: 'Programación y Avisos', keyHint: '3', icon: ClipboardList },
+    { id: 'apps', label: 'Aplicaciones y Docs', keyHint: '4', icon: LayoutGrid },
+    { id: 'aula', label: 'Aula y DUA', keyHint: '5', icon: Presentation },
+  ];
+
+  const formattedClock = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  const formattedShortDate = now.toLocaleDateString('es-ES', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans transition-colors ${bgShell}`}>
+    <div className="min-h-screen md:h-dvh md:overflow-hidden flex flex-col md:flex-row bg-[#F4F4F5] dark:bg-[#09090B] text-zinc-950 dark:text-zinc-100 select-none md:select-auto">
       {/* ====================================================================
-          1. BARRA SUPERIOR DE SISTEMA OPERATIVO (FROSTED GLASS MENU BAR)
+          BARRA LATERAL DE ALTA PRECISIÓN (ESTILO LINEAR / VERCEL)
       ==================================================================== */}
-      <header
-        className={`sticky top-0 z-40 h-12 px-3 sm:px-5 flex items-center justify-between gap-3 border-b backdrop-blur-xl ${
-          isDark
-            ? 'bg-[#0C0F14]/85 border-white/10'
-            : 'bg-[#FAF8F4]/85 border-stone-200/80'
+      <aside
+        className={`hidden md:flex flex-col justify-between shrink-0 transition-[width] duration-150 ease-out py-2.5 ${
+          sidebarCollapsed ? 'w-[58px] px-2' : 'w-[228px] px-2.5'
         }`}
       >
-        {/* Izquierda: Identidad OS + Escenarios vivos */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        {/* Top: Brand + Search + Spaces */}
+        <div className="space-y-3">
+          {/* Brand row */}
+          <div className="flex items-center justify-between px-1.5 h-8">
+            <button
+              onClick={() => onChangeSpace('midia')}
+              className="flex items-center gap-2 min-w-0 cursor-pointer group"
+              title="San Buenaventura OS"
+            >
+              <div className="w-6 h-6 rounded-md bg-[#6D4C3D] text-white flex items-center justify-center font-mono font-bold text-xs shadow-2xs shrink-0">
+                τ
+              </div>
+              {!sidebarCollapsed && (
+                <div className="flex items-center gap-1.5 truncate">
+                  <span className="font-semibold text-[13px] tracking-[-0.015em] text-zinc-900 dark:text-zinc-100 truncate">
+                    San Buenaventura
+                  </span>
+                  <span className="text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded bg-zinc-200/80 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">
+                    OS
+                  </span>
+                </div>
+              )}
+            </button>
+
+            {!sidebarCollapsed && (
+              <button
+                onClick={() => setSidebarCollapsed(true)}
+                className="p-1 rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-white/[0.06] transition cursor-pointer"
+                title="Contraer barra lateral ([)"
+              >
+                <PanelLeftClose className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {sidebarCollapsed && (
+            <button
+              onClick={() => setSidebarCollapsed(false)}
+              className="w-full flex items-center justify-center p-1.5 rounded-md text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-white/[0.06] transition cursor-pointer"
+              title="Expandir barra lateral ([)"
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+            </button>
+          )}
+
+          {/* Command Palette Trigger */}
           <button
-            onClick={() => setActiveWindowId(null)}
-            className="flex items-center gap-2 group cursor-pointer shrink-0"
-            title="Volver al Escritorio de San Buenaventura OS"
+            onClick={onOpenCommandPalette}
+            className={`w-full flex items-center justify-between gap-2 rounded-lg border border-zinc-200/90 dark:border-white/[0.08] bg-white dark:bg-[#121215] hover:border-zinc-300 dark:hover:border-white/15 text-zinc-500 dark:text-zinc-400 transition cursor-pointer shadow-2xs ${
+              sidebarCollapsed ? 'p-2 justify-center' : 'px-2.5 py-1.5 text-xs'
+            }`}
+            title="Buscar apps, profesores, aulas o acciones (⌘K)"
           >
-            <img
-              src="/app-logo.png"
-              alt="San Buenaventura"
-              className="w-7 h-7 rounded-lg object-cover shadow-sm ring-1 ring-black/10"
-            />
-            <div className="text-left leading-none">
-              <span className="font-extrabold text-sm tracking-tight block" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                San Buenaventura <span className="text-[#6D4C3D] dark:text-[#E2BFA9]">OS</span>
-              </span>
-              <span className="text-[10px] font-semibold opacity-60 hidden sm:block">
-                Infantil y Primaria
-              </span>
-            </div>
+            <span className="flex items-center gap-2 truncate">
+              <Search className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
+              {!sidebarCollapsed && <span className="truncate text-[12px]">Buscar...</span>}
+            </span>
+            {!sidebarCollapsed && <kbd className="os-kbd">⌘K</kbd>}
           </button>
 
-          <div className="hidden lg:flex items-center gap-1 pl-2 border-l border-stone-300/60 dark:border-white/10">
-            <button
-              onClick={onOpenRadar}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
-            >
-              <Radio className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Radar 27</span>
-            </button>
-            <button
-              onClick={onOpenSubstitutions}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
-            >
-              <ArrowLeftRight className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-              <span>Sustituciones</span>
-            </button>
-            <button
-              onClick={onOpenClassroomKit}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
-            >
-              <Presentation className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-              <span>Kit Aula</span>
-            </button>
-            <button
-              onClick={onToggleRainMode}
-              className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer ${
-                rainModeToday
-                  ? 'bg-sky-600 text-white shadow-sm'
-                  : 'hover:bg-black/5 dark:hover:bg-white/10'
-              }`}
-            >
-              <CloudRain className="w-3.5 h-3.5" />
-              <span>{rainModeToday ? 'Lluvia ACTIVA' : 'Lluvia'}</span>
-            </button>
+          {/* Primary Spaces Navigation */}
+          <div className="space-y-0.5 pt-1">
+            {!sidebarCollapsed && (
+              <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-400 dark:text-zinc-500">
+                Espacios
+              </div>
+            )}
+            {SPACES.map((sp) => {
+              const Icon = sp.icon;
+              const active = activeSpace === sp.id;
+              return (
+                <button
+                  key={sp.id}
+                  onClick={() => {
+                    if (sp.id !== 'apps') setEmbeddedApp(null);
+                    onChangeSpace(sp.id);
+                  }}
+                  title={`${sp.label} (${sp.keyHint})`}
+                  className={`w-full flex items-center justify-between gap-2 rounded-lg transition cursor-pointer ${
+                    sidebarCollapsed ? 'p-2 justify-center' : 'px-2.5 py-1.5'
+                  } ${
+                    active
+                      ? 'bg-white dark:bg-[#1A1A20] text-zinc-950 dark:text-white font-semibold shadow-2xs ring-1 ring-zinc-200/90 dark:ring-white/[0.1]'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-200 hover:bg-zinc-200/55 dark:hover:bg-white/[0.04] font-medium'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        active
+                          ? 'text-[#6D4C3D] dark:text-[#E2BFA9]'
+                          : 'text-zinc-400 dark:text-zinc-500'
+                      }`}
+                    />
+                    {!sidebarCollapsed && (
+                      <span className="text-[12.5px] tracking-[-0.01em] truncate">{sp.label}</span>
+                    )}
+                  </span>
+                  {!sidebarCollapsed && (
+                    <span className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500">
+                      {sp.keyHint}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
+
+          {/* Pinned SSO & Quick Operational Shortcuts */}
+          {!sidebarCollapsed && (
+            <div className="space-y-0.5 pt-2 border-t border-zinc-200/70 dark:border-white/[0.06]">
+              <div className="px-2 pb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-400 dark:text-zinc-500">
+                <span>Acceso Directo</span>
+                <button
+                  onClick={() => onChangeSpace('apps')}
+                  className="hover:text-zinc-700 dark:hover:text-zinc-300 cursor-pointer normal-case tracking-normal"
+                >
+                  Editar
+                </button>
+              </div>
+              {pinnedApps.slice(0, 5).map((app) => (
+                <button
+                  key={app.id}
+                  onClick={() => handleLaunchApp(app, false)}
+                  className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[12px] font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/55 dark:hover:bg-white/[0.04] transition cursor-pointer group"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${app.dot}`} />
+                    <span className="truncate">{app.shortName || app.name}</span>
+                  </span>
+                  {app.ssoReady ? (
+                    <span className="text-[9px] font-mono font-semibold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                      SSO
+                    </span>
+                  ) : (
+                    <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-60 transition shrink-0" />
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Centro: Spotlight Search bar */}
-        <button
-          onClick={() => setSpotlightOpen(true)}
-          className={`flex items-center justify-between gap-3 px-3 py-1.5 rounded-xl border text-xs w-44 sm:w-72 md:w-80 transition cursor-pointer ${
-            isDark
-              ? 'bg-white/[0.06] hover:bg-white/10 border-white/10 text-stone-300'
-              : 'bg-white hover:bg-stone-50 border-stone-200/90 text-stone-500 shadow-2xs'
-          }`}
-        >
-          <span className="flex items-center gap-2 truncate">
-            <Search className="w-3.5 h-3.5 opacity-60 shrink-0" />
-            <span className="truncate">Buscar apps, profes o aulas...</span>
-          </span>
-          <kbd className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 opacity-75">
-            ⌘K
-          </kbd>
-        </button>
+        {/* Bottom: Operational Controls + Workspace Identity */}
+        <div className="space-y-2 pt-2 border-t border-zinc-200/80 dark:border-white/[0.07]">
+          {/* Protocolo Lluvia & Patios */}
+          {!sidebarCollapsed ? (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between px-2 py-1 rounded-lg bg-zinc-200/45 dark:bg-white/[0.03]">
+                <button
+                  onClick={onOpenRainProtocol}
+                  className="flex items-center gap-1.5 text-[11.5px] font-medium text-zinc-700 dark:text-zinc-300 hover:underline cursor-pointer"
+                  title="Ver distribución de Protocolo de Lluvia"
+                >
+                  <CloudRain className={`w-3.5 h-3.5 ${rainModeToday ? 'text-sky-500' : 'text-zinc-400'}`} />
+                  <span>Modo Lluvia</span>
+                </button>
+                <button
+                  onClick={onToggleRainMode}
+                  className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold transition cursor-pointer ${
+                    rainModeToday
+                      ? 'bg-sky-600 text-white'
+                      : 'bg-zinc-300/70 dark:bg-white/10 text-zinc-600 dark:text-zinc-400'
+                  }`}
+                >
+                  {rainModeToday ? 'ON' : 'OFF'}
+                </button>
+              </div>
 
-        {/* Derecha: Reloj + Tema + Google Workspace + Switch Clásico */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <span className="hidden xl:inline-flex items-center gap-1 text-xs font-semibold tabular-nums opacity-70 px-2">
-            <Clock className="w-3.5 h-3.5" />
-            {formattedTime}
-          </span>
+              <div className="grid grid-cols-2 gap-1">
+                <button
+                  onClick={onOpenInfantilPatios}
+                  className="px-2 py-1 rounded-md text-[11px] font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-white/[0.05] text-left truncate cursor-pointer"
+                >
+                  Patios Infantil
+                </button>
+                <button
+                  onClick={onOpenPrimariaPatios}
+                  className="px-2 py-1 rounded-md text-[11px] font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-white/[0.05] text-left truncate cursor-pointer"
+                >
+                  Patios Primaria
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              onClick={onToggleRainMode}
+              title="Alternar Modo Lluvia"
+              className={`w-full flex items-center justify-center p-2 rounded-lg cursor-pointer ${
+                rainModeToday ? 'bg-sky-600 text-white' : 'text-zinc-500 hover:bg-zinc-200/60 dark:hover:bg-white/[0.06]'
+              }`}
+            >
+              <CloudRain className="w-4 h-4" />
+            </button>
+          )}
 
-          <button
-            onClick={onToggleDark}
-            className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
-            title={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-          >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-stone-600" />}
-          </button>
+          {/* Theme + Classic switch */}
+          <div className={`flex items-center ${sidebarCollapsed ? 'flex-col gap-1' : 'justify-between px-1'}`}>
+            <button
+              onClick={onToggleDark}
+              className="inline-flex items-center gap-1.5 p-1.5 rounded-md text-[11px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-white/[0.06] cursor-pointer"
+              title={isDark ? 'Modo claro' : 'Modo oscuro'}
+            >
+              {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5" />}
+              {!sidebarCollapsed && <span>{isDark ? 'Claro' : 'Oscuro'}</span>}
+            </button>
+            {!sidebarCollapsed && (
+              <button
+                onClick={onSwitchToClassic}
+                className="text-[11px] font-medium text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 px-1.5 py-1 rounded cursor-pointer"
+                title="Cambiar a la vista clásica anterior"
+              >
+                Vista clásica
+              </button>
+            )}
+          </div>
 
-          <button
-            onClick={onSwitchToClassic}
-            className="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border border-stone-300/70 dark:border-white/15 hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
-            title="Alternar al diseño clásico del Portal"
-          >
-            <span>Portal clásico</span>
-          </button>
-
+          {/* Identity Footer */}
           {osUser ? (
-            <div className="flex items-center gap-1.5 pl-1">
-              <div className="flex items-center gap-2 px-2 py-1 rounded-xl bg-emerald-600/10 border border-emerald-600/20">
+            <div
+              className={`flex items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-[#141418] border border-zinc-200/90 dark:border-white/[0.08] shadow-2xs ${
+                sidebarCollapsed ? 'justify-center' : ''
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
                 {osUser.avatarUrl ? (
                   <img
                     src={osUser.avatarUrl}
                     alt={osUser.name}
-                    className="w-5 h-5 rounded-full object-cover"
+                    className="w-6 h-6 rounded-full object-cover shrink-0"
                   />
                 ) : (
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  <div className="w-6 h-6 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                    {osUser.name[0]}
+                  </div>
                 )}
-                <span className="text-xs font-bold hidden sm:inline max-w-[120px] truncate">
-                  {firstName}
-                </span>
+                {!sidebarCollapsed && (
+                  <div className="min-w-0">
+                    <div className="text-[11.5px] font-semibold truncate leading-tight">
+                      {osUser.name}
+                    </div>
+                    <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium truncate">
+                      {osUser.roleLabel}
+                    </div>
+                  </div>
+                )}
               </div>
-              <button
-                onClick={() => signOutSchool()}
-                className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-500/10 transition cursor-pointer"
-                title="Cerrar sesión @sanbuenaventura.org"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
+              {!sidebarCollapsed && (
+                <button
+                  onClick={() => signOutSchool()}
+                  className="p-1 rounded-md text-zinc-400 hover:text-rose-600 transition cursor-pointer"
+                  title="Cerrar sesión"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
           ) : (
             <button
-              onClick={() => signInWithSchoolGoogle().catch((e) => setAuthError(e.message))}
+              onClick={() => {
+                setAuthError('');
+                signInWithSchoolGoogle().catch((e) => setAuthError(e.message));
+              }}
               disabled={authLoading}
-              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-[#6D4C3D] hover:bg-[#563B2F] text-white shadow-sm transition cursor-pointer disabled:opacity-60"
+              className={`w-full flex items-center justify-center gap-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 text-[12px] font-semibold shadow-2xs transition cursor-pointer disabled:opacity-60 ${
+                sidebarCollapsed ? 'p-2' : 'px-3 py-2'
+              }`}
+              title="Iniciar sesión con Google Workspace (@sanbuenaventura.org)"
             >
-              <LogIn className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Entrar Workspace</span>
-              <span className="sm:hidden">Entrar</span>
+              <LogIn className="w-3.5 h-3.5 shrink-0" />
+              {!sidebarCollapsed && <span>Conectar Workspace</span>}
             </button>
           )}
         </div>
-      </header>
-
-      {/* Notificaciones Toast / Error */}
-      {(toast || authError) && (
-        <div className="fixed top-14 right-4 z-50 max-w-sm space-y-2">
-          {toast && (
-            <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-stone-900 text-white text-xs font-semibold shadow-xl border border-white/10">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>{toast}</span>
-            </div>
-          )}
-          {authError && (
-            <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-rose-600 text-white text-xs font-semibold shadow-xl">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{authError}</span>
-              <button onClick={() => setAuthError('')} className="ml-auto cursor-pointer">
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+      </aside>
 
       {/* ====================================================================
-          2. VENTANA ACTIVA DEL GESTOR DE APPS (CUANDO HAY UNA APP ABIERTA)
+          LIENZO PRINCIPAL ENMARCADO (INSET CANVAS · SIN SCROLL INFINITO)
       ==================================================================== */}
-      {activeWindow ? (
-        <div className="flex-1 flex flex-col p-2 sm:p-4 pb-24">
-          <div
-            className={`flex-1 flex flex-col rounded-2xl border shadow-2xl overflow-hidden ${surface}`}
-            style={{ minHeight: 'calc(100vh - 9.5rem)' }}
-          >
-            {/* Barra de título estilo ventana OS */}
-            <div
-              className={`h-11 px-4 flex items-center justify-between gap-3 border-b ${
-                isDark ? 'bg-[#191E2A] border-white/10' : 'bg-stone-100/90 border-stone-200'
-              }`}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={() => closeWindow(activeWindow.id)}
-                    className="w-3 h-3 rounded-full bg-rose-500 hover:bg-rose-600 transition cursor-pointer"
-                    title="Cerrar ventana"
-                  />
-                  <button
-                    onClick={() => minimizeWindow(activeWindow.id)}
-                    className="w-3 h-3 rounded-full bg-amber-400 hover:bg-amber-500 transition cursor-pointer"
-                    title="Minimizar al Dock"
-                  />
-                  <button
-                    onClick={() =>
-                      setOpenWindows((prev) =>
-                        prev.map((w) =>
-                          w.id === activeWindow.id ? { ...w, maximized: !w.maximized } : w
-                        )
-                      )
-                    }
-                    className="w-3 h-3 rounded-full bg-emerald-500 hover:bg-emerald-600 transition cursor-pointer"
-                    title="Alternar tamaño"
-                  />
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col md:my-2 md:mr-2 md:rounded-xl bg-white dark:bg-[#101013] md:border border-zinc-200/90 dark:border-white/[0.08] md:shadow-xs overflow-hidden pb-16 md:pb-0">
+        {/* Banner de Alerta Urgente o Diagnóstico OAuth */}
+        {authError && (
+          <div className="px-4 py-2 bg-rose-50 dark:bg-rose-950/50 border-b border-rose-200 dark:border-rose-800/60 flex items-center justify-between gap-3 text-xs text-rose-800 dark:text-rose-200 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
+              <span className="font-medium">{authError}</span>
+            </div>
+            <button onClick={() => setAuthError('')} className="p-1 hover:opacity-75 cursor-pointer">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {urgentNotice && (
+          <div className="px-4 py-1.5 bg-rose-600 text-white flex items-center justify-between gap-3 text-xs shrink-0">
+            <div className="flex items-center gap-2 truncate">
+              <span className="font-mono text-[10px] font-bold uppercase px-1.5 py-0.2 rounded bg-white/20">
+                Urgente
+              </span>
+              <span className="font-semibold truncate">
+                {urgentNotice.title}: {urgentNotice.content}
+              </span>
+            </div>
+            {urgentNotice.linkUrl && (
+              <a
+                href={urgentNotice.linkUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[11px] font-semibold underline shrink-0"
+              >
+                Abrir ↗
+              </a>
+            )}
+          </div>
+        )}
+
+        {toast && (
+          <div className="fixed top-4 right-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-semibold shadow-lg">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600" />
+            <span>{toast}</span>
+          </div>
+        )}
+
+        {/* ==================================================================
+            ESPACIO 1: MI DÍA (PROTAGONISTAS: HORARIO EN VIVO + CALENDARIO)
+        ================================================================== */}
+        {activeSpace === 'midia' && (
+          <div className="flex-1 min-h-0 flex flex-col overflow-y-auto md:overflow-hidden">
+            {/* 1A. Barra Superior de Precisión */}
+            <header className="h-11 px-4 border-b border-zinc-200/80 dark:border-white/[0.07] flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <h1 className="text-[13.5px] font-semibold tracking-[-0.015em] text-zinc-900 dark:text-zinc-100 shrink-0">
+                  Mi Día
+                </h1>
+                <span className="text-zinc-300 dark:text-zinc-700">/</span>
+
+                {/* Teacher Selector (auto-populated on Google login, always switchable) */}
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-white/[0.07] text-xs max-w-[230px]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                  <select
+                    value={activeTeacher?.id || ''}
+                    onChange={(e) => onSelectTeacherId?.(e.target.value)}
+                    className="bg-transparent font-medium text-zinc-800 dark:text-zinc-200 outline-none cursor-pointer truncate w-full text-[12px]"
+                    title="Seleccionar horario docente"
+                  >
+                    <option value="" className="dark:bg-zinc-900">
+                      Elegir perfil docente (38)...
+                    </option>
+                    <optgroup label="Educación Infantil" className="dark:bg-zinc-900">
+                      {SCHOOL_TEACHERS.filter((t) => t.stage === 'Infantil').map((t) => (
+                        <option key={t.id} value={t.id} className="dark:bg-zinc-900">
+                          {t.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Educación Primaria" className="dark:bg-zinc-900">
+                      {SCHOOL_TEACHERS.filter((t) => t.stage !== 'Infantil').map((t) => (
+                        <option key={t.id} value={t.id} className="dark:bg-zinc-900">
+                          {t.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
                 </div>
-                <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${activeWindow.app.tint}`}>
-                  <AppIcon name={activeWindow.app.icon} className="w-3.5 h-3.5" />
-                </div>
-                <span className="font-bold text-xs sm:text-sm truncate">
-                  {activeWindow.app.name}
-                </span>
-                {activeWindow.ssoMode === 'sso' && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                    <KeyRound className="w-3 h-3" />
-                    SSO Activo
+
+                {/* Patio Duty Pill */}
+                {patioBadge && (
+                  <span
+                    className={`hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold border shrink-0 ${
+                      patioBadge.active
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                        : 'bg-zinc-100 dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400 border-zinc-200/80 dark:border-white/[0.07]'
+                    }`}
+                  >
+                    {patioBadge.active && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />}
+                    <span>{patioBadge.text}</span>
                   </span>
                 )}
-              </div>
 
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() =>
-                    setOpenWindows((prev) =>
-                      prev.map((w) =>
-                        w.id === activeWindow.id ? { ...w, reloadKey: w.reloadKey + 1 } : w
-                      )
-                    )
-                  }
-                  className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
-                  title="Recargar aplicación"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => window.open(activeWindow.url, '_blank', 'noopener,noreferrer')}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-stone-300 dark:border-white/15 hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
-                  title="Abrir en pestaña externa"
-                >
-                  <ExternalLink className="w-3 h-3" />
-                  <span className="hidden sm:inline">Pestaña nueva</span>
-                </button>
-                <button
-                  onClick={() => minimizeWindow(activeWindow.id)}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#6D4C3D] text-white hover:bg-[#563B2F] transition cursor-pointer"
-                >
-                  <Home className="w-3 h-3" />
-                  <span className="hidden sm:inline">Escritorio</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Iframe de la app dentro de San Buenaventura OS */}
-            <iframe
-              key={`${activeWindow.id}-${activeWindow.reloadKey}`}
-              src={activeWindow.url}
-              title={activeWindow.app.name}
-              className="w-full flex-1 bg-white"
-              style={{ minHeight: 'calc(100vh - 12.5rem)' }}
-              allow="clipboard-read; clipboard-write; microphone; camera"
-            />
-          </div>
-        </div>
-      ) : (
-        /* ====================================================================
-           3. ESCRITORIO PRINCIPAL DE SAN BUENAVENTURA OS
-        ==================================================================== */
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 space-y-8">
-          {/* CABECERA EDITORIAL DEL ESCRITORIO */}
-          <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6D4C3D] dark:text-[#E2BFA9] capitalize">
-                {formattedDate}
-              </p>
-              <h1
-                className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1"
-                style={{ fontFamily: 'Outfit, sans-serif' }}
-              >
-                {greeting}, {firstName}
-              </h1>
-              <p className="text-sm opacity-70 mt-1">
-                {osUser
-                  ? `${osUser.roleLabel} · ${osUser.email}${activeTeacher?.dept ? ` · ${activeTeacher.dept}` : ''}`
-                  : activeTeacher
-                    ? `${activeTeacher.name} · ${activeTeacher.dept} · Conecta Google Workspace para activar SSO sin contraseñas`
-                    : 'Todo el ecosistema digital de Infantil y Primaria unificado en un solo escritorio.'}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {!osUser && (
-                <select
-                  value={myTeacherId}
-                  onChange={(e) => onSelectTeacherId?.(e.target.value)}
-                  className={`text-xs font-semibold px-3 py-2 rounded-xl border outline-none cursor-pointer ${surface}`}
-                >
-                  <option value="">Elegir perfil docente...</option>
-                  <optgroup label="Educación Infantil">
-                    {SCHOOL_TEACHERS.filter((t) => t.stage === 'Infantil').map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="Educación Primaria">
-                    {SCHOOL_TEACHERS.filter((t) => t.stage !== 'Infantil').map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
-              )}
-
-              {/* Accesos SSO destacados */}
-              <button
-                onClick={() => openAppInOs(OS_APPS_CATALOG.find((a) => a.id === 'sanbuenactas'))}
-                className="inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl bg-[#6D4C3D] hover:bg-[#563B2F] text-white shadow-sm transition cursor-pointer"
-              >
-                <KeyRound className="w-3.5 h-3.5" />
-                <span>SanBuenActas</span>
-              </button>
-              <button
-                onClick={() => openAppInOs(OS_APPS_CATALOG.find((a) => a.id === 'orientacion'))}
-                className="inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition cursor-pointer"
-              >
-                <KeyRound className="w-3.5 h-3.5" />
-                <span>Orientación DUA</span>
-              </button>
-            </div>
-          </section>
-
-          {/* CENTRO DE MANDO VIVO: 3 COLUMNAS EDITORIALES */}
-          <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {/* WIDGET 1: MI JORNADA Y RADAR EN VIVO */}
-            <div className={`rounded-2xl border p-5 shadow-sm flex flex-col justify-between ${surface}`}>
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-[#6D4C3D] dark:text-[#E2BFA9]" />
-                    <h2 className="font-bold text-sm">Tu Jornada Hoy</h2>
-                  </div>
+                {/* Rain Protocol live pill */}
+                {rainModeToday && (
                   <button
-                    onClick={onOpenRadar}
-                    className="text-[11px] font-bold text-[#6D4C3D] dark:text-[#E2BFA9] hover:underline cursor-pointer"
+                    onClick={onOpenRainProtocol}
+                    className="hidden xl:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30 cursor-pointer shrink-0"
                   >
-                    Abrir Radar 27 →
+                    <CloudRain className="w-3 h-3" />
+                    <span>
+                      {rainInfo ? `Lluvia: ${rainInfo.patio}` : 'Protocolo Lluvia activo'}
+                    </span>
                   </button>
-                </div>
-
-                {activeTeacher && todaySessions.length > 0 ? (
-                  <ul className="space-y-2">
-                    {todaySessions.slice(0, 5).map((s) => (
-                      <li
-                        key={s.id}
-                        className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs ${subtleSurface}`}
-                      >
-                        <span className="font-mono text-[11px] opacity-65 shrink-0">{s.time}</span>
-                        <span className="font-semibold truncate text-right">{s.label}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div className={`p-4 rounded-xl border text-xs opacity-75 ${subtleSurface}`}>
-                    {activeTeacher
-                      ? 'Sin sesiones lectivas registradas para hoy. Puedes consultar cualquier aula en el Radar.'
-                      : 'Inicia sesión con tu cuenta @sanbuenaventura.org (o elige tu nombre arriba) para cargar tu horario automáticamente.'}
-                  </div>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-stone-200/70 dark:border-white/10">
+              {/* Right Quick Actions & Clock */}
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
-                  onClick={onOpenSubstitutions}
-                  className={`flex items-center justify-center gap-1.5 text-xs font-semibold py-2 rounded-xl border hover:border-[#6D4C3D] transition cursor-pointer ${subtleSurface}`}
+                  onClick={() =>
+                    handleLaunchApp(OS_APPS_CATALOG.find((a) => a.id === 'sanbuenactas'))
+                  }
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11.5px] font-semibold bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 transition cursor-pointer"
+                  title="Abrir SanBuenActas con SSO sin contraseña"
                 >
-                  <ArrowLeftRight className="w-3.5 h-3.5 text-sky-600" />
-                  <span>Sustituciones</span>
+                  <KeyRound className="w-3 h-3" />
+                  <span>Actas</span>
                 </button>
                 <button
-                  onClick={onOpenClassroomKit}
-                  className={`flex items-center justify-center gap-1.5 text-xs font-semibold py-2 rounded-xl border hover:border-[#6D4C3D] transition cursor-pointer ${subtleSurface}`}
+                  onClick={() =>
+                    handleLaunchApp(OS_APPS_CATALOG.find((a) => a.id === 'orientacion'))
+                  }
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11.5px] font-semibold border border-zinc-200 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition cursor-pointer"
+                  title="Abrir Orientación Escolar DUA con SSO sin contraseña"
                 >
-                  <Presentation className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Kit de Aula</span>
+                  <Brain className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                  <span>Orientación</span>
                 </button>
+                <button
+                  onClick={onToggleSmartAlerts}
+                  className={`p-1.5 rounded-md border transition cursor-pointer ${
+                    smartAlertsEnabled
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                      : 'border-zinc-200 dark:border-white/10 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+                  }`}
+                  title="Avisos sonoros 5 min antes de clase o patio"
+                >
+                  {smartAlertsEnabled ? <BellRing className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
+                </button>
+                <span className="hidden lg:inline-block pl-2 text-[11.5px] font-mono text-zinc-500 dark:text-zinc-400 capitalize tabular-nums">
+                  {formattedShortDate} · {formattedClock}
+                </span>
               </div>
-            </div>
+            </header>
 
-            {/* WIDGET 2: GOOGLE WORKSPACE EN DIRECTO */}
-            <div className={`rounded-2xl border p-5 shadow-sm flex flex-col justify-between ${surface}`}>
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-                    <h2 className="font-bold text-sm">Google Workspace en Vivo</h2>
+            {/* 1B. PROTAGONISTA 1: HORARIO DOCENTE EN VIVO (MATRIZ HORIZONTAL DE ALTA DENSIDAD) */}
+            <section className="px-4 py-2.5 border-b border-zinc-200/80 dark:border-white/[0.07] bg-zinc-50/70 dark:bg-[#0D0D10] shrink-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-500 dark:text-zinc-400">
+                    Horario en vivo
+                  </span>
+
+                  {/* Day switcher L M X J V */}
+                  <div className="inline-flex items-center p-0.5 rounded-md bg-zinc-200/70 dark:bg-white/[0.06]">
+                    {WEEKDAYS_SHORT.map((d, idx) => (
+                      <button
+                        key={d}
+                        onClick={() => setPreviewDayIdx(idx)}
+                        className={`w-6 h-5 rounded text-[10.5px] font-mono font-semibold transition cursor-pointer ${
+                          previewDayIdx === idx
+                            ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-2xs'
+                            : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
+                        }`}
+                        title={WEEKDAYS_FULL[idx]}
+                      >
+                        {d}
+                      </button>
+                    ))}
                   </div>
-                  {osUser?.providerToken && (
+
+                  {/* Live countdown / status pill */}
+                  {liveSummary?.state === 'live' ? (
+                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-[11.5px] font-semibold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span>{liveSummary.label}</span>
+                      {liveSummary.minsLeft !== null && (
+                        <span className="font-mono text-[11px] opacity-80 tabular-nums">
+                          · {liveSummary.minsLeft}m restantes
+                        </span>
+                      )}
+                    </div>
+                  ) : liveSummary?.state === 'next' ? (
+                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-800 dark:text-amber-300 text-[11px] font-medium">
+                      <Clock className="w-3 h-3" />
+                      <span>{liveSummary.label}</span>
+                      <span className="font-mono tabular-nums">en {liveSummary.minsUntil}m</span>
+                    </div>
+                  ) : nonTeachingReason ? (
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      No lectivo ({nonTeachingReason}) · Mostrando {WEEKDAYS_FULL[previewDayIdx]}
+                    </span>
+                  ) : null}
+                </div>
+
+                <div className="flex items-center gap-3 text-[11.5px]">
+                  <button
+                    onClick={onJumpToSubstitutions}
+                    className="font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition cursor-pointer"
+                  >
+                    Sustituciones
+                  </button>
+                  {activeTeacher && (
                     <button
-                      onClick={() => {
-                        setWorkspaceLoading(true);
-                        fetchWorkspaceDay(osUser)
-                          .then(setWorkspaceData)
-                          .finally(() => setWorkspaceLoading(false));
-                      }}
-                      className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-                      title="Actualizar Workspace"
+                      onClick={() => onJumpToTeacherMatrix?.(activeTeacher.id)}
+                      className="inline-flex items-center gap-1 font-semibold text-[#6D4C3D] dark:text-[#E2BFA9] hover:underline cursor-pointer"
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 ${workspaceLoading ? 'animate-spin' : ''}`} />
+                      <span>Cuadrante semanal</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
+              </div>
 
-                {!osUser ? (
-                  <div className={`p-4 rounded-xl border text-center space-y-3 ${subtleSurface}`}>
-                    <p className="text-xs opacity-75">
-                      Conecta tu cuenta <strong>@sanbuenaventura.org</strong> para ver aquí tu Calendar, tus clases de Classroom y el <em>10&apos; con Dios</em> del día.
-                    </p>
+              {/* 6-Session Matrix */}
+              {activeTeacher ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
+                  {daySlots.map((slot) => (
                     <button
-                      onClick={() => signInWithSchoolGoogle().catch((e) => setAuthError(e.message))}
-                      className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl bg-[#6D4C3D] hover:bg-[#563B2F] text-white cursor-pointer"
+                      key={slot.id}
+                      onClick={() => onJumpToTeacherMatrix?.(activeTeacher.id)}
+                      className={`group px-2.5 py-2 rounded-lg border text-left transition cursor-pointer flex flex-col justify-between min-h-[64px] ${
+                        slot.isNow
+                          ? 'bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-500/60 ring-1 ring-emerald-500/40'
+                          : slot.type === 'L'
+                            ? 'bg-white dark:bg-[#141418] border-zinc-200/90 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/20'
+                            : slot.type === 'D'
+                              ? 'bg-white/80 dark:bg-[#141418]/80 border-emerald-300/60 dark:border-emerald-500/25 hover:border-emerald-400'
+                              : 'bg-zinc-100/60 dark:bg-white/[0.02] border-zinc-200/50 dark:border-white/[0.04] opacity-60 hover:opacity-90'
+                      }`}
                     >
-                      <LogIn className="w-3.5 h-3.5" />
-                      <span>Conectar con Google</span>
-                    </button>
-                  </div>
-                ) : (
-                  <div className="space-y-3 text-xs">
-                    <div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider opacity-55 mb-1.5">
-                        Próximos eventos
-                      </p>
-                      {workspaceData?.calendarEvents?.length ? (
-                        <ul className="space-y-1">
-                          {workspaceData.calendarEvents.slice(0, 3).map((ev) => (
-                            <li key={ev.id} className="truncate">
-                              <a href={ev.link} target="_blank" rel="noreferrer" className="hover:underline font-medium">
-                                • {ev.title}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="opacity-60">Sin eventos próximos en tu calendario.</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider opacity-55 mb-1.5">
-                        Classroom &amp; 10&apos; con Dios
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {(workspaceData?.classroomCourses || []).slice(0, 3).map((c) => (
-                          <a
-                            key={c.id}
-                            href={c.link}
-                            target="_blank"
-                            rel="noreferrer"
-                            className={`px-2.5 py-1 rounded-lg border font-semibold hover:border-emerald-500 transition truncate max-w-[160px] ${subtleSurface}`}
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                          {slot.time || slot.order}
+                        </span>
+                        {slot.aula && (
+                          <span
+                            className={`font-mono text-[9.5px] font-semibold px-1.5 py-0.2 rounded ${
+                              slot.type === 'D'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-zinc-900 text-white dark:bg-zinc-200 dark:text-zinc-950'
+                            }`}
                           >
-                            {c.name}
-                          </a>
-                        ))}
-                        {(workspaceData?.pastoralFiles || []).slice(0, 2).map((f) => (
-                          <a
-                            key={f.id}
-                            href={f.link}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-800 dark:text-amber-200 font-semibold truncate max-w-[160px]"
-                          >
-                            {f.name}
-                          </a>
-                        ))}
-                        {!workspaceData?.classroomCourses?.length && !workspaceData?.pastoralFiles?.length && (
-                          <a
-                            href="https://classroom.google.com/"
-                            target="_blank"
-                            rel="noreferrer"
-                            className={`px-2.5 py-1 rounded-lg border font-semibold ${subtleSurface}`}
-                          >
-                            Abrir Google Classroom ↗
-                          </a>
+                            {slot.aula}
+                          </span>
                         )}
                       </div>
+
+                      <div className="text-[12px] font-semibold text-zinc-900 dark:text-zinc-100 truncate mt-1">
+                        {slot.subject}
+                      </div>
+
+                      {slot.support && (
+                        <div
+                          className="text-[10px] font-medium text-amber-700 dark:text-amber-300 truncate mt-0.5 flex items-center gap-1"
+                          title={`Apoyo: ${slot.support}`}
+                        >
+                          <span className="w-1 h-1 rounded-full bg-amber-500 shrink-0" />
+                          <span className="truncate">Apoyo: {slot.support}</span>
+                        </div>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="px-3.5 py-3 rounded-lg border border-dashed border-zinc-300 dark:border-white/15 flex items-center justify-between gap-3 text-xs text-zinc-600 dark:text-zinc-400">
+                  <span>
+                    Conecta tu cuenta <strong>@sanbuenaventura.org</strong> (o elige tu nombre arriba) para activar tu horario en vivo, apoyos en aula y turno de patio.
+                  </span>
+                  <button
+                    onClick={() => signInWithSchoolGoogle().catch((e) => setAuthError(e.message))}
+                    className="px-2.5 py-1 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 font-semibold shrink-0 cursor-pointer"
+                  >
+                    Conectar Google
+                  </button>
+                </div>
+              )}
+            </section>
+
+            {/* 1C. PROTAGONISTA 2: CALENDARIO ESCOLAR INTEGRADO + INSPECTOR LATERAL */}
+            <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200/80 dark:divide-white/[0.07]">
+              {/* Columna Principal (8/9 cols): Calendario Escolar con Filtros */}
+              <section className="lg:col-span-8 xl:col-span-9 flex flex-col min-h-[460px] lg:min-h-0">
+                <div className="h-10 px-4 border-b border-zinc-200/80 dark:border-white/[0.07] flex items-center justify-between gap-2 overflow-x-auto shrink-0">
+                  {/* Filtros de Calendario */}
+                  <div className="flex items-center gap-1 shrink-0">
+                    {[
+                      { id: 'unificados', label: 'Unificado', dot: 'bg-zinc-900 dark:bg-white' },
+                      { id: 'actividades', label: 'Actividades', dot: 'bg-sky-500' },
+                      { id: 'salon', label: 'Salón de Actos', dot: 'bg-violet-500' },
+                      { id: 'sustituciones', label: 'Sustituciones', dot: 'bg-amber-500' },
+                    ].map((tab) => {
+                      const active = activeCalTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          onClick={() => onSelectCalTab?.(tab.id)}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11.5px] transition cursor-pointer ${
+                            active
+                              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-semibold shadow-2xs'
+                              : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.05] font-medium'
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              active ? 'bg-current opacity-80' : tab.dot
+                            }`}
+                          />
+                          <span>{tab.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Vista Mes / Semana / Agenda + Abrir */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="inline-flex items-center p-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/70 dark:border-white/[0.06]">
+                      {[
+                        { id: 'MONTH', label: 'Mes' },
+                        { id: 'WEEK', label: 'Semana' },
+                        { id: 'AGENDA', label: 'Agenda' },
+                      ].map((v) => (
+                        <button
+                          key={v.id}
+                          onClick={() => onSelectCalViewMode?.(v.id)}
+                          className={`px-2 py-0.5 rounded text-[11px] font-medium transition cursor-pointer ${
+                            calViewMode === v.id
+                              ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white font-semibold shadow-2xs'
+                              : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
+                          }`}
+                        >
+                          {v.label}
+                        </button>
+                      ))}
                     </div>
-                  </div>
-                )}
-              </div>
 
-              <div className="flex items-center gap-2 mt-4 pt-3 border-t border-stone-200/70 dark:border-white/10 text-xs">
-                <a
-                  href="https://drive.google.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`flex-1 flex items-center justify-center gap-1.5 font-semibold py-2 rounded-xl border hover:border-[#6D4C3D] transition ${subtleSurface}`}
-                >
-                  <FolderOpen className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Drive</span>
-                </a>
-                <a
-                  href="https://classroom.google.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`flex-1 flex items-center justify-center gap-1.5 font-semibold py-2 rounded-xl border hover:border-[#6D4C3D] transition ${subtleSurface}`}
-                >
-                  <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Classroom</span>
-                </a>
-              </div>
-            </div>
-
-            {/* WIDGET 3: PULSO DEL CLAUSTRO (AVISOS OS AUTENTICADOS) */}
-            <div className={`rounded-2xl border p-5 shadow-sm flex flex-col justify-between ${surface}`}>
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <Bell className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                    <h2 className="font-bold text-sm">Pulso del Claustro</h2>
+                    <a
+                      href={calendarExternalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 px-2 py-1 rounded-md hover:bg-zinc-100 dark:hover:bg-white/[0.05] transition"
+                      title="Abrir en Google Calendar"
+                    >
+                      <span>Calendar</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
                   </div>
-                  {osUser && (
+                </div>
+
+                <div className="flex-1 min-h-0 w-full bg-white dark:bg-[#101013]">
+                  <iframe
+                    src={activeCalendarSrc}
+                    title="Calendario Escolar San Buenaventura"
+                    className={`w-full h-full border-0 bg-white ${
+                      isDark ? 'invert hue-rotate-180 contrast-95 opacity-95' : ''
+                    }`}
+                  />
+                </div>
+              </section>
+
+              {/* Columna Lateral Inspectora (4/3 cols): Hoy & Avisos · Workspace · Favoritos */}
+              <aside className="lg:col-span-4 xl:col-span-3 flex flex-col min-h-0 bg-zinc-50/40 dark:bg-[#0C0C0F]">
+                <div className="h-10 px-2 border-b border-zinc-200/80 dark:border-white/[0.07] flex items-center justify-between gap-1 shrink-0">
+                  <div className="flex items-center gap-0.5">
+                    {[
+                      { id: 'hoy', label: 'Hoy & Avisos' },
+                      { id: 'workspace', label: 'Workspace' },
+                      { id: 'favoritos', label: 'Apps' },
+                    ].map((t) => (
+                      <button
+                        key={t.id}
+                        onClick={() => setInspectorTab(t.id)}
+                        className={`px-2.5 py-1 rounded-md text-[11.5px] transition cursor-pointer ${
+                          inspectorTab === t.id
+                            ? 'bg-white dark:bg-[#1A1A20] text-zinc-950 dark:text-white font-semibold shadow-2xs ring-1 ring-zinc-200/80 dark:ring-white/[0.08]'
+                            : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 font-medium'
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {inspectorTab === 'hoy' && osUser && (
                     <button
-                      onClick={() => setShowNoticeForm((v) => !v)}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#6D4C3D] text-white cursor-pointer"
+                      onClick={() => setComposerOpen((v) => !v)}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 cursor-pointer"
+                      title="Publicar aviso al claustro"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Aviso</span>
@@ -963,383 +1312,594 @@ export default function SanBuenaventuraOsDesktop({
                   )}
                 </div>
 
-                {showNoticeForm && osUser && (
-                  <form onSubmit={handlePublishNotice} className={`p-3 rounded-xl border mb-3 space-y-2 ${subtleSurface}`}>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Título..."
-                      value={noticeTitle}
-                      onChange={(e) => setNoticeTitle(e.target.value)}
-                      className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-white/15 bg-white dark:bg-[#0C0F14]"
-                    />
-                    <textarea
-                      required
-                      rows={2}
-                      placeholder="Mensaje para el claustro..."
-                      value={noticeBody}
-                      onChange={(e) => setNoticeBody(e.target.value)}
-                      className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-white/15 bg-white dark:bg-[#0C0F14]"
-                    />
-                    <div className="flex items-center justify-between gap-2">
-                      <select
-                        value={noticeStage}
-                        onChange={(e) => setNoticeStage(e.target.value)}
-                        className="text-[11px] px-2 py-1 rounded-lg border border-stone-300 dark:border-white/15 bg-white dark:bg-[#0C0F14]"
-                      >
-                        <option value="all">EI y EP</option>
-                        <option value="Infantil">Solo Infantil</option>
-                        <option value="Primaria">Solo Primaria</option>
-                      </select>
-                      <button
-                        type="submit"
-                        disabled={savingNotice}
-                        className="text-xs font-bold px-3 py-1 rounded-lg bg-[#6D4C3D] text-white cursor-pointer disabled:opacity-60"
-                      >
-                        {savingNotice ? 'Guardando...' : 'Publicar'}
-                      </button>
-                    </div>
-                  </form>
-                )}
+                <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
+                  {inspectorTab === 'hoy' && (
+                    <>
+                      {composerOpen && osUser && (
+                        <form
+                          onSubmit={handlePublishOsNotice}
+                          className="p-2.5 rounded-lg bg-white dark:bg-[#141418] border border-zinc-200 dark:border-white/10 space-y-2"
+                        >
+                          <input
+                            type="text"
+                            required
+                            placeholder="Título del aviso..."
+                            value={noticeTitle}
+                            onChange={(e) => setNoticeTitle(e.target.value)}
+                            className="w-full text-xs px-2.5 py-1.5 rounded-md border border-zinc-200 dark:border-white/10 bg-transparent outline-none"
+                          />
+                          <textarea
+                            required
+                            rows={2}
+                            placeholder="Mensaje breve para el claustro..."
+                            value={noticeBody}
+                            onChange={(e) => setNoticeBody(e.target.value)}
+                            className="w-full text-xs px-2.5 py-1.5 rounded-md border border-zinc-200 dark:border-white/10 bg-transparent outline-none"
+                          />
+                          <div className="flex items-center justify-between gap-2">
+                            <select
+                              value={noticeStage}
+                              onChange={(e) => setNoticeStage(e.target.value)}
+                              className="text-[11px] px-2 py-1 rounded border border-zinc-200 dark:border-white/10 bg-transparent"
+                            >
+                              <option value="all">EI y EP</option>
+                              <option value="Infantil">Infantil</option>
+                              <option value="Primaria">Primaria</option>
+                            </select>
+                            <button
+                              type="submit"
+                              disabled={savingNotice}
+                              className="px-2.5 py-1 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 text-[11px] font-semibold cursor-pointer"
+                            >
+                              {savingNotice ? 'Publicando...' : 'Publicar'}
+                            </button>
+                          </div>
+                        </form>
+                      )}
 
-                {!osUser ? (
-                  <div className={`p-4 rounded-xl border text-xs opacity-75 ${subtleSurface}`}>
-                    Tablón privado cifrado en Supabase. Inicia sesión con tu cuenta institucional para leer y publicar avisos internos.
-                  </div>
-                ) : notices.length === 0 ? (
-                  <div className={`p-4 rounded-xl border text-xs opacity-70 ${subtleSurface}`}>
-                    Todo tranquilo hoy. Pulsa <strong>+ Aviso</strong> para publicar una nota al claustro de Infantil y Primaria.
-                  </div>
-                ) : (
-                  <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
-                    {notices.slice(0, 4).map((n) => (
-                      <div key={n.id} className={`p-2.5 rounded-xl border text-xs ${subtleSurface}`}>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold truncate">{n.title}</span>
-                          <span className="text-[10px] opacity-60 shrink-0">{n.author_name.split(' ')[0]}</span>
+                      {/* Resumen de la Programación Semanal para el día */}
+                      <div>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                            Semana · {WEEKDAYS_FULL[previewDayIdx]}
+                          </span>
+                          <button
+                            onClick={() => onChangeSpace('programacion')}
+                            className="text-[11px] font-medium text-[#6D4C3D] dark:text-[#E2BFA9] hover:underline cursor-pointer"
+                          >
+                            Ver circular →
+                          </button>
                         </div>
-                        <p className="opacity-75 mt-0.5 line-clamp-2">{n.body}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-stone-200/70 dark:border-white/10 flex items-center justify-between text-xs">
-                <span className="opacity-70">Protocolo de patios hoy:</span>
-                <button
-                  onClick={onToggleRainMode}
-                  className={`font-bold px-2.5 py-1 rounded-lg transition cursor-pointer ${
-                    rainModeToday
-                      ? 'bg-sky-600 text-white'
-                      : 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300'
-                  }`}
-                >
-                  {rainModeToday ? '🌧️ Modo Lluvia' : '☀️ Normal'}
-                </button>
-              </div>
-            </div>
-          </section>
-
-          {/* LAUNCHPAD UNIFICADO DE LAS 24 APPS DEL COLEGIO */}
-          <section>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div>
-                <h2 className="text-lg font-extrabold tracking-tight" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                  Ecosistema de Aplicaciones
-                </h2>
-                <p className="text-xs opacity-65">
-                  Haz clic en cualquier app para abrirla directamente dentro de San Buenaventura OS.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  onClick={() => setSelectedDomain('all')}
-                  className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition cursor-pointer ${
-                    selectedDomain === 'all'
-                      ? 'bg-[#6D4C3D] text-white border-[#6D4C3D]'
-                      : `${surface} opacity-80 hover:opacity-100`
-                  }`}
-                >
-                  Todas ({filterAppsForUser(osUser).length})
-                </button>
-                {OS_DOMAINS.map((dom) => (
-                  <button
-                    key={dom.id}
-                    onClick={() => setSelectedDomain(dom.id)}
-                    className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition cursor-pointer ${
-                      selectedDomain === dom.id
-                        ? 'bg-[#6D4C3D] text-white border-[#6D4C3D]'
-                        : `${surface} opacity-80 hover:opacity-100`
-                    }`}
-                  >
-                    {dom.title}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-              {visibleApps.map((app) => {
-                const isOpen = openWindows.some((w) => w.id === app.id);
-                return (
-                  <button
-                    key={app.id}
-                    onClick={() => openAppInOs(app)}
-                    className={`group text-left p-4 rounded-2xl border shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex items-start gap-3.5 ${surface}`}
-                  >
-                    <div
-                      className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm shrink-0 group-hover:scale-105 transition-transform ${app.tint}`}
-                    >
-                      <AppIcon name={app.icon} className="w-5 h-5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="font-bold text-sm truncate leading-tight">
-                          {app.name}
-                        </span>
-                        {isOpen && (
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Abierta en el Dock" />
+                        {todayPlanItems.length > 0 ? (
+                          <ul className="space-y-1.5">
+                            {todayPlanItems.map((it, i) => (
+                              <li
+                                key={i}
+                                className="px-2.5 py-2 rounded-lg bg-white dark:bg-[#141418] border border-zinc-200/80 dark:border-white/[0.07] text-[12px] leading-snug text-zinc-800 dark:text-zinc-200"
+                              >
+                                {typeof it === 'string' ? it : it.text || it.title || ''}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <div className="px-2.5 py-2 rounded-lg border border-zinc-200/70 dark:border-white/[0.06] text-[11.5px] text-zinc-500">
+                            {currentWeeklyPlan?.summary || 'Sin hitos específicos registrados para este día.'}
+                          </div>
                         )}
                       </div>
-                      <p className="text-xs opacity-65 mt-1 line-clamp-2 leading-relaxed">
-                        {app.description}
-                      </p>
-                      <div className="flex items-center gap-1.5 mt-2">
-                        {app.ssoReady && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-300">
-                            <KeyRound className="w-2.5 h-2.5" />
-                            SSO sin contraseña
+
+                      {/* Tablón de Avisos */}
+                      <div>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                            Avisos del Claustro ({combinedNotices.length})
                           </span>
-                        )}
-                        {!app.ssoReady && app.badge && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-500/10 opacity-75">
-                            {app.badge}
-                          </span>
-                        )}
-                        {!app.embeddable && (
-                          <ExternalLink className="w-3 h-3 opacity-40 ml-auto" />
+                          <button
+                            onClick={onOpenPortalAdmin}
+                            className="text-[11px] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+                          >
+                            Admin
+                          </button>
+                        </div>
+                        {combinedNotices.length > 0 ? (
+                          <div className="space-y-1.5">
+                            {combinedNotices.slice(0, 6).map((n) => (
+                              <div
+                                key={n.id}
+                                className="p-2.5 rounded-lg bg-white dark:bg-[#141418] border border-zinc-200/80 dark:border-white/[0.07]"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[12px] font-semibold truncate">{n.title}</span>
+                                  <span className="text-[10px] font-mono text-zinc-400 shrink-0">
+                                    {n.date}
+                                  </span>
+                                </div>
+                                <p className="text-[11.5px] text-zinc-600 dark:text-zinc-400 mt-0.5 line-clamp-3">
+                                  {n.content}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-[11.5px] text-zinc-500">
+                            Sin avisos activos en este momento.
+                          </p>
                         )}
                       </div>
+                    </>
+                  )}
+
+                  {inspectorTab === 'workspace' && (
+                    <>
+                      {!osUser ? (
+                        <div className="p-3.5 rounded-lg bg-white dark:bg-[#141418] border border-zinc-200/80 dark:border-white/[0.07] space-y-2.5">
+                          <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                            Inicia sesión con <strong>@sanbuenaventura.org</strong> para sincronizar tus clases de Google Classroom, tu agenda personal y los recursos de <em>10&apos; con Dios</em>.
+                          </p>
+                          <button
+                            onClick={() => signInWithSchoolGoogle().catch((e) => setAuthError(e.message))}
+                            className="w-full py-1.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 text-xs font-semibold cursor-pointer"
+                          >
+                            Conectar Google Workspace
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                              Mis Clases (Classroom)
+                            </span>
+                            <button
+                              onClick={() => {
+                                if (!osUser.providerToken) return;
+                                setWorkspaceLoading(true);
+                                fetchWorkspaceDay(osUser)
+                                  .then(setWorkspaceData)
+                                  .finally(() => setWorkspaceLoading(false));
+                              }}
+                              className="p-1 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+                            >
+                              <RefreshCw className={`w-3 h-3 ${workspaceLoading ? 'animate-spin' : ''}`} />
+                            </button>
+                          </div>
+
+                          {workspaceData?.classroomCourses?.length ? (
+                            <div className="space-y-1">
+                              {workspaceData.classroomCourses.map((c) => (
+                                <a
+                                  key={c.id}
+                                  href={c.link}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#141418] border border-zinc-200/80 dark:border-white/[0.07] hover:border-zinc-300 text-xs font-medium"
+                                >
+                                  <span className="truncate">{c.name}</span>
+                                  <ExternalLink className="w-3 h-3 text-zinc-400 shrink-0" />
+                                </a>
+                              ))}
+                            </div>
+                          ) : (
+                            <a
+                              href="https://classroom.google.com/"
+                              target="_blank"
+                              rel="noreferrer"
+                              className="flex items-center justify-between px-2.5 py-2 rounded-lg bg-white dark:bg-[#141418] border border-zinc-200/80 dark:border-white/[0.07] text-xs font-medium"
+                            >
+                              <span>Abrir Google Classroom</span>
+                              <ExternalLink className="w-3 h-3 text-zinc-400" />
+                            </a>
+                          )}
+
+                          <div>
+                            <span className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-zinc-400 block mb-1.5">
+                              10&apos; con Dios &amp; Drive Reciente
+                            </span>
+                            <div className="space-y-1">
+                              {[
+                                ...(workspaceData?.pastoralFiles || []).slice(0, 3),
+                                ...(workspaceData?.recentDriveFiles || []).slice(0, 4),
+                              ].map((f) => (
+                                <a
+                                  key={f.id}
+                                  href={f.link}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#141418] border border-zinc-200/80 dark:border-white/[0.07] hover:border-zinc-300 text-xs"
+                                >
+                                  <span className="truncate">{f.name}</span>
+                                  <ExternalLink className="w-3 h-3 text-zinc-400 shrink-0" />
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {inspectorTab === 'favoritos' && (
+                    <div className="space-y-1">
+                      {pinnedApps.map((app) => (
+                        <button
+                          key={app.id}
+                          onClick={() => handleLaunchApp(app, false)}
+                          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-white dark:bg-[#141418] border border-zinc-200/80 dark:border-white/[0.07] hover:border-zinc-300 dark:hover:border-white/20 text-left transition cursor-pointer"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <AppGlyph name={app.icon} className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                            <span className="text-xs font-medium truncate">{app.name}</span>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            {app.ssoReady && (
+                              <span className="text-[9.5px] font-mono font-semibold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                                SSO
+                              </span>
+                            )}
+                            {app.shortcut && <kbd className="os-kbd">{app.shortcut}</kbd>}
+                          </div>
+                        </button>
+                      ))}
+                      <button
+                        onClick={() => onChangeSpace('apps')}
+                        className="w-full mt-2 py-1.5 text-xs font-semibold text-[#6D4C3D] dark:text-[#E2BFA9] hover:underline cursor-pointer"
+                      >
+                        Explorar las 33 aplicaciones y carpetas →
+                      </button>
                     </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        </main>
-      )}
-
-      {/* ====================================================================
-          4. DOCK INFERIOR FLOTANTE ESTILO OS (SIEMPRE VISIBLE)
-      ==================================================================== */}
-      <nav
-        aria-label="Dock de San Buenaventura OS"
-        className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 max-w-[95vw]"
-      >
-        <div
-          className={`flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-2xl border shadow-2xl backdrop-blur-xl overflow-x-auto ${
-            isDark
-              ? 'bg-[#141821]/90 border-white/15'
-              : 'bg-white/90 border-stone-300/80'
-          }`}
-        >
-          {/* Botón Escritorio */}
-          <button
-            onClick={() => setActiveWindowId(null)}
-            className={`relative flex flex-col items-center justify-center w-11 h-11 rounded-xl transition hover:-translate-y-1 cursor-pointer shrink-0 ${
-              !activeWindow
-                ? 'bg-[#6D4C3D] text-white shadow-md'
-                : 'bg-stone-200/70 dark:bg-white/10 hover:bg-stone-300/70'
-            }`}
-            title="Escritorio San Buenaventura OS"
-          >
-            <Home className="w-5 h-5" />
-          </button>
-
-          <div className="w-px h-7 bg-stone-300/70 dark:bg-white/15 mx-0.5 shrink-0" />
-
-          {/* Apps ancladas en el Dock */}
-          {dockApps.map((app) => {
-            const win = openWindows.find((w) => w.id === app.id);
-            const isActive = activeWindowId === app.id && win && !win.minimized;
-            return (
-              <button
-                key={app.id}
-                onClick={() => openAppInOs(app)}
-                className={`relative flex items-center justify-center w-11 h-11 rounded-xl transition hover:-translate-y-1.5 cursor-pointer shrink-0 shadow-sm ${app.tint} ${
-                  isActive ? 'ring-2 ring-offset-2 ring-[#6D4C3D] dark:ring-offset-[#141821]' : ''
-                }`}
-                title={`${app.name}${app.ssoReady ? ' (SSO 1 clic)' : ''}`}
-              >
-                <AppIcon name={app.icon} className="w-5 h-5" />
-                {win && (
-                  <span className="absolute -bottom-1.5 w-1.5 h-1.5 rounded-full bg-[#6D4C3D] dark:bg-amber-400" />
-                )}
-              </button>
-            );
-          })}
-
-          {/* Ventanas adicionales abiertas dinámicamente */}
-          {openWindows
-            .filter((w) => !dockApps.some((d) => d.id === w.id))
-            .map((win) => (
-              <button
-                key={win.id}
-                onClick={() => {
-                  setOpenWindows((prev) =>
-                    prev.map((w) => (w.id === win.id ? { ...w, minimized: false } : w))
-                  );
-                  setActiveWindowId(win.id);
-                }}
-                className={`relative flex items-center justify-center w-11 h-11 rounded-xl transition hover:-translate-y-1.5 cursor-pointer shrink-0 shadow-sm ${win.app.tint}`}
-                title={win.app.name}
-              >
-                <AppIcon name={win.app.icon} className="w-5 h-5" />
-                <span className="absolute -bottom-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              </button>
-            ))}
-
-          <div className="w-px h-7 bg-stone-300/70 dark:bg-white/15 mx-0.5 shrink-0" />
-
-          {/* Herramientas nativas del centro en el Dock */}
-          <button
-            onClick={onOpenRadar}
-            className="flex items-center justify-center w-11 h-11 rounded-xl bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:-translate-y-1 transition cursor-pointer shrink-0"
-            title="Radar de 27 Aulas y Horarios"
-          >
-            <Radio className="w-5 h-5" />
-          </button>
-          <button
-            onClick={onOpenClassroomKit}
-            className="flex items-center justify-center w-11 h-11 rounded-xl bg-amber-600/15 text-amber-700 dark:text-amber-300 hover:-translate-y-1 transition cursor-pointer shrink-0"
-            title="Kit de Aula & Pizarra Digital"
-          >
-            <Presentation className="w-5 h-5" />
-          </button>
-          <button
-            onClick={() => setSpotlightOpen(true)}
-            className="flex items-center justify-center w-11 h-11 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-900 hover:-translate-y-1 transition cursor-pointer shrink-0"
-            title="Buscador Universal Spotlight (⌘K)"
-          >
-            <Search className="w-5 h-5" />
-          </button>
-        </div>
-      </nav>
-
-      {/* ====================================================================
-          5. SPOTLIGHT GLOBAL (⌘K) — APPS + 38 DOCENTES + 27 AULAS
-      ==================================================================== */}
-      {spotlightOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-start justify-center pt-[12vh] px-4"
-          onClick={() => setSpotlightOpen(false)}
-        >
-          <div
-            className={`w-full max-w-xl rounded-2xl border shadow-2xl overflow-hidden ${surface}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-stone-200 dark:border-white/10">
-              <Search className="w-5 h-5 text-[#6D4C3D] dark:text-[#E2BFA9]" />
-              <input
-                ref={spotlightInputRef}
-                type="text"
-                value={spotlightQuery}
-                onChange={(e) => setSpotlightQuery(e.target.value)}
-                placeholder="Abrir app, buscar profesor (ej. Elena, Bea) o aula (ej. 6ºEP-B)..."
-                className="flex-1 bg-transparent outline-none text-sm font-medium"
-              />
-              <button
-                onClick={() => setSpotlightOpen(false)}
-                className="text-xs px-2 py-1 rounded-lg bg-black/5 dark:bg-white/10 cursor-pointer"
-              >
-                ESC
-              </button>
-            </div>
-
-            <div className="max-h-[60vh] overflow-y-auto p-3 space-y-4">
-              {spotlightResults.apps.length > 0 && (
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest opacity-55 px-2 mb-1.5">
-                    Aplicaciones del OS
-                  </p>
-                  <div className="space-y-1">
-                    {spotlightResults.apps.map((app) => (
-                      <button
-                        key={app.id}
-                        onClick={() => openAppInOs(app)}
-                        className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition text-left cursor-pointer"
-                      >
-                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${app.tint}`}>
-                          <AppIcon name={app.icon} className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-bold text-xs">{app.name}</div>
-                          <div className="text-[11px] opacity-65 truncate">{app.description}</div>
-                        </div>
-                        {app.ssoReady && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-300">
-                            SSO
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
+                  )}
                 </div>
-              )}
-
-              {spotlightResults.teachers.length > 0 && (
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest opacity-55 px-2 mb-1.5">
-                    Claustro (Infantil y Primaria)
-                  </p>
-                  <div className="space-y-1">
-                    {spotlightResults.teachers.map((t) => (
-                      <button
-                        key={t.id}
-                        onClick={() => {
-                          setSpotlightOpen(false);
-                          onOpenTeacherSchedule?.(t.id);
-                        }}
-                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition text-left cursor-pointer"
-                      >
-                        <div>
-                          <div className="font-bold text-xs">{t.name}</div>
-                          <div className="text-[11px] opacity-65">{t.dept} · {t.email}</div>
-                        </div>
-                        <span className="text-[10px] font-semibold opacity-60">Ver horario →</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {spotlightResults.rooms.length > 0 && (
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest opacity-55 px-2 mb-1.5">
-                    Aulas en Radar
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 px-2">
-                    {spotlightResults.rooms.map((r) => (
-                      <button
-                        key={r}
-                        onClick={() => {
-                          setSpotlightOpen(false);
-                          onOpenClassroomView?.(r);
-                        }}
-                        className={`text-xs font-bold px-3 py-1.5 rounded-xl border hover:border-[#6D4C3D] cursor-pointer ${subtleSurface}`}
-                      >
-                        {r}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+              </aside>
             </div>
           </div>
-        </div>
-      )}
+        )}
+
+        {/* ==================================================================
+            ESPACIO 2: RADAR DE 27 AULAS, SUSTITUCIONES Y CUADRANTES (INLINE)
+        ================================================================== */}
+        {activeSpace === 'radar' && (
+          <div
+            ref={onRadarSlotRef}
+            className="flex-1 min-h-0 flex flex-col overflow-hidden"
+          />
+        )}
+
+        {/* ==================================================================
+            ESPACIO 3: PROGRAMACIÓN SEMANAL & CIRCULAR (SPLIT MASTER-DETAIL)
+        ================================================================== */}
+        {activeSpace === 'programacion' && (
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <header className="h-11 px-4 border-b border-zinc-200/80 dark:border-white/[0.07] flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <h1 className="text-[13.5px] font-semibold tracking-[-0.015em]">
+                  Programación Semanal y Avisos
+                </h1>
+                <select
+                  value={selectedWeekId}
+                  onChange={(e) => onSelectWeekId?.(e.target.value)}
+                  className="text-xs font-medium px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] outline-none cursor-pointer max-w-[240px] truncate"
+                >
+                  {weeklyPlans.map((wp) => (
+                    <option key={wp.id} value={wp.id} className="dark:bg-zinc-900">
+                      {wp.weekTitle} {wp.isCurrent ? '· Actual' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {activeTeacher && (
+                  <button
+                    onClick={() => setStageOnlyFilter((v) => !v)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-medium border transition cursor-pointer ${
+                      stageOnlyFilter
+                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 border-transparent'
+                        : 'border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400'
+                    }`}
+                  >
+                    Solo {activeTeacher.stage}
+                  </button>
+                )}
+                {currentWeeklyPlan && (
+                  <button
+                    onClick={() => onShareWhatsApp?.(currentWeeklyPlan)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border border-zinc-200 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/[0.05] cursor-pointer"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">WhatsApp</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border border-zinc-200 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/[0.05] cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Imprimir</span>
+                </button>
+              </div>
+            </header>
+
+            <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200/80 dark:divide-white/[0.07]">
+              {/* Left Pane: Daily Breakdown */}
+              <div className="lg:col-span-5 overflow-y-auto p-4 space-y-3">
+                {currentWeeklyPlan?.summary && (
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.07] text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                    {currentWeeklyPlan.summary}
+                  </div>
+                )}
+
+                {(currentWeeklyPlan?.days || []).map((d, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-lg border border-zinc-200/80 dark:border-white/[0.07] overflow-hidden"
+                  >
+                    <div className="px-3 py-1.5 bg-zinc-50 dark:bg-white/[0.03] border-b border-zinc-200/70 dark:border-white/[0.06] flex items-center justify-between">
+                      <span className="text-xs font-semibold">{d.day}</span>
+                      {d.date && <span className="text-[11px] font-mono text-zinc-400">{d.date}</span>}
+                    </div>
+                    <ul className="divide-y divide-zinc-100 dark:divide-white/[0.05]">
+                      {(d.items || []).length > 0 ? (
+                        d.items.map((item, k) => {
+                          const text = typeof item === 'string' ? item : item.text || '';
+                          const otherStage =
+                            stageOnlyFilter &&
+                            activeTeacher &&
+                            ((activeTeacher.stage === 'Infantil' && /primaria|\bep\b/i.test(text) && !/infantil|\bei\b/i.test(text)) ||
+                              (activeTeacher.stage !== 'Infantil' && /infantil|\bei\b/i.test(text) && !/primaria|\bep\b/i.test(text)));
+                          return (
+                            <li
+                              key={k}
+                              className={`px-3 py-2 text-xs leading-relaxed ${
+                                otherStage ? 'opacity-35' : 'text-zinc-800 dark:text-zinc-200'
+                              }`}
+                            >
+                              {text}
+                            </li>
+                          );
+                        })
+                      ) : (
+                        <li className="px-3 py-2 text-xs text-zinc-400">Sin eventos especiales</li>
+                      )}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+
+              {/* Right Pane: Full Circular / Email Reader */}
+              <div className="lg:col-span-7 flex flex-col min-h-0 bg-zinc-50/40 dark:bg-[#0D0D10]">
+                <div className="h-9 px-4 border-b border-zinc-200/80 dark:border-white/[0.07] flex items-center justify-between shrink-0">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">
+                    Circular / Correo Completo de la Semana
+                  </span>
+                  <div className="inline-flex items-center p-0.5 rounded-md bg-zinc-200/70 dark:bg-white/[0.06] text-[11px]">
+                    <button
+                      onClick={() => setEditorialMode(true)}
+                      className={`px-2 py-0.5 rounded font-medium cursor-pointer ${
+                        editorialMode ? 'bg-white dark:bg-zinc-800 font-semibold shadow-2xs' : 'text-zinc-500'
+                      }`}
+                    >
+                      Editorial
+                    </button>
+                    <button
+                      onClick={() => setEditorialMode(false)}
+                      className={`px-2 py-0.5 rounded font-medium cursor-pointer ${
+                        !editorialMode ? 'bg-white dark:bg-zinc-800 font-semibold shadow-2xs' : 'text-zinc-500'
+                      }`}
+                    >
+                      Original
+                    </button>
+                  </div>
+                </div>
+                <div className="flex-1 overflow-y-auto p-5">
+                  {currentWeeklyPlan?.fullEmailText ? (
+                    editorialMode && renderEditorialEmailFn ? (
+                      renderEditorialEmailFn(currentWeeklyPlan.fullEmailText)
+                    ) : (
+                      <pre className="text-xs font-mono whitespace-pre-wrap leading-relaxed text-zinc-700 dark:text-zinc-300">
+                        {currentWeeklyPlan.fullEmailText}
+                      </pre>
+                    )
+                  ) : (
+                    <p className="text-xs text-zinc-500">
+                      Esta semana no incluye texto completo de correo adjunto.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================================================================
+            ESPACIO 4: APLICACIONES, SSO & DOCUMENTACIÓN OFICIAL (LINEAR DIRECTORY)
+        ================================================================== */}
+        {activeSpace === 'apps' && (
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+            {embeddedApp ? (
+              /* Vista integrada con SSO dentro del lienzo del OS */
+              <div className="flex-1 min-h-0 flex flex-col">
+                <header className="h-10 px-4 border-b border-zinc-200/80 dark:border-white/[0.07] flex items-center justify-between gap-3 bg-zinc-50 dark:bg-[#141418] shrink-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <button
+                      onClick={() => setEmbeddedApp(null)}
+                      className="px-2 py-1 rounded-md text-xs font-semibold border border-zinc-200 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/[0.06] cursor-pointer"
+                    >
+                      ← Volver al directorio
+                    </button>
+                    <span className="font-semibold text-xs truncate">{embeddedApp.app.name}</span>
+                    {embeddedApp.ssoMode === 'sso' && (
+                      <span className="text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                        SSO Activo
+                      </span>
+                    )}
+                  </div>
+                  <a
+                    href={embeddedApp.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:underline"
+                  >
+                    <span>Abrir en pestaña nueva</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </header>
+                <iframe
+                  src={embeddedApp.url}
+                  title={embeddedApp.app.name}
+                  className="flex-1 w-full border-0 bg-white"
+                  allow="clipboard-read; clipboard-write; microphone; camera"
+                />
+              </div>
+            ) : (
+              <>
+                <header className="h-11 px-4 border-b border-zinc-200/80 dark:border-white/[0.07] flex items-center justify-between gap-3 shrink-0">
+                  <div className="flex items-center gap-1 overflow-x-auto">
+                    <button
+                      onClick={() => setSelectedDomain('all')}
+                      className={`px-2.5 py-1 rounded-md text-xs transition cursor-pointer shrink-0 ${
+                        selectedDomain === 'all'
+                          ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-semibold'
+                          : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.05] font-medium'
+                      }`}
+                    >
+                      Todas ({filterAppsForUser(osUser).length})
+                    </button>
+                    {OS_DOMAINS.map((d) => (
+                      <button
+                        key={d.id}
+                        onClick={() => setSelectedDomain(d.id)}
+                        className={`px-2.5 py-1 rounded-md text-xs transition cursor-pointer shrink-0 ${
+                          selectedDomain === d.id
+                            ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-semibold'
+                            : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.05] font-medium'
+                        }`}
+                      >
+                        {d.shortTitle}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="relative w-48 sm:w-64 shrink-0">
+                    <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={appQuery}
+                      onChange={(e) => setAppQuery(e.target.value)}
+                      placeholder="Filtrar aplicaciones..."
+                      className="w-full pl-8 pr-3 py-1 rounded-md text-xs bg-zinc-100 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-white/[0.08] outline-none"
+                    />
+                  </div>
+                </header>
+
+                <div className="flex-1 overflow-y-auto divide-y divide-zinc-100 dark:divide-white/[0.05]">
+                  {filteredApps.map((app) => {
+                    const isPinned = pinnedAppIds.includes(app.id);
+                    return (
+                      <div
+                        key={app.id}
+                        onClick={() => handleLaunchApp(app, false)}
+                        className="px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-white/[0.03] flex items-center justify-between gap-4 transition cursor-pointer group"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] flex items-center justify-center shrink-0">
+                            <AppGlyph name={app.icon} className="w-4 h-4 text-zinc-700 dark:text-zinc-200" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                                {app.name}
+                              </span>
+                              {app.ssoReady && (
+                                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                                  <KeyRound className="w-2.5 h-2.5" />
+                                  SSO 1 clic
+                                </span>
+                              )}
+                              {!app.ssoReady && app.badge && (
+                                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-zinc-200/70 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">
+                                  {app.badge}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                              {app.description}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          {app.shortcut && <kbd className="os-kbd hidden sm:inline-block">{app.shortcut}</kbd>}
+
+                          {app.embeddable && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleLaunchApp(app, true);
+                              }}
+                              className="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border border-zinc-200 dark:border-white/10 opacity-0 group-hover:opacity-100 hover:bg-zinc-100 dark:hover:bg-white/10 transition cursor-pointer"
+                              title="Abrir integrada dentro de San Buenaventura OS"
+                            >
+                              <Maximize2 className="w-3 h-3" />
+                              <span>Abrir aquí</span>
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={(e) => togglePinApp(app.id, e)}
+                            className={`p-1.5 rounded-md transition cursor-pointer ${
+                              isPinned
+                                ? 'text-amber-500'
+                                : 'text-zinc-300 dark:text-zinc-600 opacity-0 group-hover:opacity-100 hover:text-amber-500'
+                            }`}
+                            title={isPinned ? 'Quitar de Acceso Directo' : 'Fijar en barra lateral'}
+                          >
+                            <Star className="w-3.5 h-3.5" fill={isPinned ? 'currentColor' : 'none'} />
+                          </button>
+
+                          <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 transition" />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* ==================================================================
+            ESPACIO 5: KIT DE AULA & DUA (INLINE A PANTALLA COMPLETA)
+        ================================================================== */}
+        {activeSpace === 'aula' && (
+          <div
+            ref={onAulaSlotRef}
+            className="flex-1 min-h-0 flex flex-col overflow-hidden"
+          />
+        )}
+      </div>
+
+      {/* ====================================================================
+          NAVEGACIÓN INFERIOR MÓVIL (5 ESPACIOS LIMPIOS)
+      ==================================================================== */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#101013]/95 backdrop-blur-lg border-t border-zinc-200 dark:border-white/10 px-2 py-1.5 safe-area-bottom flex items-center justify-around">
+        {SPACES.map((sp) => {
+          const Icon = sp.icon;
+          const active = activeSpace === sp.id;
+          return (
+            <button
+              key={sp.id}
+              onClick={() => onChangeSpace(sp.id)}
+              className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-semibold transition cursor-pointer ${
+                active ? 'text-[#6D4C3D] dark:text-[#E2BFA9]' : 'text-zinc-500'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span className="truncate max-w-[64px]">{sp.label.split(' ')[0]}</span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

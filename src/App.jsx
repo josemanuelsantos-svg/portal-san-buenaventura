@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import IconRenderer from './components/IconHelper';
 import ErrorBoundary from './components/ErrorBoundary';
 import SubstitutionEngineTab from './components/SubstitutionEngineTab';
@@ -3256,6 +3257,9 @@ export function App() {
   // SAN BUENAVENTURA OS · IDENTIDAD GOOGLE WORKSPACE & MODO ESCRITORIO
   const [osUser, setOsUser] = useState(null);
   const [osViewMode, setOsViewMode] = useState('os');
+  const [activeOsSpace, setActiveOsSpace] = useState('midia');
+  const [radarSlotEl, setRadarSlotEl] = useState(null);
+  const [aulaSlotEl, setAulaSlotEl] = useState(null);
 
   // CENTRO DE HORARIOS & RADAR DEL CENTRO EN TIEMPO REAL
   const [myTeacherId, setMyTeacherId] = useState(() => {
@@ -4275,6 +4279,18 @@ export function App() {
     activeCalendarSrc = `https://calendar.google.com/calendar/embed?src=${encodeURIComponent(CALENDAR_SUSTITUCIONES_ID)}&color=%23E67C73&${calBaseParams}`;
   }
 
+  const calendarExternalUrl =
+    activeCalTab === "actividades"
+      ? `https://calendar.google.com/calendar/u/0/r?cid=${encodeURIComponent(CALENDAR_ACTIVIDADES_ID)}`
+      : activeCalTab === "sustituciones"
+      ? `https://calendar.google.com/calendar/u/0/r?cid=${encodeURIComponent(CALENDAR_SUSTITUCIONES_ID)}`
+      : activeCalTab === "salon"
+      ? `https://calendar.google.com/calendar/u/0/r?cid=${encodeURIComponent(CALENDAR_SALON_ACTOS_ID)}`
+      : `https://calendar.google.com/calendar/u/0/r`;
+
+  const isInlineRadar = osViewMode === 'os' && activeOsSpace === 'radar' && Boolean(radarSlotEl) && !isScheduleCenterOpen;
+  const isInlineAula = osViewMode === 'os' && activeOsSpace === 'aula' && Boolean(aulaSlotEl) && !isClassroomKitOpen;
+
   return (
     <div className={`min-h-screen flex flex-col font-sans selection:bg-[#6D4C3D] selection:text-white transition-colors ${osViewMode === 'os' ? '' : 'bg-[#FAF9F7] dark:bg-[#070913] text-stone-900 dark:text-slate-100 pb-16 md:pb-0'}`}>
       {osViewMode === 'os' ? (
@@ -4282,27 +4298,45 @@ export function App() {
           myTeacherId={myTeacherId}
           onSelectTeacherId={handleSelectMyTeacherProfile}
           onUserResolved={handleOsUserResolved}
-          onOpenRadar={() => {
-            setScheduleCenterTab("radar");
-            setIsScheduleCenterOpen(true);
-          }}
-          onOpenSubstitutions={() => {
-            setScheduleCenterTab("substitutions");
-            setIsScheduleCenterOpen(true);
-          }}
-          onOpenClassroomKit={() => setIsClassroomKitOpen(true)}
-          onOpenTeacherSchedule={(teacherId) => {
-            setSelectedViewTeacherId(teacherId);
-            setScheduleCenterTab("teacher");
-            setIsScheduleCenterOpen(true);
-          }}
-          onOpenClassroomView={(room) => {
-            setSelectedViewClassroom(room);
-            setScheduleCenterTab("classroom");
-            setIsScheduleCenterOpen(true);
-          }}
+          activeCalendarSrc={activeCalendarSrc}
+          activeCalTab={activeCalTab}
+          onSelectCalTab={setActiveCalTab}
+          calViewMode={calViewMode}
+          onSelectCalViewMode={setCalViewMode}
+          calendarExternalUrl={calendarExternalUrl}
+          weeklyPlans={weeklyPlans}
+          selectedWeekId={selectedWeekId}
+          onSelectWeekId={setSelectedWeekId}
+          renderEditorialEmailFn={renderEditorialEmail}
+          onShareWhatsApp={handleShareWhatsApp}
+          portalNotices={activeNotices}
+          urgentNotice={urgentNotice}
+          onOpenPortalAdmin={() => setIsAdminOpen(true)}
+          activeDayForSchedule={activeDayForSchedule}
+          currentWeekdayIdx={currentWeekdayIdx}
+          livePeriodIdNow={livePeriodIdNow}
           rainModeToday={rainModeToday}
           onToggleRainMode={() => setRainModeToday((prev) => !prev)}
+          onOpenRainProtocol={() => setShowRainProtocolModal(true)}
+          getRainProtocolForTeacherFn={getRainProtocolForTeacher}
+          onOpenInfantilPatios={() => setShowInfantilPatioMonthGrid(true)}
+          onOpenPrimariaPatios={() => setShowPrimariaPatioGrid(true)}
+          smartAlertsEnabled={smartAlertsEnabled}
+          onToggleSmartAlerts={handleToggleSmartAlerts}
+          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          activeSpace={activeOsSpace}
+          onChangeSpace={setActiveOsSpace}
+          onRadarSlotRef={setRadarSlotEl}
+          onAulaSlotRef={setAulaSlotEl}
+          onJumpToTeacherMatrix={(teacherId) => {
+            if (teacherId) setSelectedViewTeacherId(teacherId);
+            setScheduleCenterTab("teacher");
+            setActiveOsSpace("radar");
+          }}
+          onJumpToSubstitutions={() => {
+            setScheduleCenterTab("substitutions");
+            setActiveOsSpace("radar");
+          }}
           isDark={isDark}
           onToggleDark={() => setThemeMode(isDark ? "light" : "dark")}
           onSwitchToClassic={() => setOsViewMode('classic')}
@@ -5932,38 +5966,29 @@ export function App() {
         </>
       )}
 
-      {/* MODAL INTERACTIVO: RADAR EN TIEMPO REAL & VISOR DE HORARIOS DEL CENTRO */}
-      {isScheduleCenterOpen && (
+      {/* MODAL O ESPACIO INLINE: RADAR EN TIEMPO REAL & VISOR DE HORARIOS DEL CENTRO */}
+      {(isScheduleCenterOpen || isInlineRadar) && (() => {
+        const node = (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
+          className={isInlineRadar ? "flex-1 min-h-0 flex flex-col w-full h-full overflow-hidden" : "fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md"}
+          role={isInlineRadar ? "region" : "dialog"}
+          aria-modal={isInlineRadar ? undefined : "true"}
           aria-label="Centro de Horarios y Radar en Tiempo Real"
-          onClick={() => setIsScheduleCenterOpen(false)}
+          onClick={isInlineRadar ? undefined : () => setIsScheduleCenterOpen(false)}
         >
           <div
-            className="w-full max-w-6xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+            className={isInlineRadar ? "w-full h-full flex-1 bg-white dark:bg-[#101013] overflow-hidden flex flex-col" : "w-full max-w-6xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Cabecera del Centro de Horarios (Tau Editorial) */}
-            <div className="px-5 py-3.5 bg-white dark:bg-slate-900 border-b border-stone-200 dark:border-slate-800 border-t-[3px] border-t-[#6D4C3D] flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-tau-soft border border-tau flex items-center justify-center">
-                  <IconRenderer name="Calendar" className="w-4 h-4 text-tau" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-extrabold text-sm sm:text-base text-stone-900 dark:text-white leading-tight">
-                      Centro de Horarios, Radar & Sustituciones
-                    </h3>
-                    <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-tau-soft text-tau border border-tau">
-                      38 Docentes · 27 Aulas (Infantil y Primaria)
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-stone-500 dark:text-slate-400">
-                    Radar en tiempo real, simulador automático de sustituciones/salidas y cuadrantes oficiales (Alt+H)
-                  </p>
-                </div>
+            {/* Cabecera del Centro de Horarios */}
+            <div className={`px-4 py-2.5 bg-white dark:bg-[#101013] border-b border-zinc-200/80 dark:border-white/[0.07] ${isInlineRadar ? "" : "border-t-[3px] border-t-[#6D4C3D]"} flex flex-wrap items-center justify-between gap-3`}>
+              <div className="flex items-center gap-2.5">
+                <h3 className="font-semibold text-[13.5px] tracking-[-0.015em] text-zinc-900 dark:text-white leading-tight">
+                  Radar, Horarios y Sustituciones
+                </h3>
+                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-mono font-medium bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-white/[0.08]">
+                  38 docentes · 27 aulas
+                </span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -5971,19 +5996,21 @@ export function App() {
                   href="https://drive.google.com/drive/folders/1d2feN-ffN6C0-m0-2312141q1a4a24D1"
                   target="_blank"
                   rel="noreferrer"
-                  className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 text-xs font-bold border border-stone-200 dark:border-slate-700 transition"
+                  className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200/80 dark:bg-white/[0.06] dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-200 text-xs font-medium border border-zinc-200/80 dark:border-white/[0.08] transition"
                   title="Abrir carpeta oficial de Google Drive con los cuadrantes originales"
                 >
-                  <IconRenderer name="ExternalLink" className="w-3.5 h-3.5" />
+                  <IconRenderer name="ExternalLink" className="w-3 h-3" />
                   <span>Drive Oficial</span>
                 </a>
-                <button
-                  type="button"
-                  onClick={() => setIsScheduleCenterOpen(false)}
-                  className="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 font-bold text-xs transition cursor-pointer"
-                >
-                  ✕ Cerrar
-                </button>
+                {!isInlineRadar && (
+                  <button
+                    type="button"
+                    onClick={() => setIsScheduleCenterOpen(false)}
+                    className="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition cursor-pointer"
+                  >
+                    ✕ Cerrar
+                  </button>
+                )}
               </div>
             </div>
 
@@ -8167,48 +8194,50 @@ export function App() {
             </div>
           </div>
         </div>
-      )}
+        );
+        return isInlineRadar ? createPortal(node, radarSlotEl) : node;
+      })()}
 
-      {/* MODAL KIT DE AULA INTERACTIVO (TEMPORIZADOR, SEMÁFORO, SORTEO, EQUIPOS Y NOTAS) */}
-      {isClassroomKitOpen && (
+      {/* MODAL O ESPACIO INLINE: KIT DE AULA INTERACTIVO */}
+      {(isClassroomKitOpen || isInlineAula) && (() => {
+        const kitNode = (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
+          className={isInlineAula ? "flex-1 min-h-0 flex flex-col w-full h-full overflow-hidden" : "fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md"}
+          role={isInlineAula ? "region" : "dialog"}
+          aria-modal={isInlineAula ? undefined : "true"}
           aria-label="Kit de Aula Interactivo"
         >
-          <div className={`${isKitFullscreen ? "w-full max-w-6xl min-h-[88vh]" : "w-full max-w-2xl"} bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] transition-all`}>
-            {/* Cabecera del Kit (Tau Editorial + Modo Pizarra) */}
-            <div className="px-5 py-3.5 bg-white dark:bg-slate-900 border-b border-stone-200 dark:border-slate-800 border-t-[3px] border-t-[#6D4C3D] flex items-center justify-between gap-3">
+          <div className={isInlineAula ? "w-full h-full flex-1 bg-white dark:bg-[#101013] overflow-hidden flex flex-col transition-all" : `${isKitFullscreen ? "w-full max-w-6xl min-h-[88vh]" : "w-full max-w-2xl"} bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] transition-all`}>
+            {/* Cabecera del Kit */}
+            <div className={`px-4 py-2.5 bg-white dark:bg-[#101013] border-b border-zinc-200/80 dark:border-white/[0.07] ${isInlineAula ? "" : "border-t-[3px] border-t-[#6D4C3D]"} flex items-center justify-between gap-3`}>
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-tau-soft border border-tau flex items-center justify-center">
-                  <IconRenderer name="Zap" className="w-4 h-4 text-tau" />
-                </div>
-                <div>
-                  <h3 className="font-extrabold text-sm sm:text-base text-stone-900 dark:text-white leading-tight">Kit de Aula & Pizarra Digital</h3>
-                  <p className="text-[11px] text-stone-500 dark:text-slate-400">Herramientas rápidas para proyectar en clase o gestionar tu día (Alt+K)</p>
-                </div>
+                <h3 className="font-semibold text-[13.5px] tracking-[-0.015em] text-zinc-900 dark:text-white leading-tight">
+                  Aula, Pizarra Digital y Asistente DUA
+                </h3>
               </div>
               <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setIsKitFullscreen(prev => !prev)}
-                  className={`px-2.5 py-1.5 rounded-xl border font-bold text-xs flex items-center gap-1.5 transition cursor-pointer ${
-                    isKitFullscreen
-                      ? "bg-tau text-white border-transparent"
-                      : "bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 border-stone-200 dark:border-slate-700"
-                  }`}
-                  title="Ampliar a Modo Pizarra Digital para lectura desde el fondo del aula"
-                >
-                  <IconRenderer name={isKitFullscreen ? "Minimize2" : "Maximize2"} className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{isKitFullscreen ? "Compactar" : "Modo Pizarra"}</span>
-                </button>
-                <button
-                  onClick={() => { setIsClassroomKitOpen(false); setIsKitFullscreen(false); }}
-                  className="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 font-bold text-xs transition cursor-pointer"
-                >
-                  ✕ Cerrar
-                </button>
+                {!isInlineAula && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setIsKitFullscreen(prev => !prev)}
+                      className={`px-2.5 py-1 rounded-md border font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer ${
+                        isKitFullscreen
+                          ? "bg-zinc-900 text-white border-transparent"
+                          : "bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-white/10"
+                      }`}
+                    >
+                      <IconRenderer name={isKitFullscreen ? "Minimize2" : "Maximize2"} className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">{isKitFullscreen ? "Compactar" : "Modo Pizarra"}</span>
+                    </button>
+                    <button
+                      onClick={() => { setIsClassroomKitOpen(false); setIsKitFullscreen(false); }}
+                      className="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition cursor-pointer"
+                    >
+                      ✕ Cerrar
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 
@@ -8732,7 +8761,9 @@ export function App() {
             </div>
           </div>
         </div>
-      )}
+        );
+        return isInlineAula ? createPortal(kitNode, aulaSlotEl) : kitNode;
+      })()}
 
       {/* MODAL PALETA DE COMANDOS / SUPER BUSCADOR CTRL+K */}
       {isCommandPaletteOpen && (

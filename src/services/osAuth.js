@@ -29,6 +29,31 @@ export function matchTeacherByEmail(email) {
   );
 }
 
+export function consumeOAuthErrorFromUrl() {
+  if (typeof window === 'undefined') return null;
+  const url = new URL(window.location.href);
+  const hashParams = new URLSearchParams(url.hash.replace(/^#/, ''));
+  const err = url.searchParams.get('error') || hashParams.get('error');
+  const desc =
+    url.searchParams.get('error_description') || hashParams.get('error_description');
+
+  if (!err && !desc) return null;
+
+  url.searchParams.delete('error');
+  url.searchParams.delete('error_code');
+  url.searchParams.delete('error_description');
+  if (hashParams.has('error') || hashParams.has('error_description')) {
+    url.hash = '';
+  }
+  window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+
+  const decoded = decodeURIComponent((desc || err || '').replace(/\+/g, ' '));
+  if (/invalid_client|Unable to exchange external code/i.test(decoded)) {
+    return 'Google rechazó el Client Secret configurado en Supabase (invalid_client). Genera un secreto nuevo en Google Cloud → Credenciales y pégalo completo en Supabase → Auth → Providers → Google.';
+  }
+  return `Error de autenticación OAuth: ${decoded}`;
+}
+
 export async function signInWithSchoolGoogle() {
   const redirectTo = `${window.location.origin}${window.location.pathname}`;
   const { data, error } = await supabase.auth.signInWithOAuth({
