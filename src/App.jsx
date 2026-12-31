@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import IconRenderer from './components/IconHelper';
 import ErrorBoundary from './components/ErrorBoundary';
 import SubstitutionEngineTab from './components/SubstitutionEngineTab';
+import SanBuenaventuraOsBar from './components/SanBuenaventuraOsBar';
+import { launchSsoApp } from './services/osAuth';
 import { DUA_CATEGORIES, DUA_PROMPTS } from './data/duaPrompts';
 import {
   SCHOOL_TEACHERS,
@@ -3250,6 +3252,9 @@ export function App() {
     setNewTodoInput("");
   };
 
+  // SAN BUENAVENTURA OS · IDENTIDAD GOOGLE WORKSPACE
+  const [osUser, setOsUser] = useState(null);
+
   // CENTRO DE HORARIOS & RADAR DEL CENTRO EN TIEMPO REAL
   const [myTeacherId, setMyTeacherId] = useState(() => {
     return localStorage.getItem("sb_my_teacher_id") || "";
@@ -4010,10 +4015,31 @@ export function App() {
     setTimeout(() => setToastMessage(null), 2500);
   };
 
+  const handleOsUserResolved = useCallback((resolved) => {
+    setOsUser(resolved);
+    if (resolved?.teacherId) {
+      handleSelectMyTeacherProfile(resolved.teacherId);
+    }
+  }, []);
+
   const handleAppClick = (item, e) => {
     if (item.pendingUrl) {
       e.preventDefault();
       setPendingAppModal(item);
+      return;
+    }
+    if (osUser?.accessToken && item.url) {
+      const lowerUrl = item.url.toLowerCase();
+      if (lowerUrl.includes('orientacion.vercel.app')) {
+        e.preventDefault();
+        launchSsoApp({ ssoAppId: 'orientacion', url: item.url }, osUser);
+        return;
+      }
+      if (lowerUrl.includes('sanbuenactas.vercel.app')) {
+        e.preventDefault();
+        launchSsoApp({ ssoAppId: 'sanbuenactas', url: item.url }, osUser);
+        return;
+      }
     }
   };
 
@@ -4858,6 +4884,10 @@ export function App() {
 
         {/* MAIN CONTENT AREA */}
         <main className="flex-1 min-w-0 p-4 sm:p-6 pb-28 sm:pb-8 space-y-5 overflow-y-auto">
+          <SanBuenaventuraOsBar
+            onUserResolved={handleOsUserResolved}
+            darkMode={isDark}
+          />
           
           {/* 1. CABECERA COCKPIT DIARIO + HORARIO EN VIVO + ACCESOS RÁPIDOS BENTO */}
           <section className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-stone-200/90 dark:border-slate-800 border-t-2 border-t-[#6D4C3D]/60 shadow-2xs transition-all space-y-3.5">
