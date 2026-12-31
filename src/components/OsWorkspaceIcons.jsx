@@ -1,0 +1,118 @@
+import React from 'react';
+
+export function GoogleGLogo({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+      />
+    </svg>
+  );
+}
+
+export function GmailDockIcon() {
+  return (
+    <div className="w-11 h-11 rounded-[13px] bg-white shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-slate-200/70 flex items-center justify-center">
+      <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+        <path fill="#4285F4" d="M2 6.5v11.25c0 .69.56 1.25 1.25 1.25H6V9.8l-4-3.3z" />
+        <path fill="#34A853" d="M18 19h2.75c.69 0 1.25-.56 1.25-1.25V6.5l-4 3.3V19z" />
+        <path fill="#FBBC04" d="M18 5.2v4.6l4-3.3V5.75C22 4.4 20.46 3.63 19.38 4.45L18 5.2z" />
+        <path fill="#EA4335" d="M6 9.8V5.2l6 4.5 6-4.5v4.6l-6 4.5-6-4.5z" />
+        <path fill="#C5221F" d="M2 5.75v.75l4 3.3V5.2l-1.38-.75C3.54 3.63 2 4.4 2 5.75z" />
+      </svg>
+    </div>
+  );
+}
+
+export function DriveDockIcon() {
+  return (
+    <div className="w-11 h-11 rounded-[13px] bg-white shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-slate-200/70 flex items-center justify-center">
+      <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+        <path fill="#0066DA" d="M4.6 15.8l2.2 3.8c.2.35.53.61.92.73L11.5 14H3.8c0 .63.28 1.25.8 1.8z" />
+        <path fill="#00AC47" d="M12 3.6L8.2 10.2 4.4 16.5c-.4-.55-.6-1.17-.6-1.8L9.3 5.1c.39-.68 1.12-1.5 2.7-1.5z" />
+        <path fill="#EA4335" d="M16.3 20.33c.39-.12.72-.38.92-.73l2.18-3.8c.52-.55.8-1.17.8-1.8h-7.7l3.8 6.33z" />
+        <path fill="#00832D" d="M12 10.2l3.8-6.6c-.45-.26-.98-.4-1.55-.4h-4.5c-.57 0-1.1.14-1.55.4L12 10.2z" />
+        <path fill="#2684FC" d="M15.8 14H8.2l-3.78 6.33c.45.26.98.4 1.55.4h12.06c.57 0 1.1-.14 1.55-.4L15.8 14z" />
+        <path fill="#FFBA00" d="M19.55 12.1L15.8 5.6c-.2-.35-.53-.61-.92-.73L12 10.2l3.8 3.8h4.4c0-.65-.22-1.28-.65-1.9z" />
+      </svg>
+    </div>
+  );
+}
+
+export function ClassroomDockIcon() {
+  return (
+    <div className="w-11 h-11 rounded-[13px] bg-white shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-slate-200/70 flex items-center justify-center">
+      <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2.5" fill="#Fbbc04" />
+        <rect x="3.6" y="5.6" width="16.8" height="12.8" rx="1.3" fill="#0F9D58" />
+        <circle cx="12" cy="10.2" r="2.1" fill="#FFFFFF" />
+        <path d="M8.2 16.2c0-1.9 1.7-3.1 3.8-3.1s3.8 1.2 3.8 3.1" fill="#FFFFFF" />
+        <rect x="14.5" y="17" width="3.5" height="1.4" rx="0.5" fill="#FFFFFF" />
+      </svg>
+    </div>
+  );
+}
+
+export function CalendarDockIcon({ dayNumber = 31 }) {
+  return (
+    <div className="w-11 h-11 rounded-[13px] bg-white shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-slate-200/70 flex flex-col items-center justify-center overflow-hidden">
+      <div className="w-full h-3 bg-[#1A73E8]" />
+      <div className="flex-1 flex items-center justify-center font-bold text-[15px] text-[#1A73E8] leading-none tabular-nums">
+        {dayNumber}
+      </div>
+    </div>
+  );
+}
+
+export function DocsDockIcon() {
+  return (
+    <div className="w-11 h-11 rounded-[13px] bg-white shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-slate-200/70 flex items-center justify-center">
+      <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+        <path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#4285F4" />
+        <path d="M14 2v5h5z" fill="#A1C2FA" />
+        <rect x="7.5" y="10.5" width="9" height="1.4" rx="0.6" fill="#FFFFFF" />
+        <rect x="7.5" y="13.5" width="9" height="1.4" rx="0.6" fill="#FFFFFF" />
+        <rect x="7.5" y="16.5" width="6" height="1.4" rx="0.6" fill="#FFFFFF" />
+      </svg>
+    </div>
+  );
+}
+
+export function LaunchpadDockIcon() {
+  return (
+    <div className="w-11 h-11 rounded-[13px] bg-gradient-to-b from-slate-100 to-slate-200/90 dark:from-slate-700 dark:to-slate-800 shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-white/80 dark:border-white/15 p-2 grid grid-cols-3 gap-1 place-items-center">
+      <span className="w-2 h-2 rounded-[3px] bg-sky-500" />
+      <span className="w-2 h-2 rounded-[3px] bg-teal-500" />
+      <span className="w-2 h-2 rounded-[3px] bg-orange-400" />
+      <span className="w-2 h-2 rounded-[3px] bg-indigo-500" />
+      <span className="w-2 h-2 rounded-[3px] bg-emerald-500" />
+      <span className="w-2 h-2 rounded-[3px] bg-amber-400" />
+      <span className="w-2 h-2 rounded-[3px] bg-rose-400" />
+      <span className="w-2 h-2 rounded-[3px] bg-blue-600" />
+      <span className="w-2 h-2 rounded-[3px] bg-cyan-500" />
+    </div>
+  );
+}
+
+export function DriveFoldersDockIcon() {
+  return (
+    <div className="w-11 h-11 rounded-[13px] bg-gradient-to-b from-[#64B5F6] to-[#1E88E5] shadow-[0_4px_12px_rgba(30,136,229,0.28),inset_0_1px_1px_rgba(255,255,255,0.5)] flex items-center justify-center">
+      <svg viewBox="0 0 24 24" className="w-6 h-6 text-white" fill="currentColor" aria-hidden="true">
+        <path d="M3.5 6.5A2.5 2.5 0 0 1 6 4h3.4a2 2 0 0 1 1.52.7l1.16 1.3H18A2.5 2.5 0 0 1 20.5 8.5v9A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-11z" />
+      </svg>
+    </div>
+  );
+}

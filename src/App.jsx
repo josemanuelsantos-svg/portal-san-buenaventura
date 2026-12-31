@@ -4288,62 +4288,27 @@ export function App() {
       ? `https://calendar.google.com/calendar/u/0/r?cid=${encodeURIComponent(CALENDAR_SALON_ACTOS_ID)}`
       : `https://calendar.google.com/calendar/u/0/r`;
 
-  const isInlineRadar = osViewMode === 'os' && activeOsSpace === 'radar' && Boolean(radarSlotEl) && !isScheduleCenterOpen;
-  const isInlineAula = osViewMode === 'os' && activeOsSpace === 'aula' && Boolean(aulaSlotEl) && !isClassroomKitOpen;
+  const isInlineRadar = osViewMode === 'os' && Boolean(radarSlotEl) && !isScheduleCenterOpen;
+  const isInlineAula = osViewMode === 'os' && Boolean(aulaSlotEl) && !isClassroomKitOpen;
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans selection:bg-[#6D4C3D] selection:text-white transition-colors ${osViewMode === 'os' ? '' : 'bg-[#FAF9F7] dark:bg-[#070913] text-stone-900 dark:text-slate-100 pb-16 md:pb-0'}`}>
+    <div className={`min-h-screen flex flex-col font-sans selection:bg-[#007AFF] selection:text-white transition-colors ${osViewMode === 'os' ? '' : 'bg-[#FAF9F7] dark:bg-[#070913] text-stone-900 dark:text-slate-100 pb-16 md:pb-0'}`}>
       {osViewMode === 'os' ? (
         <SanBuenaventuraOsDesktop
           myTeacherId={myTeacherId}
           onSelectTeacherId={handleSelectMyTeacherProfile}
           onUserResolved={handleOsUserResolved}
-          activeCalendarSrc={activeCalendarSrc}
-          activeCalTab={activeCalTab}
-          onSelectCalTab={setActiveCalTab}
-          calViewMode={calViewMode}
-          onSelectCalViewMode={setCalViewMode}
-          calendarExternalUrl={calendarExternalUrl}
           weeklyPlans={weeklyPlans}
-          selectedWeekId={selectedWeekId}
-          onSelectWeekId={setSelectedWeekId}
-          renderEditorialEmailFn={renderEditorialEmail}
-          onShareWhatsApp={handleShareWhatsApp}
-          portalNotices={activeNotices}
-          urgentNotice={urgentNotice}
-          onOpenPortalAdmin={() => setIsAdminOpen(true)}
-          activeDayForSchedule={activeDayForSchedule}
-          currentWeekdayIdx={currentWeekdayIdx}
-          livePeriodIdNow={livePeriodIdNow}
           rainModeToday={rainModeToday}
           onToggleRainMode={() => setRainModeToday((prev) => !prev)}
           onOpenRainProtocol={() => setShowRainProtocolModal(true)}
-          getRainProtocolForTeacherFn={getRainProtocolForTeacher}
-          onOpenInfantilPatios={() => setShowInfantilPatioMonthGrid(true)}
-          onOpenPrimariaPatios={() => setShowPrimariaPatioGrid(true)}
-          smartAlertsEnabled={smartAlertsEnabled}
-          onToggleSmartAlerts={handleToggleSmartAlerts}
-          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-          activeSpace={activeOsSpace}
-          onChangeSpace={setActiveOsSpace}
           onRadarSlotRef={setRadarSlotEl}
           onAulaSlotRef={setAulaSlotEl}
-          onJumpToTeacherMatrix={(teacherId) => {
-            if (teacherId) setSelectedViewTeacherId(teacherId);
-            setScheduleCenterTab("teacher");
-            setActiveOsSpace("radar");
-          }}
-          onJumpToSubstitutions={() => {
-            setScheduleCenterTab("substitutions");
-            setActiveOsSpace("radar");
-          }}
-          isDark={isDark}
-          onToggleDark={() => setThemeMode(isDark ? "light" : "dark")}
           onSwitchToClassic={() => setOsViewMode('classic')}
         />
       ) : (
         <>
-          <div className="bg-[#6D4C3D] text-white px-4 py-2 flex items-center justify-between text-xs">
+          <div className="bg-[#007AFF] text-white px-4 py-2 flex items-center justify-between text-xs">
             <span className="font-semibold">Estás viendo el modo Portal Clásico</span>
             <button
               onClick={() => setOsViewMode('os')}
