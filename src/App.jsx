@@ -3,6 +3,7 @@ import IconRenderer from './components/IconHelper';
 import ErrorBoundary from './components/ErrorBoundary';
 import SubstitutionEngineTab from './components/SubstitutionEngineTab';
 import SanBuenaventuraOsBar from './components/SanBuenaventuraOsBar';
+import SanBuenaventuraOsDesktop from './components/SanBuenaventuraOsDesktop';
 import { launchSsoApp } from './services/osAuth';
 import { DUA_CATEGORIES, DUA_PROMPTS } from './data/duaPrompts';
 import {
@@ -3252,8 +3253,9 @@ export function App() {
     setNewTodoInput("");
   };
 
-  // SAN BUENAVENTURA OS · IDENTIDAD GOOGLE WORKSPACE
+  // SAN BUENAVENTURA OS · IDENTIDAD GOOGLE WORKSPACE & MODO ESCRITORIO
   const [osUser, setOsUser] = useState(null);
+  const [osViewMode, setOsViewMode] = useState('os');
 
   // CENTRO DE HORARIOS & RADAR DEL CENTRO EN TIEMPO REAL
   const [myTeacherId, setMyTeacherId] = useState(() => {
@@ -4274,8 +4276,48 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F7] dark:bg-[#070913] text-stone-900 dark:text-slate-100 font-sans selection:bg-[#6D4C3D] selection:text-white pb-16 md:pb-0 transition-colors">
-      
+    <div className={`min-h-screen flex flex-col font-sans selection:bg-[#6D4C3D] selection:text-white transition-colors ${osViewMode === 'os' ? '' : 'bg-[#FAF9F7] dark:bg-[#070913] text-stone-900 dark:text-slate-100 pb-16 md:pb-0'}`}>
+      {osViewMode === 'os' ? (
+        <SanBuenaventuraOsDesktop
+          myTeacherId={myTeacherId}
+          onSelectTeacherId={handleSelectMyTeacherProfile}
+          onUserResolved={handleOsUserResolved}
+          onOpenRadar={() => {
+            setScheduleCenterTab("radar");
+            setIsScheduleCenterOpen(true);
+          }}
+          onOpenSubstitutions={() => {
+            setScheduleCenterTab("substitutions");
+            setIsScheduleCenterOpen(true);
+          }}
+          onOpenClassroomKit={() => setIsClassroomKitOpen(true)}
+          onOpenTeacherSchedule={(teacherId) => {
+            setSelectedViewTeacherId(teacherId);
+            setScheduleCenterTab("teacher");
+            setIsScheduleCenterOpen(true);
+          }}
+          onOpenClassroomView={(room) => {
+            setSelectedViewClassroom(room);
+            setScheduleCenterTab("classroom");
+            setIsScheduleCenterOpen(true);
+          }}
+          rainModeToday={rainModeToday}
+          onToggleRainMode={() => setRainModeToday((prev) => !prev)}
+          isDark={isDark}
+          onToggleDark={() => setThemeMode(isDark ? "light" : "dark")}
+          onSwitchToClassic={() => setOsViewMode('classic')}
+        />
+      ) : (
+        <>
+          <div className="bg-[#6D4C3D] text-white px-4 py-2 flex items-center justify-between text-xs">
+            <span className="font-semibold">Estás viendo el modo Portal Clásico</span>
+            <button
+              onClick={() => setOsViewMode('os')}
+              className="px-3 py-1 rounded-lg bg-white text-[#6D4C3D] font-bold hover:bg-stone-100 transition cursor-pointer"
+            >
+              Volver a San Buenaventura OS
+            </button>
+          </div>
       {/* BANNER FLOTANTE DE ALERTA URGENTE */}
       {urgentNotice && (
         <div className="bg-gradient-to-r from-rose-600 via-rose-500 to-amber-600 dark:from-rose-950 dark:via-rose-900 dark:to-amber-950 border-b border-rose-300 dark:border-rose-500/40 text-white px-4 py-2.5 flex items-center justify-between text-xs shadow-xl relative z-40">
@@ -5887,6 +5929,8 @@ export function App() {
         </button>
 
       </div>
+        </>
+      )}
 
       {/* MODAL INTERACTIVO: RADAR EN TIEMPO REAL & VISOR DE HORARIOS DEL CENTRO */}
       {isScheduleCenterOpen && (
@@ -10583,10 +10627,12 @@ export function App() {
         </div>
       )}
 
-      {/* FOOTER */}
-      <footer className="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800/80 py-3 px-6 pb-24 md:pb-3 text-center text-xs text-slate-500 transition-colors">
-        <span>Colegio San Buenaventura © 2026 · Portal Central de Acceso & Agenda Escolar</span>
-      </footer>
+      {/* FOOTER (solo modo clásico) */}
+      {osViewMode !== 'os' && (
+        <footer className="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800/80 py-3 px-6 pb-24 md:pb-3 text-center text-xs text-slate-500 transition-colors">
+          <span>Colegio San Buenaventura © 2026 · Portal Central de Acceso & Agenda Escolar</span>
+        </footer>
+      )}
 
     </div>
   );

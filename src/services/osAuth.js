@@ -124,13 +124,11 @@ export async function resolveOsUser(session) {
   };
 }
 
-export async function launchSsoApp(app, osUser) {
-  if (!app?.url) return { mode: 'none' };
+export async function getSsoLaunchUrl(app, osUser) {
+  if (!app?.url) return { url: '', mode: 'none' };
 
-  // If app does not have SSO enabled or user is not logged in, open normally
   if (!app.ssoAppId || !osUser?.accessToken) {
-    window.open(app.url, '_blank', 'noopener,noreferrer');
-    return { mode: 'direct' };
+    return { url: app.url, mode: 'direct' };
   }
 
   try {
@@ -148,25 +146,24 @@ export async function launchSsoApp(app, osUser) {
       }),
     });
 
-    if (!res.ok) {
-      window.open(app.url, '_blank', 'noopener,noreferrer');
-      return { mode: 'fallback' };
-    }
-
+    if (!res.ok) return { url: app.url, mode: 'fallback' };
     const data = await res.json();
-    if (!data?.ticket) {
-      window.open(app.url, '_blank', 'noopener,noreferrer');
-      return { mode: 'fallback' };
-    }
+    if (!data?.ticket) return { url: app.url, mode: 'fallback' };
 
     const targetUrl = new URL(app.url);
     targetUrl.searchParams.set('os_ticket', data.ticket);
-    window.open(targetUrl.toString(), '_blank', 'noopener,noreferrer');
-    return { mode: 'sso' };
+    return { url: targetUrl.toString(), mode: 'sso' };
   } catch {
-    window.open(app.url, '_blank', 'noopener,noreferrer');
-    return { mode: 'fallback' };
+    return { url: app.url, mode: 'fallback' };
   }
+}
+
+export async function launchSsoApp(app, osUser) {
+  const result = await getSsoLaunchUrl(app, osUser);
+  if (result.url) {
+    window.open(result.url, '_blank', 'noopener,noreferrer');
+  }
+  return result;
 }
 
 export async function fetchWorkspaceDay(osUser) {
