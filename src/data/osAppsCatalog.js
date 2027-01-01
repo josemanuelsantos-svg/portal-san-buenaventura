@@ -475,11 +475,126 @@ export const OS_APPS_CATALOG = [
   },
 ];
 
-export function filterAppsForUser(osUser, showAll = true) {
-  if (!osUser || showAll || osUser.role === 'direccion') {
-    return OS_APPS_CATALOG;
+// Aplicaciones nativas del sistema San Buenaventura OS
+export const OS_SYSTEM_APPS = [
+  {
+    id: 'sys-radar',
+    systemType: 'radar',
+    name: 'Horarios y Radar 27 Aulas',
+    desktopLabel: 'Radar 27',
+    description: 'Radar de ocupación en vivo, cuadrantes docentes y simulador de sustituciones',
+    domain: 'sistema',
+    roles: ['all'],
+    shortcut: 'Alt+H',
+    icon: 'Radio',
+    squircle: 'bg-gradient-to-b from-[#38BDF8] to-[#0284C7] text-white',
+    embeddable: true,
+    isSystem: true,
+  },
+  {
+    id: 'sys-aula',
+    systemType: 'aula',
+    name: 'Kit de Aula y Pizarra',
+    desktopLabel: 'Kit de Aula',
+    description: 'Temporizador, semáforo de ruido, sorteo de grupos y asistente DUA',
+    domain: 'sistema',
+    roles: ['all'],
+    shortcut: 'Alt+K',
+    icon: 'Presentation',
+    squircle: 'bg-gradient-to-b from-[#60A5FA] to-[#2563EB] text-white',
+    embeddable: true,
+    isSystem: true,
+  },
+  {
+    id: 'sys-folders',
+    systemType: 'folders',
+    name: 'Carpetas Oficiales Drive',
+    desktopLabel: 'Carpetas Drive',
+    description: 'Explorador institucional de carpetas de Google Drive y Google Sites',
+    domain: 'sistema',
+    roles: ['all'],
+    icon: 'FolderOpen',
+    squircle: 'bg-gradient-to-b from-[#64B5F6] to-[#1E88E5] text-white',
+    embeddable: true,
+    isSystem: true,
+  },
+  {
+    id: 'sys-widgets',
+    systemType: 'widgets',
+    name: 'Widget Studio',
+    desktopLabel: 'Widget Studio',
+    description: 'Galería y configuración de widgets modulares del escritorio',
+    domain: 'sistema',
+    roles: ['all'],
+    icon: 'LayoutGrid',
+    squircle: 'bg-gradient-to-b from-[#2DD4BF] to-[#0D9488] text-white',
+    embeddable: true,
+    isSystem: true,
+  },
+  {
+    id: 'sys-settings',
+    systemType: 'settings',
+    name: 'Configuración del Sistema',
+    desktopLabel: 'Ajustes',
+    description: 'Personalización de apariencia, escritorio, Dock, widgets y accesibilidad',
+    domain: 'sistema',
+    roles: ['all'],
+    icon: 'SlidersHorizontal',
+    squircle: 'bg-gradient-to-b from-[#64748B] to-[#334155] text-white',
+    embeddable: true,
+    isSystem: true,
+  },
+  {
+    id: 'sys-about',
+    systemType: 'about',
+    name: 'Acerca de San Buenaventura OS',
+    desktopLabel: 'Acerca de',
+    description: 'Versión actual, información institucional, novedades y ayuda',
+    domain: 'sistema',
+    roles: ['all'],
+    icon: 'Info',
+    squircle: 'bg-gradient-to-b from-[#2B6CB0] to-[#1A365D] text-white',
+    embeddable: true,
+    isSystem: true,
+  },
+];
+
+// Política de mínimos privilegios para iframes (nunca cámara/micrófono global)
+const CLIPBOARD_ALLOWED_IDS = new Set(['sanbuenactas', 'orientacion', 'aiudateca', 'autoevaluacion-docente']);
+
+export function getIframeAllowPolicy(app) {
+  if (!app) return '';
+  if (app.iframePermissions) return app.iframePermissions;
+  if (CLIPBOARD_ALLOWED_IDS.has(app.id)) return 'clipboard-write';
+  return '';
+}
+
+export function isPrivateInstitutionalResource(app) {
+  if (!app) return false;
+  if (app.domain === 'docs') return true;
+  if (app.ssoReady) return true;
+  if (['sustituciones-app', 'comedor', 'incidencias-comedor', 'recogida-infantil', 'alumnos-extraescolares'].includes(app.id)) {
+    return true;
   }
-  return OS_APPS_CATALOG.filter((app) => {
+  return false;
+}
+
+export function filterAppsForUser(osUser, options = {}) {
+  const { includeSystem = false, isDemoMode = !osUser } =
+    typeof options === 'boolean' ? { includeSystem: false, isDemoMode: !osUser } : options;
+
+  const fullList = includeSystem ? [...OS_APPS_CATALOG, ...OS_SYSTEM_APPS] : OS_APPS_CATALOG;
+
+  if (isDemoMode || !osUser) {
+    // En modo vista previa sin autenticar, mostrar las apps públicas/generales marcando las privadas como protegidas
+    return fullList.filter((app) => app.roles.includes('all'));
+  }
+
+  if (osUser.role === 'direccion') {
+    return fullList;
+  }
+
+  return fullList.filter((app) => {
     const roleOk = app.roles.includes('all') || app.roles.includes(osUser.role);
     const stageOk = !app.stages || app.stages.includes(osUser.stage);
     return roleOk && stageOk;

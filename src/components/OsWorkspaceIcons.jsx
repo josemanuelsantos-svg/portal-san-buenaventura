@@ -91,9 +91,9 @@ export function DocsDockIcon() {
   );
 }
 
-export function LaunchpadDockIcon() {
+export function LaunchpadDockIcon({ sizeClass = 'w-11 h-11 rounded-[13px]' }) {
   return (
-    <div className="w-11 h-11 rounded-[13px] bg-gradient-to-b from-slate-100 to-slate-200/90 dark:from-slate-700 dark:to-slate-800 shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-white/80 dark:border-white/15 p-2 grid grid-cols-3 gap-1 place-items-center">
+    <div className={`${sizeClass} bg-gradient-to-b from-slate-100 to-slate-200/90 dark:from-slate-700 dark:to-slate-800 shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-white/80 dark:border-white/15 p-2 grid grid-cols-3 gap-1 place-items-center`}>
       <span className="w-2 h-2 rounded-[3px] bg-sky-500" />
       <span className="w-2 h-2 rounded-[3px] bg-teal-500" />
       <span className="w-2 h-2 rounded-[3px] bg-orange-400" />
@@ -107,12 +107,39 @@ export function LaunchpadDockIcon() {
   );
 }
 
-export function DriveFoldersDockIcon() {
+export function DriveFoldersDockIcon({ sizeClass = 'w-11 h-11 rounded-[13px]' }) {
   return (
-    <div className="w-11 h-11 rounded-[13px] bg-gradient-to-b from-[#64B5F6] to-[#1E88E5] shadow-[0_4px_12px_rgba(30,136,229,0.28),inset_0_1px_1px_rgba(255,255,255,0.5)] flex items-center justify-center">
+    <div className={`${sizeClass} bg-gradient-to-b from-[#64B5F6] to-[#1E88E5] shadow-[0_4px_12px_rgba(30,136,229,0.28),inset_0_1px_1px_rgba(255,255,255,0.5)] flex items-center justify-center`}>
       <svg viewBox="0 0 24 24" className="w-6 h-6 text-white" fill="currentColor" aria-hidden="true">
         <path d="M3.5 6.5A2.5 2.5 0 0 1 6 4h3.4a2 2 0 0 1 1.52.7l1.16 1.3H18A2.5 2.5 0 0 1 20.5 8.5v9A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-11z" />
       </svg>
     </div>
+  );
+}
+
+export function SanBuenaventuraShield({ className = 'w-5 h-5' }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id="sbShieldGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#2B6CB0" />
+          <stop offset="100%" stopColor="#1A365D" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M16 2.5L5 6.8v8.4c0 7.1 4.7 12.9 11 14.8 6.3-1.9 11-7.7 11-14.8V6.8L16 2.5z"
+        fill="url(#sbShieldGrad)"
+      />
+      <path
+        d="M16 4.6L7 8.1v7.1c0 5.9 3.8 10.9 9 12.6 5.2-1.7 9-6.7 9-12.6V8.1L16 4.6z"
+        fill="none"
+        stroke="rgba(255,255,255,0.35)"
+        strokeWidth="1"
+      />
+      <path
+        d="M11.2 11.2h9.6v2.3h-3.5v8.3h-2.6v-8.3h-3.5v-2.3z"
+        fill="#F8FAFC"
+      />
+    </svg>
   );
 }

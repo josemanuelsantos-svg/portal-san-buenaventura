@@ -1,4 +1,5 @@
 import { applyCors } from '../_lib/ssoCrypto.js';
+import { verifySchoolJwt } from '../_lib/supabaseVerify.js';
 
 const CALENDAR_ACTIVIDADES_ID =
   'sanbuenaventura.org_ov4v5dqkv5cn5gvh8sqkv8ljbk@group.calendar.google.com';
@@ -154,6 +155,69 @@ function parseSubstitutionMeta(ev) {
   };
 }
 
+function buildDemoCalendarPayload() {
+  const base = new Date();
+  const y = base.getFullYear();
+  const m = String(base.getMonth() + 1).padStart(2, '0');
+  const todayD = String(base.getDate()).padStart(2, '0');
+  const d1 = String(Math.min(28, base.getDate() + 2)).padStart(2, '0');
+  const d2 = String(Math.min(28, Math.max(2, base.getDate() - 3))).padStart(2, '0');
+
+  return {
+    mode: 'demo',
+    updatedAt: new Date().toISOString(),
+    activities: [
+      {
+        id: 'demo-act-1',
+        title: ' Reunión de coordinación pedagógica (Demo)',
+        dateKey: `${y}-${m}-${todayD}`,
+        time: '09:30',
+        endTime: '10:30',
+        allDay: false,
+        location: 'Sala de profesores',
+        kind: 'reunion',
+        official: true,
+      },
+      {
+        id: 'demo-act-2',
+        title: 'Salida cultural de etapa · Museo (Demo)',
+        dateKey: `${y}-${m}-${d1}`,
+        time: '10:00',
+        endTime: '13:00',
+        allDay: false,
+        location: 'Madrid',
+        kind: 'salida',
+        official: true,
+      },
+      {
+        id: 'demo-act-3',
+        title: 'Celebración institucional del centro (Demo)',
+        dateKey: `${y}-${m}-${d2}`,
+        time: '',
+        endTime: '',
+        allDay: true,
+        location: 'Colegio',
+        kind: 'especial',
+        official: true,
+      },
+    ],
+    substitutions: [
+      {
+        id: 'demo-sub-1',
+        title: 'Guardia de ejemplo · Aula 3º EP (Demo)',
+        dateKey: `${y}-${m}-${todayD}`,
+        time: '11:00',
+        endTime: '11:45',
+        allDay: false,
+        substituteTeacher: 'Docente Demo B',
+        absentTeacher: 'Docente Demo A',
+        classroom: '3º EP',
+        ts: Date.now(),
+      },
+    ],
+  };
+}
+
 export default async function handler(req, res) {
   applyCors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
@@ -162,6 +226,12 @@ export default async function handler(req, res) {
   }
 
   try {
+    const verified = await verifySchoolJwt(req);
+    if (!verified) {
+      res.setHeader('Cache-Control', 'private, no-store');
+      return res.status(200).json(buildDemoCalendarPayload());
+    }
+
     const now = Date.now();
     const minTs = now - 75 * 24 * 60 * 60 * 1000;
     const maxTs = now + 260 * 24 * 60 * 60 * 1000;
@@ -189,12 +259,15 @@ export default async function handler(req, res) {
       allDay: ev.allDay,
       location: ev.location,
       kind: classifyActivityDot(ev.title),
+      official: true,
     }));
 
     const substitutions = parseIcsEvents(subText, minTs, maxTs).map(parseSubstitutionMeta);
 
-    res.setHeader('Cache-Control', 's-maxage=180, stale-while-revalidate=300');
+    res.setHeader('Cache-Control', 'private, max-age=120');
+    res.setHeader('Vary', 'Authorization');
     return res.status(200).json({
+      mode: 'institutional',
       updatedAt: new Date().toISOString(),
       activities,
       substitutions,

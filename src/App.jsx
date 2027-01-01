@@ -5,7 +5,8 @@ import ErrorBoundary from './components/ErrorBoundary';
 import SubstitutionEngineTab from './components/SubstitutionEngineTab';
 import SanBuenaventuraOsBar from './components/SanBuenaventuraOsBar';
 import SanBuenaventuraOsDesktop from './components/SanBuenaventuraOsDesktop';
-import { launchSsoApp } from './services/osAuth';
+import { supabase } from './services/supabaseClient';
+import { launchSsoApp, publishOsNotice } from './services/osAuth';
 import { DUA_CATEGORIES, DUA_PROMPTS } from './data/duaPrompts';
 import {
   SCHOOL_TEACHERS,
@@ -40,7 +41,9 @@ import {
   OFRENDA_ALMUDENA_DATA,
   getOfrendaForClassroom,
   getOfrendaForTeacher,
-  getRainProtocolForTeacher
+  getRainProtocolForTeacher,
+  hydrateSupportSchedules,
+  resetSupportSchedules
 } from './data/schoolSchedules';
 
 function GoogleTauFranciscanLogo({ className = "w-14 h-14" }) {
@@ -3026,21 +3029,9 @@ export function App() {
   const [radarStageFilter, setRadarStageFilter] = useState("all");
   const [onlyMyStageFilter, setOnlyMyStageFilter] = useState(false);
 
-  // Hash criptográfico SHA-256: la clave en texto plano NUNCA reside en el código
-  const ADMIN_PIN_HASH = "409dbe6c27ffcbbdf28f41b920b91d22ded884bf0122b3b2bdbd78bdaee2b2c4";
-
-  const verifyAdminPin = async (input) => {
-    if (!input || typeof input !== "string") return false;
-    try {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(input.trim());
-      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-      return hashHex === ADMIN_PIN_HASH;
-    } catch (err) {
-      return false;
-    }
+  // Autorización administrativa delegada exclusivamente a sesión institucional verificada en Supabase
+  const verifyAdminPin = async () => {
+    return Boolean(osUser?.isAdmin || osUser?.isCoordinator);
   };
 
   const [textSize, setTextSize] = useState(() => {
@@ -3358,13 +3349,16 @@ export function App() {
   const [planIsCurrent, setPlanIsCurrent] = useState(true);
 
   useEffect(() => {
+    if (osViewMode === 'os') return;
     localStorage.setItem("sb_theme_mode", themeMode);
     if (themeMode === "dark") {
       document.documentElement.classList.add("dark");
+      document.documentElement.classList.remove("light");
     } else {
       document.documentElement.classList.remove("dark");
+      document.documentElement.classList.add("light");
     }
-  }, [themeMode]);
+  }, [themeMode, osViewMode]);
 
   useEffect(() => {
     localStorage.setItem("sb_text_size", textSize);
@@ -3494,53 +3488,45 @@ export function App() {
     downloadAnchor.remove();
   };
 
-  const FIREBASE_DB_URL = "https://avengers-6a-cbbcc-default-rtdb.europe-west1.firebasedatabase.app/portal_docente_avisos";
-  const [cloudStatus, setCloudStatus] = useState("checking");
+  const [cloudStatus, setCloudStatus] = useState("local");
 
   const fetchCloudNotices = async () => {
+    if (!osUser?.accessToken) {
+      setCloudStatus("demo");
+      return;
+    }
     try {
-      const res = await fetch(`${FIREBASE_DB_URL}.json`);
-      if (!res.ok) {
-        setCloudStatus("unauthorized");
-        return;
+      const { data, error } = await supabase
+        .from('os_notices')
+        .select('*')
+        .order('pinned', { ascending: false })
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (!error && Array.isArray(data)) {
+        const mapped = data.map((row) => ({
+          id: row.id,
+          title: row.title,
+          content: row.body,
+          priority: row.pinned ? 'alta' : 'normal',
+          author: row.author_name || 'Dirección',
+          date: new Date(row.created_at).toLocaleDateString('es-ES', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+          createdAt: new Date(row.created_at).getTime(),
+        }));
+        if (mapped.length > 0) setNotices(mapped);
+        setCloudStatus("connected");
       }
-      const data = await res.json();
-      setCloudStatus("connected");
-      if (data) {
-        const deletedIds = JSON.parse(localStorage.getItem("sb_deleted_notice_ids") || "[]");
-        const list = (Array.isArray(data)
-          ? data.filter(Boolean)
-          : Object.entries(data).map(([key, val]) => ({ ...val, id: key })))
-          .filter(n => !deletedIds.includes(n.id) && !isNoticeObsolete(n));
-        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        setNotices(list);
-        localStorage.setItem("sb_school_notices", JSON.stringify(list));
-      }
-    } catch (err) {
-      setCloudStatus("offline");
+    } catch {
+      setCloudStatus("local");
     }
   };
 
-  const FIREBASE_PLANS_URL = "https://avengers-6a-cbbcc-default-rtdb.europe-west1.firebasedatabase.app/portal_docente_programaciones_semanales";
-
   const fetchCloudWeeklyPlans = async () => {
-    try {
-      const res = await fetch(`${FIREBASE_PLANS_URL}.json`);
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data) {
-        const list = Array.isArray(data)
-          ? data.filter(Boolean)
-          : Object.entries(data).map(([key, val]) => ({ ...val, id: key }));
-        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        setWeeklyPlans(list);
-        localStorage.setItem("sb_weekly_plans", JSON.stringify(list));
-        if (!list.some(w => w.id === selectedWeekId)) {
-          const current = list.find(w => w.isCurrent);
-          setSelectedWeekId(current ? current.id : (list[0] ? list[0].id : ""));
-        }
-      }
-    } catch (err) {}
+    if (!osUser?.accessToken) return;
   };
 
   useEffect(() => {
@@ -3759,17 +3745,18 @@ export function App() {
     setSelectedWeekId(planId);
     localStorage.setItem("sb_weekly_plans", JSON.stringify(updatedList));
 
-    // Sincronizar mapa completo en Firebase para que las semanas antiguas desmarquen isCurrent en todos los dispositivos
-    const plansMap = {};
-    updatedList.forEach(p => {
-      if (p && p.id) plansMap[p.id] = p;
-    });
-
-    fetch(`${FIREBASE_PLANS_URL}.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(plansMap)
-    }).catch(() => {});
+    if (osUser?.email) {
+      supabase
+        .from('os_events')
+        .insert({
+          event_type: 'weekly_plan.updated',
+          source_app: 'sanbuenaventura-os',
+          actor_email: osUser.email,
+          payload: { planId, weekTitle: newPlan.weekTitle, isCurrent: Boolean(planIsCurrent) },
+        })
+        .then(() => {})
+        .catch(() => {});
+    }
 
     setIsWeeklyPlanModalOpen(false);
     setToastMessage("📋 Programación semanal guardada y sincronizada");
@@ -3788,7 +3775,6 @@ export function App() {
     if (selectedWeekId === planId) {
       setSelectedWeekId(updatedList[0] ? updatedList[0].id : "");
     }
-    fetch(`${FIREBASE_PLANS_URL}/${planId}.json`, { method: "DELETE" }).catch(() => {});
     setToastMessage("🗑️ Programación eliminada");
     setTimeout(() => setToastMessage(null), 2500);
   };
@@ -3965,20 +3951,24 @@ export function App() {
     setDismissedUrgentId(null);
     setIsAdminOpen(false);
 
-    try {
-      const res = await fetch(`${FIREBASE_DB_URL}/${noticeId}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(noticeObj)
-      });
-      if (res.ok) {
+    if (osUser?.email) {
+      try {
+        await publishOsNotice(
+          {
+            title: noticeObj.title,
+            body: noticeObj.content,
+            stage: 'all',
+            pinned: noticeObj.priority === 'alta',
+          },
+          osUser
+        );
         setCloudStatus("connected");
-        setToastMessage("📢 Aviso publicado en la nube para todo el colegio");
-      } else {
-        setToastMessage("📢 Aviso guardado localmente (configura las reglas de Firebase)");
+        setToastMessage("📢 Aviso publicado en Supabase para todo el colegio");
+      } catch {
+        setToastMessage("📢 Aviso guardado localmente");
       }
-    } catch (err) {
-      setToastMessage("📢 Aviso guardado localmente");
+    } else {
+      setToastMessage("📢 Aviso guardado localmente (inicia sesión para publicar al claustro)");
     }
     setTimeout(() => setToastMessage(null), 3500);
   };
@@ -3988,7 +3978,6 @@ export function App() {
     setNotices(updated);
     localStorage.setItem("sb_school_notices", JSON.stringify(updated));
 
-    // Registrar ID en lista de eliminados permanentes
     try {
       const deletedIds = JSON.parse(localStorage.getItem("sb_deleted_notice_ids") || "[]");
       if (!deletedIds.includes(id)) {
@@ -3997,14 +3986,12 @@ export function App() {
       }
     } catch (e) {}
 
-    try {
-      await fetch(`${FIREBASE_DB_URL}/${id}.json`, {
-        method: "DELETE"
-      });
-      setToastMessage("Aviso eliminado");
-    } catch (err) {
-      setToastMessage("Aviso eliminado");
+    if (osUser?.accessToken) {
+      try {
+        await supabase.from('os_notices').delete().eq('id', id);
+      } catch {}
     }
+    setToastMessage("Aviso eliminado");
     setTimeout(() => setToastMessage(null), 2500);
   };
 
@@ -4012,19 +3999,36 @@ export function App() {
     setNotices([]);
     localStorage.removeItem("sb_school_notices");
     localStorage.setItem("sb_notices_version", Date.now().toString());
-    try {
-      await fetch(`${FIREBASE_DB_URL}.json`, {
-        method: "DELETE"
-      });
-    } catch (err) {}
+    if (osUser?.isAdmin) {
+      try {
+        await supabase.from('os_notices').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      } catch {}
+    }
     setToastMessage("🗑️ Todos los avisos han sido eliminados");
     setTimeout(() => setToastMessage(null), 2500);
   };
+
+  const [, setSupportScheduleRev] = useState(0);
 
   const handleOsUserResolved = useCallback((resolved) => {
     setOsUser(resolved);
     if (resolved?.teacherId) {
       handleSelectMyTeacherProfile(resolved.teacherId);
+    }
+    if (resolved?.accessToken) {
+      supabase
+        .from('os_support_schedules')
+        .select('specialist_id, timetable, students, observations, matrix_slots')
+        .then(({ data, error }) => {
+          if (!error && Array.isArray(data) && data.length > 0) {
+            hydrateSupportSchedules(data);
+            setSupportScheduleRev((n) => n + 1);
+          }
+        })
+        .catch(() => {});
+    } else {
+      resetSupportSchedules();
+      setSupportScheduleRev((n) => n + 1);
     }
   }, []);
 
@@ -4299,20 +4303,23 @@ export function App() {
           onSelectTeacherId={handleSelectMyTeacherProfile}
           onUserResolved={handleOsUserResolved}
           weeklyPlans={weeklyPlans}
+          notices={notices}
           rainModeToday={rainModeToday}
           onToggleRainMode={() => setRainModeToday((prev) => !prev)}
           onOpenRainProtocol={() => setShowRainProtocolModal(true)}
+          onOpenInfantilPatios={() => setShowInfantilPatioMonthGrid(true)}
+          onOpenPrimariaPatios={() => setShowPrimariaPatioGrid(true)}
           onRadarSlotRef={setRadarSlotEl}
           onAulaSlotRef={setAulaSlotEl}
           onSwitchToClassic={() => setOsViewMode('classic')}
         />
       ) : (
         <>
-          <div className="bg-[#007AFF] text-white px-4 py-2 flex items-center justify-between text-xs">
+          <div className="bg-[#1E5AA8] text-white px-4 py-2 flex items-center justify-between text-xs">
             <span className="font-semibold">Estás viendo el modo Portal Clásico</span>
             <button
               onClick={() => setOsViewMode('os')}
-              className="px-3 py-1 rounded-lg bg-white text-[#6D4C3D] font-bold hover:bg-stone-100 transition cursor-pointer"
+              className="px-3 py-1 rounded-lg bg-white text-[#1E5AA8] font-bold hover:bg-slate-100 transition cursor-pointer"
             >
               Volver a San Buenaventura OS
             </button>

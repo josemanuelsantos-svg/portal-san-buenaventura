@@ -12,35 +12,43 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   </React.StrictMode>,
 )
 
-// Registro de Service Worker para instalación PWA en Chrome/Chromebooks y móviles
+// Registro de Service Worker PWA con actualización controlada sin recargas forzadas en mitad del trabajo
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').then((reg) => {
-      // Verificar actualización en cada apertura
-      reg.update();
+  const notifyUpdateReady = (worker) => {
+    if (!worker) return;
+    window.__sbWaitingSW = worker;
+    window.dispatchEvent(new CustomEvent('sb-sw-update-ready', { detail: { worker } }));
+  };
 
-      reg.addEventListener('updatefound', () => {
-        const newWorker = reg.installing;
-        if (newWorker) {
-          newWorker.addEventListener('statechange', () => {
-            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              console.log('Nueva versión detectada. Recargando para actualizar...');
-              window.location.reload();
-            }
-          });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('/sw.js')
+      .then((reg) => {
+        if (reg.waiting) {
+          notifyUpdateReady(reg.waiting);
         }
-      });
-    }).catch((err) => {
-      console.log('SW registration error:', err);
-    });
+
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          if (newWorker) {
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                notifyUpdateReady(newWorker);
+              }
+            });
+          }
+        });
+      })
+      .catch(() => {});
   });
 
   let refreshing = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!refreshing) {
+    if (!refreshing && window.__sbUserApprovedSwReload) {
       refreshing = true;
       window.location.reload();
     }
   });
 }
+
 

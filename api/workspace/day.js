@@ -1,4 +1,5 @@
 import { applyCors } from '../_lib/ssoCrypto.js';
+import { verifySchoolJwt } from '../_lib/supabaseVerify.js';
 
 const FOLDER_10_MIN_EI_12 = '15qGrFAKvoaryKB-G4IAt-Cszpz4A_ZBm';
 const FOLDER_10_MIN_36 = '1_CfO0u-CuZOS6ruUUL0HHl9omeWhvYhF';
@@ -21,6 +22,11 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
+  const verified = await verifySchoolJwt(req);
+  if (!verified) {
+    return res.status(401).json({ error: 'Sesión institucional @sanbuenaventura.org requerida.' });
+  }
+
   const googleToken = (req.headers['x-google-access-token'] || '').toString().trim();
   if (!googleToken) {
     return res.status(401).json({ error: 'Missing X-Google-Access-Token' });
@@ -31,7 +37,7 @@ export default async function handler(req, res) {
   const startOfDay = new Date(now);
   startOfDay.setHours(0, 0, 0, 0);
   const endWindow = new Date(startOfDay);
-  endWindow.setDate(endWindow.getDate() + 4);
+  endWindow.setDate(endWindow.getDate() + 7);
 
   const calendarUrl =
     `https://www.googleapis.com/calendar/v3/calendars/primary/events` +
@@ -46,13 +52,13 @@ export default async function handler(req, res) {
   const drive10MinUrl =
     `https://www.googleapis.com/drive/v3/files` +
     `?q=${encodeURIComponent(`'${folderId}' in parents and trashed = false`)}` +
-    `&orderBy=modifiedTime desc&pageSize=5` +
+    `&orderBy=modifiedTime desc&pageSize=6` +
     `&fields=files(id,name,mimeType,webViewLink,modifiedTime)`;
 
   const driveRecentUrl =
     `https://www.googleapis.com/drive/v3/files` +
     `?q=${encodeURIComponent(`trashed = false and mimeType != 'application/vnd.google-apps.folder'`)}` +
-    `&orderBy=viewedByMeTime desc&pageSize=6` +
+    `&orderBy=viewedByMeTime desc&pageSize=8` +
     `&fields=files(id,name,mimeType,webViewLink,modifiedTime)`;
 
   const [calRes, clsRes, d10Res, dRecRes] = await Promise.all([

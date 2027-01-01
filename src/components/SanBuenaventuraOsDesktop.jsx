@@ -1,51 +1,20 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react';
 import {
   Search,
   CloudRain,
-  Calendar as CalendarIcon,
-  BookOpen,
-  FolderOpen,
   Plus,
   X,
-  ExternalLink,
-  RefreshCw,
-  KeyRound,
-  ShieldCheck,
-  LogOut,
-  Clock,
-  Sparkles,
-  Users,
-  Utensils,
-  AlertTriangle,
-  UserCheck,
-  Laptop,
-  Wrench,
-  ClipboardList,
-  Trophy,
-  HeartPulse,
-  GraduationCap,
-  Compass,
-  Shield,
-  Zap,
-  FileText,
-  FileSpreadsheet,
-  Award,
-  Target,
-  DoorOpen,
-  Shirt,
-  Sun,
-  Globe,
-  ArrowLeftRight,
-  Radio,
-  Presentation,
-  ChevronLeft,
-  ChevronRight,
   Lock,
   CheckCircle2,
   AlertCircle,
-  Maximize2,
-  Minimize2,
-  Image as ImageIcon,
+  SlidersHorizontal,
+  LayoutGrid,
+  Layers,
+  Pencil,
+  Sparkles,
+  DownloadCloud,
+  ChevronDown,
+  Check,
 } from 'lucide-react';
 import { supabase } from '../services/supabaseClient';
 import {
@@ -54,158 +23,53 @@ import {
   resolveOsUser,
   consumeOAuthErrorFromUrl,
   getSsoLaunchUrl,
+  fetchWorkspaceDay,
 } from '../services/osAuth';
+import { useOsPreferences } from '../services/preferencesService';
 import {
   OS_DOMAINS,
   OS_APPS_CATALOG,
-  GOOGLE_WORKSPACE_APPS,
+  OS_SYSTEM_APPS,
   filterAppsForUser,
+  isPrivateInstitutionalResource,
 } from '../data/osAppsCatalog';
-import {
-  GoogleGLogo,
-  GmailDockIcon,
-  DriveDockIcon,
-  ClassroomDockIcon,
-  CalendarDockIcon,
-  DocsDockIcon,
-  LaunchpadDockIcon,
-  DriveFoldersDockIcon,
-} from './OsWorkspaceIcons';
+import { OS_WALLPAPERS } from '../design/designTokens';
+import { GoogleGLogo, SanBuenaventuraShield } from './OsWorkspaceIcons';
 import { SCHOOL_TEACHERS } from '../data/schoolSchedules';
+import { resolveAllWorkspaces, getActiveWorkspace } from '../workspaces/workspacesConfig';
+import OsAppIcon from './os/OsAppIcon';
+import DesktopGrid from './os/DesktopGrid';
+import OsDock from './os/OsDock';
+import WindowManager from './os/WindowManager';
+import UniversalSpotlight from './os/UniversalSpotlight';
+import MobileTouchOs from './os/MobileTouchOs';
+import { RenderWidgetInstance } from '../widgets/WidgetComponents';
 
-// Cool, serene macOS wallpapers (ZERO brown!)
-const WALLPAPERS = {
-  arctic: {
-    id: 'arctic',
-    name: 'Brisa Ártica',
-    dark: false,
-    style: {
-      background:
-        'radial-gradient(95% 85% at 12% 10%, rgba(214, 232, 255, 0.85) 0%, rgba(214, 232, 255, 0) 58%), radial-gradient(90% 80% at 88% 14%, rgba(224, 238, 255, 0.9) 0%, rgba(224, 238, 255, 0) 55%), radial-gradient(95% 85% at 70% 90%, rgba(216, 241, 248, 0.75) 0%, rgba(216, 241, 248, 0) 58%), linear-gradient(135deg, #EEF4FB 0%, #F5F8FC 48%, #E7EFF9 100%)',
-    },
-  },
-  polar: {
-    id: 'polar',
-    name: 'Niebla Polar',
-    dark: false,
-    style: {
-      background:
-        'radial-gradient(90% 80% at 20% 15%, rgba(226, 232, 240, 0.8) 0%, rgba(226, 232, 240, 0) 60%), radial-gradient(85% 80% at 85% 85%, rgba(219, 234, 254, 0.65) 0%, rgba(219, 234, 254, 0) 55%), linear-gradient(135deg, #F3F6FA 0%, #FAFBFD 50%, #ECF1F7 100%)',
-    },
-  },
-  nordic: {
-    id: 'nordic',
-    name: 'Salvia Nórdica',
-    dark: false,
-    style: {
-      background:
-        'radial-gradient(90% 85% at 14% 16%, rgba(209, 242, 235, 0.72) 0%, rgba(209, 242, 235, 0) 58%), radial-gradient(90% 80% at 88% 20%, rgba(219, 234, 254, 0.8) 0%, rgba(219, 234, 254, 0) 56%), linear-gradient(135deg, #EDF6F6 0%, #F5FAFA 50%, #E7F0F8 100%)',
-    },
-  },
-  midnight: {
-    id: 'midnight',
-    name: 'Noche Alpina',
-    dark: true,
-    style: {
-      background:
-        'radial-gradient(90% 80% at 18% 15%, rgba(30, 64, 124, 0.42) 0%, rgba(15, 23, 42, 0) 58%), radial-gradient(85% 85% at 85% 82%, rgba(20, 83, 116, 0.35) 0%, rgba(15, 23, 42, 0) 58%), linear-gradient(135deg, #0B1220 0%, #101A2D 52%, #0A101D 100%)',
-    },
-  },
-};
+// Code-splitting diferido para paneles pesados (óptimo para Chromebooks y equipos modestos)
+const SystemSettingsApp = React.lazy(() => import('./os/SystemSettingsApp'));
+const WidgetStudioApp = React.lazy(() => import('../widgets/WidgetStudioApp'));
+const AboutOsApp = React.lazy(() => import('./os/AboutOsApp'));
+const WelcomeOnboardingModal = React.lazy(() => import('./os/WelcomeOnboardingModal'));
+const WorkspaceManagerModal = React.lazy(() => import('../workspaces/WorkspaceManagerModal'));
 
-const ICON_MAP = {
-  Users,
-  Utensils,
-  AlertTriangle,
-  UserCheck,
-  Laptop,
-  Wrench,
-  ClipboardList,
-  Trophy,
-  HeartPulse,
-  GraduationCap,
-  Compass,
-  Sparkles,
-  Shield,
-  Zap,
-  FileText,
-  FileSpreadsheet,
-  Award,
-  Target,
-  DoorOpen,
-  BookOpen,
-  Shirt,
-  Sun,
-  Clock,
-  FolderOpen,
-  Globe,
-  ArrowLeftRight,
-  Radio,
-  Presentation,
-};
-
-function SquircleAppIcon({ app, size = 'desktop' }) {
-  const boxClass =
-    size === 'dock'
-      ? 'w-11 h-11 rounded-[13px]'
-      : size === 'small'
-        ? 'w-8 h-8 rounded-[10px]'
-        : 'w-[60px] h-[60px] rounded-[16px]';
-
-  const iconClass =
-    size === 'dock' ? 'w-5 h-5' : size === 'small' ? 'w-4 h-4' : 'w-7 h-7';
-
-  if (app.icon === 'SixtyCrest') {
-    return (
-      <div
-        className={`${boxClass} ${app.squircle} shadow-[0_8px_18px_-4px_rgba(15,23,42,0.14),inset_0_1px_1px_rgba(255,255,255,0.9)] flex flex-col items-center justify-center select-none`}
-      >
-        <span
-          className={`font-extrabold tracking-tight leading-none text-amber-600 ${
-            size === 'dock' ? 'text-base' : size === 'small' ? 'text-xs' : 'text-[21px]'
-          }`}
-        >
-          60
-        </span>
-        {size === 'desktop' && (
-          <span className="text-[7px] font-bold uppercase tracking-[0.16em] text-amber-700/80 mt-0.5">
-            Años
-          </span>
-        )}
-      </div>
-    );
-  }
-
-  const Comp = ICON_MAP[app.icon] || Sparkles;
+function PanelLoadingFallback() {
   return (
-    <div
-      className={`${boxClass} ${app.squircle} shadow-[0_10px_20px_-6px_rgba(15,23,42,0.24),inset_0_1px_1px_rgba(255,255,255,0.42)] flex items-center justify-center select-none`}
-    >
-      <Comp className={iconClass} strokeWidth={1.9} />
+    <div className="flex-1 flex items-center justify-center p-8 text-xs opacity-60">
+      Cargando módulo del sistema...
     </div>
   );
 }
 
-const MONTH_NAMES_ES = [
-  'Enero',
-  'Febrero',
-  'Marzo',
-  'Abril',
-  'Mayo',
-  'Junio',
-  'Julio',
-  'Agosto',
-  'Septiembre',
-  'Octubre',
-  'Noviembre',
-  'Diciembre',
-];
-
-function toDateKey(dateObj) {
-  const y = dateObj.getFullYear();
-  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-  const d = String(dateObj.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+function defaultWindowBounds(offsetIndex = 0) {
+  if (typeof window === 'undefined') return { x: 96, y: 52, w: 980, h: 650 };
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const w = Math.min(1040, Math.max(420, vw - 110));
+  const h = Math.min(700, Math.max(360, vh - 140));
+  const cascade = (offsetIndex % 5) * 24;
+  const x = Math.max(16, Math.min(vw - w - 16, Math.round((vw - w) / 2) + cascade - 24));
+  const y = Math.max(40, Math.min(vh - h - 84, 52 + cascade));
+  return { x, y, w, h };
 }
 
 export default function SanBuenaventuraOsDesktop({
@@ -213,95 +77,130 @@ export default function SanBuenaventuraOsDesktop({
   onSelectTeacherId,
   onUserResolved,
   weeklyPlans = [],
+  notices = [],
   rainModeToday = false,
   onToggleRainMode,
   onOpenRainProtocol,
+  onOpenInfantilPatios,
+  onOpenPrimariaPatios,
   onRadarSlotRef,
   onAulaSlotRef,
   onSwitchToClassic,
 }) {
-  // Wallpaper & Lock Screen state
-  const [wallpaperId, setWallpaperId] = useState(
-    () => localStorage.getItem('sb_os_wallpaper') || 'arctic'
-  );
-  const wallpaper = WALLPAPERS[wallpaperId] || WALLPAPERS.arctic;
-  const isDarkWall = wallpaper.dark;
-
+  // Autenticación institucional @sanbuenaventura.org
   const [osUser, setOsUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState(() => consumeOAuthErrorFromUrl() || '');
+  // Pantalla de bloqueo estricta por defecto cuando no hay sesión autenticada
   const [guestUnlocked, setGuestUnlocked] = useState(() => {
-    return localStorage.getItem('sb_os_preview_unlocked') !== 'false';
+    return typeof window !== 'undefined' && sessionStorage.getItem('sb_os_demo_session') === 'true';
   });
 
-  // Top bar menus & overlays
+  // Preferencias individuales sincronizadas con Supabase public.os_user_preferences + caché localStorage
+  const {
+    prefs,
+    isSystemDark,
+    syncState,
+    updatePreferences,
+    recordAppUsage,
+    restoreDefaultDesktop,
+  } = useOsPreferences(osUser);
+
+  const wallpaper = OS_WALLPAPERS[prefs.wallpaperId] || OS_WALLPAPERS.arctic;
+  const isDarkSurface = isSystemDark || Boolean(wallpaper.isDarkCanvas);
+
+  // Estado de viewport para activar shell táctil específico en móviles (< 768px)
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => setIsMobileViewport(window.innerWidth < 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Actualización controlada del Service Worker PWA sin recargas forzadas
+  const [waitingSw, setWaitingSw] = useState(() =>
+    typeof window !== 'undefined' ? window.__sbWaitingSW || null : null
+  );
+
+  useEffect(() => {
+    const onSwReady = (e) => {
+      if (e.detail?.worker) setWaitingSw(e.detail.worker);
+    };
+    window.addEventListener('sb-sw-update-ready', onSwReady);
+    return () => window.removeEventListener('sb-sw-update-ready', onSwReady);
+  }, []);
+
+  const applyPwaUpdateNow = () => {
+    if (!waitingSw) return;
+    window.__sbUserApprovedSwReload = true;
+    waitingSw.postMessage({ type: 'SKIP_WAITING' });
+    setWaitingSw(null);
+  };
+
+  // Reloj, menús y modales del sistema
   const [now, setNow] = useState(() => new Date());
-  const [wallpaperMenuOpen, setWallpaperMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
+  const [workspaceModalOpen, setWorkspaceModalOpen] = useState(false);
+  const [welcomeModalOpen, setWelcomeModalOpen] = useState(false);
   const [launchpadOpen, setLaunchpadOpen] = useState(false);
   const [launchpadDomain, setLaunchpadDomain] = useState('all');
   const [spotlightOpen, setSpotlightOpen] = useState(false);
-  const [spotlightQuery, setSpotlightQuery] = useState('');
+  const [overviewOpen, setOverviewOpen] = useState(false);
+  const [widgetsEditMode, setWidgetsEditMode] = useState(false);
+  const [settingsSection, setSettingsSection] = useState('appearance');
   const [toast, setToast] = useState('');
-  const spotlightRef = useRef(null);
 
-  // Floating/Maximizable macOS Windows
-  // Window item: { id, type: 'url' | 'radar' | 'aula' | 'folders', app, url, ssoMode, minimized, maximized, reloadKey }
+  // Gestor multitarea de ventanas: { id, type, app, url, ssoMode, minimized, maximized, snap, bounds, zIndex, reloadKey, hibernated, lastActiveAt }
   const [windows, setWindows] = useState([]);
   const [focusedWindowId, setFocusedWindowId] = useState(null);
+  const zCounterRef = useRef(50);
+  const sessionRestoredRef = useRef(false);
 
-  // Live iOS Widget Data (Activities separated from Substitutions!)
-  const [calendarFeed, setCalendarFeed] = useState({ activities: [], substitutions: [] });
-  const [viewMonthDate, setViewMonthDate] = useState(() => {
-    const d = new Date();
-    return new Date(d.getFullYear(), d.getMonth(), 1);
+  // Datos reales de Calendario Escolar, Sustituciones y Google Workspace personal
+  const [calendarFeed, setCalendarFeed] = useState({
+    mode: 'demo',
+    activities: [],
+    substitutions: [],
   });
-  const [selectedDateKey, setSelectedDateKey] = useState(null);
+  const [workspaceDay, setWorkspaceDay] = useState(null);
+  const [workspaceLoading, setWorkspaceLoading] = useState(false);
 
-  // Custom Weekly Highlights (editable directly by user on the Weekly Widget!)
-  const [customWeekItems, setCustomWeekItems] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('sb_os_custom_week_items') || 'null');
-      if (Array.isArray(saved)) return saved;
-    } catch {
-      // ignore
-    }
-    return [];
-  });
-  const [addingWeekItem, setAddingWeekItem] = useState(false);
-  const [newWeekTime, setNewWeekTime] = useState('09:00');
-  const [newWeekText, setNewWeekText] = useState('');
-
-  // Clock tick
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 20000);
     return () => clearInterval(t);
   }, []);
 
-  // Spotlight Cmd+K
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 3400);
+  }, []);
+
+  // Atajos globales del sistema (⌘K / Ctrl+K y Escape)
   useEffect(() => {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSpotlightOpen((v) => !v);
         setLaunchpadOpen(false);
+        setOverviewOpen(false);
       } else if (e.key === 'Escape') {
         setSpotlightOpen(false);
         setLaunchpadOpen(false);
-        setWallpaperMenuOpen(false);
+        setOverviewOpen(false);
         setProfileMenuOpen(false);
+        setWorkspaceMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  useEffect(() => {
-    if (spotlightOpen) setTimeout(() => spotlightRef.current?.focus(), 40);
-    else setSpotlightQuery('');
-  }, [spotlightOpen]);
-
-  // Hydrate Supabase Google Workspace session
+  // Hidratación de sesión Google Workspace mediante Supabase Auth
   useEffect(() => {
     let mounted = true;
     async function hydrate(session) {
@@ -337,16 +236,27 @@ export default function SanBuenaventuraOsDesktop({
       mounted = false;
       sub?.subscription?.unsubscribe();
     };
-  }, []);
+  }, [onUserResolved]);
 
-  // Fetch live Calendar & Substitutions feed
+  // Mostrar asistente de bienvenida la primera vez que un docente autenticado entra
+  useEffect(() => {
+    if (osUser && !prefs.onboardingCompleted) {
+      setWelcomeModalOpen(true);
+    }
+  }, [osUser, prefs.onboardingCompleted]);
+
+  // Carga del feed de Actividades y Sustituciones (con JWT devuelve datos reales; sin JWT devuelve demo ficticio)
   useEffect(() => {
     let active = true;
-    fetch('/api/calendar/widgets')
+    const headers = osUser?.accessToken
+      ? { Authorization: `Bearer ${osUser.accessToken}` }
+      : {};
+    fetch('/api/calendar/widgets', { headers })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (active && data) {
           setCalendarFeed({
+            mode: data.mode || 'demo',
             activities: data.activities || [],
             substitutions: data.substitutions || [],
           });
@@ -356,337 +266,602 @@ export default function SanBuenaventuraOsDesktop({
     return () => {
       active = false;
     };
-  }, []);
+  }, [osUser?.accessToken]);
 
-  const showToast = (msg) => {
-    setToast(msg);
-    setTimeout(() => setToast(''), 3400);
-  };
+  // Carga de Google Calendar personal y archivos recientes de Google Drive
+  useEffect(() => {
+    if (!osUser?.providerToken) {
+      setWorkspaceDay(null);
+      return;
+    }
+    let active = true;
+    setWorkspaceLoading(true);
+    fetchWorkspaceDay(osUser)
+      .then((data) => {
+        if (active) {
+          setWorkspaceDay(data);
+          setWorkspaceLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) setWorkspaceLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [osUser]);
 
-  const handleSelectWallpaper = (id) => {
-    setWallpaperId(id);
-    localStorage.setItem('sb_os_wallpaper', id);
-    setWallpaperMenuOpen(false);
-  };
+  // La simulación de perfiles docentes solo está permitida en entorno dev o rol Dirección
+  const canSimulateProfile = Boolean(import.meta.env.DEV || osUser?.role === 'direccion');
 
   const activeTeacher = useMemo(() => {
-    const id = osUser?.teacherId || myTeacherId;
+    const id = osUser?.teacherId || (canSimulateProfile ? myTeacherId : '');
     return SCHOOL_TEACHERS.find((t) => t.id === id) || null;
-  }, [osUser?.teacherId, myTeacherId]);
+  }, [osUser?.teacherId, myTeacherId, canSimulateProfile]);
 
   const userDisplayName = useMemo(() => {
-    if (osUser?.name) {
-      const parts = osUser.name.split(' ');
-      return parts.slice(0, 2).join(' ');
-    }
-    if (activeTeacher?.name) {
-      return activeTeacher.name.split(' ').slice(0, 2).join(' ');
-    }
-    return 'Claustro';
+    if (osUser?.name) return osUser.name.split(' ').slice(0, 2).join(' ');
+    if (activeTeacher?.name) return activeTeacher.name.split(' ').slice(0, 2).join(' ');
+    return 'Modo Demo';
   }, [osUser, activeTeacher]);
 
-  // 12 Primary Desktop Icons (4x3 grid exactly like Boceto 1)
-  const desktopApps = useMemo(
-    () =>
-      filterAppsForUser(osUser, true)
-        .filter((a) => a.onDesktop)
-        .sort((a, b) => (a.desktopOrder || 99) - (b.desktopOrder || 99)),
+  // Catálogo autorizado (33 apps institucionales + 6 apps nativas del sistema)
+  const authorizedApps = useMemo(
+    () => filterAppsForUser(osUser, { includeSystem: true, isDemoMode: !osUser }),
     [osUser]
   );
 
-  const driveDocsApps = useMemo(
-    () => OS_APPS_CATALOG.filter((a) => a.domain === 'docs'),
-    []
+  const appsById = useMemo(
+    () => Object.fromEntries(authorizedApps.map((a) => [a.id, a])),
+    [authorizedApps]
   );
 
-  // Open an app inside a macOS floating window (or new tab if external-only like Drive/Educamos)
-  const openAppWindow = async (app) => {
-    if (!app) return;
-    setLaunchpadOpen(false);
-    setSpotlightOpen(false);
+  const driveDocsApps = useMemo(
+    () => (osUser ? OS_APPS_CATALOG.filter((a) => a.domain === 'docs') : []),
+    [osUser]
+  );
 
-    const { url, mode } = await getSsoLaunchUrl(app, osUser);
-    if (!url) return;
+  // Espacios de trabajo activos (General, Aula, Tutoría, Dirección, Concentración + personalizados)
+  const allWorkspaces = useMemo(
+    () => resolveAllWorkspaces(prefs.workspaces?.customWorkspaces),
+    [prefs.workspaces?.customWorkspaces]
+  );
+  const activeWorkspace = useMemo(() => getActiveWorkspace(prefs), [prefs]);
 
-    if (!app.embeddable) {
-      window.open(url, '_blank', 'noopener,noreferrer');
+  const workspaceFilterIds = useMemo(() => {
+    if (!activeWorkspace || activeWorkspace.desktopAppIds === null) return null;
+    if (activeWorkspace.desktopAppIds === 'favorites') return prefs.favorites || [];
+    return activeWorkspace.desktopAppIds;
+  }, [activeWorkspace, prefs.favorites]);
+
+  const visibleWidgets = useMemo(() => {
+    const activeList = prefs.widgets.active || [];
+    if (!activeWorkspace?.widgetIds) return activeList;
+    const mapped = activeWorkspace.widgetIds.map((wId, idx) => {
+      const existing = activeList.find((inst) => inst.widgetId === wId);
+      return (
+        existing || {
+          instanceId: `ws-${activeWorkspace.id}-${wId}-${idx}`,
+          widgetId: wId,
+          size: 'M',
+          config: {},
+        }
+      );
+    });
+    return mapped;
+  }, [prefs.widgets.active, activeWorkspace]);
+
+  // Optimización de memoria para Chromebooks: hibernar automáticamente iframes antiguos cuando superan maxLiveIframes
+  const enforceMemoryLimit = useCallback(
+    (winList, activeId) => {
+      const limit = prefs.session?.maxLiveIframes || 4;
+      const liveUrlWins = winList
+        .filter((w) => w.type === 'url' && !w.hibernated)
+        .sort((a, b) => (b.lastActiveAt || 0) - (a.lastActiveAt || 0));
+
+      if (liveUrlWins.length <= limit) return winList;
+      const keepIds = new Set([
+        activeId,
+        ...liveUrlWins.slice(0, limit).map((w) => w.id),
+      ]);
+      return winList.map((w) =>
+        w.type === 'url' && !keepIds.has(w.id) ? { ...w, hibernated: true } : w
+      );
+    },
+    [prefs.session?.maxLiveIframes]
+  );
+
+  // Abrir ventana nativa del sistema (radar, aula, folders, widgets, settings, about)
+  const openSystemWindow = useCallback(
+    (sysType, sectionArg) => {
+      setLaunchpadOpen(false);
+      setSpotlightOpen(false);
+      setOverviewOpen(false);
+
+      if (sysType === 'settings' && sectionArg) {
+        setSettingsSection(sectionArg);
+      }
+
+      const sysApp =
+        OS_SYSTEM_APPS.find((a) => a.systemType === sysType || a.id === sysType) ||
+        OS_SYSTEM_APPS[0];
+      if (!sysApp) return;
+
+      recordAppUsage(sysApp.id);
+      zCounterRef.current += 1;
+      const nextZ = zCounterRef.current;
+
+      setWindows((prev) => {
+        const exists = prev.find((w) => w.id === sysApp.id);
+        if (exists) {
+          return prev.map((w) =>
+            w.id === sysApp.id
+              ? { ...w, minimized: false, zIndex: nextZ, lastActiveAt: Date.now() }
+              : w
+          );
+        }
+        return [
+          ...prev,
+          {
+            id: sysApp.id,
+            type: sysApp.systemType,
+            app: sysApp,
+            url: '',
+            ssoMode: 'native',
+            minimized: false,
+            maximized: false,
+            snap: null,
+            bounds: defaultWindowBounds(prev.length),
+            zIndex: nextZ,
+            reloadKey: 0,
+            hibernated: false,
+            lastActiveAt: Date.now(),
+          },
+        ];
+      });
+      setFocusedWindowId(sysApp.id);
+    },
+    [recordAppUsage]
+  );
+
+  // Abrir aplicación institucional (o ventana nativa si es de sistema)
+  const openAppWindow = useCallback(
+    async (app) => {
+      if (!app) return;
+      if (app.isSystem && app.systemType) {
+        openSystemWindow(app.systemType);
+        return;
+      }
+
+      setLaunchpadOpen(false);
+      setSpotlightOpen(false);
+      setOverviewOpen(false);
+
+      if (!osUser && isPrivateInstitutionalResource(app)) {
+        showToast(`Inicia sesión con @sanbuenaventura.org para acceder a ${app.name}`);
+        return;
+      }
+
+      recordAppUsage(app.id);
+      const { url, mode } = await getSsoLaunchUrl(app, osUser);
+      if (!url) return;
+
+      if (!app.embeddable) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      if (mode === 'sso' && !(activeWorkspace?.muteNotifications && prefs.notifications?.muteNonPriorityInFocus)) {
+        showToast(`${app.name} · Sesión SSO conectada`);
+      }
+
+      zCounterRef.current += 1;
+      const nextZ = zCounterRef.current;
+
+      setWindows((prev) => {
+        const exists = prev.find((w) => w.id === app.id);
+        let updated;
+        if (exists) {
+          updated = prev.map((w) =>
+            w.id === app.id
+              ? {
+                  ...w,
+                  url,
+                  ssoMode: mode,
+                  minimized: false,
+                  hibernated: false,
+                  zIndex: nextZ,
+                  lastActiveAt: Date.now(),
+                }
+              : w
+          );
+        } else {
+          updated = [
+            ...prev,
+            {
+              id: app.id,
+              type: 'url',
+              app,
+              url,
+              ssoMode: mode,
+              minimized: false,
+              maximized: false,
+              snap: null,
+              bounds: defaultWindowBounds(prev.length),
+              zIndex: nextZ,
+              reloadKey: 0,
+              hibernated: false,
+              lastActiveAt: Date.now(),
+            },
+          ];
+        }
+        return enforceMemoryLimit(updated, app.id);
+      });
+      setFocusedWindowId(app.id);
+    },
+    [
+      osUser,
+      openSystemWindow,
+      recordAppUsage,
+      showToast,
+      enforceMemoryLimit,
+      activeWorkspace?.muteNotifications,
+      prefs.notifications?.muteNonPriorityInFocus,
+    ]
+  );
+
+  const openAppById = useCallback(
+    (id) => {
+      const target = appsById[id] || OS_APPS_CATALOG.find((a) => a.id === id);
+      if (target) openAppWindow(target);
+    },
+    [appsById, openAppWindow]
+  );
+
+  // Recuperación segura de ventanas de la sesión anterior
+  useEffect(() => {
+    if (sessionRestoredRef.current) return;
+    if (!guestUnlocked && !osUser) return;
+    sessionRestoredRef.current = true;
+
+    if (!prefs.session?.restoreWindowsOnLoad) return;
+    const saved = prefs.session?.savedWindows || [];
+    if (!Array.isArray(saved) || saved.length === 0) return;
+
+    saved.slice(0, 3).forEach((sw) => {
+      const app = appsById[sw.id];
+      if (!app) return;
+      if (!osUser && isPrivateInstitutionalResource(app)) return;
+      if (app.embeddable) {
+        openAppWindow(app);
+      }
+    });
+  }, [guestUnlocked, osUser, prefs.session, appsById, openAppWindow]);
+
+  // Guardar disposición segura de ventanas abiertas en preferencias
+  useEffect(() => {
+    if (!sessionRestoredRef.current) return;
+    const snapshot = windows.map((w) => ({
+      id: w.id,
+      type: w.type,
+      maximized: Boolean(w.maximized),
+      snap: w.snap || null,
+      bounds: w.bounds,
+    }));
+    const prevJson = JSON.stringify(prefs.session?.savedWindows || []);
+    const nextJson = JSON.stringify(snapshot);
+    if (prevJson !== nextJson) {
+      updatePreferences((prev) => ({
+        session: { ...prev.session, savedWindows: snapshot },
+      }));
+    }
+  }, [windows]);
+
+  // Operaciones del gestor de ventanas
+  const focusOrRestoreWindow = useCallback(
+    (id) => {
+      zCounterRef.current += 1;
+      const nextZ = zCounterRef.current;
+      setWindows((prev) =>
+        enforceMemoryLimit(
+          prev.map((w) =>
+            w.id === id
+              ? {
+                  ...w,
+                  minimized: false,
+                  hibernated: false,
+                  zIndex: nextZ,
+                  lastActiveAt: Date.now(),
+                }
+              : w
+          ),
+          id
+        )
+      );
+      setFocusedWindowId(id);
+    },
+    [enforceMemoryLimit]
+  );
+
+  const closeWindow = useCallback(
+    (id) => {
+      setWindows((prev) => {
+        const remaining = prev.filter((w) => w.id !== id);
+        if (focusedWindowId === id) {
+          const visible = remaining
+            .filter((w) => !w.minimized)
+            .sort((a, b) => (b.zIndex || 0) - (a.zIndex || 0));
+          setFocusedWindowId(visible[0]?.id || null);
+        }
+        return remaining;
+      });
+    },
+    [focusedWindowId]
+  );
+
+  const closeAllWindows = useCallback(() => {
+    setWindows([]);
+    setFocusedWindowId(null);
+    setOverviewOpen(false);
+  }, []);
+
+  const minimizeWindow = useCallback(
+    (id) => {
+      setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, minimized: true } : w)));
+      if (focusedWindowId === id) {
+        const nextTop = windows
+          .filter((w) => w.id !== id && !w.minimized)
+          .sort((a, b) => (b.zIndex || 0) - (a.zIndex || 0))[0];
+        setFocusedWindowId(nextTop?.id || null);
+      }
+    },
+    [focusedWindowId, windows]
+  );
+
+  const toggleMaximizeWindow = useCallback((id, forceVal) => {
+    zCounterRef.current += 1;
+    const nextZ = zCounterRef.current;
+    setWindows((prev) =>
+      prev.map((w) =>
+        w.id === id
+          ? {
+              ...w,
+              maximized: typeof forceVal === 'boolean' ? forceVal : !w.maximized,
+              snap: null,
+              minimized: false,
+              zIndex: nextZ,
+            }
+          : w
+      )
+    );
+    setFocusedWindowId(id);
+  }, []);
+
+  const snapWindow = useCallback((id, side) => {
+    zCounterRef.current += 1;
+    const nextZ = zCounterRef.current;
+    setWindows((prev) =>
+      prev.map((w) =>
+        w.id === id
+          ? { ...w, snap: side, maximized: false, minimized: false, zIndex: nextZ }
+          : w
+      )
+    );
+    setFocusedWindowId(id);
+  }, []);
+
+  const pairSplitView = useCallback((leftId, rightId) => {
+    zCounterRef.current += 2;
+    const zBase = zCounterRef.current;
+    setWindows((prev) =>
+      prev.map((w) => {
+        if (w.id === leftId) {
+          return {
+            ...w,
+            snap: 'left',
+            maximized: false,
+            minimized: false,
+            hibernated: false,
+            zIndex: zBase,
+          };
+        }
+        if (w.id === rightId) {
+          return {
+            ...w,
+            snap: 'right',
+            maximized: false,
+            minimized: false,
+            hibernated: false,
+            zIndex: zBase - 1,
+          };
+        }
+        return w;
+      })
+    );
+    setFocusedWindowId(leftId);
+  }, []);
+
+  const updateWindowBounds = useCallback((id, bounds) => {
+    setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, bounds } : w)));
+  }, []);
+
+  const reloadWindow = useCallback((id) => {
+    setWindows((prev) =>
+      prev.map((w) =>
+        w.id === id ? { ...w, reloadKey: w.reloadKey + 1, hibernated: false } : w
+      )
+    );
+  }, []);
+
+  // Apertura directa a Google Workspace con la cuenta @sanbuenaventura.org del docente
+  const openGoogleWorkspace = useCallback(
+    (gwsOrUrl) => {
+      const rawUrl = typeof gwsOrUrl === 'string' ? gwsOrUrl : gwsOrUrl?.baseUrl;
+      if (!rawUrl) return;
+      const email = osUser?.email || activeTeacher?.email || '';
+      const url = new URL(rawUrl);
+      if (email) url.searchParams.set('authuser', email);
+      window.open(url.toString(), '_blank', 'noopener,noreferrer');
+    },
+    [osUser?.email, activeTeacher?.email]
+  );
+
+  // Añadir aplicación al escritorio desde Launchpad
+  const addAppToDesktop = (appId) => {
+    const items = prefs.desktop.items || [];
+    const alreadyOnDesktop = items.some(
+      (it) =>
+        (it.type === 'app' && it.id === appId) ||
+        (it.type === 'folder' && (it.appIds || []).includes(appId))
+    );
+    if (alreadyOnDesktop) {
+      showToast('Esta aplicación ya está en tu escritorio');
       return;
     }
-
-    if (mode === 'sso') {
-      showToast(`${app.name} · Sesión SSO conectada`);
-    }
-
-    setWindows((prev) => {
-      const exists = prev.find((w) => w.id === app.id);
-      if (exists) {
-        return prev.map((w) =>
-          w.id === app.id ? { ...w, url, ssoMode: mode, minimized: false } : w
-        );
-      }
-      return [
-        ...prev,
-        {
-          id: app.id,
-          type: 'url',
-          app,
-          url,
-          ssoMode: mode,
-          minimized: false,
-          maximized: false,
-          reloadKey: 0,
-        },
-      ];
+    updatePreferences({
+      desktop: {
+        ...prefs.desktop,
+        items: [...items, { type: 'app', id: appId }],
+      },
     });
-    setFocusedWindowId(app.id);
+    showToast('Acceso añadido al escritorio');
   };
 
-  // Open built-in native OS windows (Radar 27, Kit de Aula, or Official Drive Folders)
-  const openSystemWindow = (sysId) => {
-    setLaunchpadOpen(false);
-    setSpotlightOpen(false);
-
-    const metaMap = {
-      radar: {
-        id: 'sys-radar',
-        type: 'radar',
-        app: {
-          id: 'sys-radar',
-          name: 'Horarios, Radar 27 Aulas y Sustituciones',
-          icon: 'Radio',
-          squircle: 'bg-gradient-to-b from-[#38BDF8] to-[#0284C7] text-white',
-        },
-      },
-      aula: {
-        id: 'sys-aula',
-        type: 'aula',
-        app: {
-          id: 'sys-aula',
-          name: 'Kit de Aula y Pizarra Digital',
-          icon: 'Presentation',
-          squircle: 'bg-gradient-to-b from-[#60A5FA] to-[#2563EB] text-white',
-        },
-      },
-      folders: {
-        id: 'sys-folders',
-        type: 'folders',
-        app: {
-          id: 'sys-folders',
-          name: 'Carpetas Oficiales de Google Drive y Sites',
-          icon: 'FolderOpen',
-          squircle: 'bg-gradient-to-b from-[#64B5F6] to-[#1E88E5] text-white',
-        },
-      },
-    };
-
-    const target = metaMap[sysId];
-    if (!target) return;
-
-    setWindows((prev) => {
-      const exists = prev.find((w) => w.id === target.id);
-      if (exists) {
-        return prev.map((w) => (w.id === target.id ? { ...w, minimized: false } : w));
-      }
-      return [
-        ...prev,
-        {
-          ...target,
-          url: '',
-          ssoMode: 'native',
-          minimized: false,
-          maximized: false,
-          reloadKey: 0,
-        },
-      ];
-    });
-    setFocusedWindowId(target.id);
-  };
-
-  const closeWindow = (id) => {
-    setWindows((prev) => prev.filter((w) => w.id !== id));
-    if (focusedWindowId === id) {
-      const remaining = windows.filter((w) => w.id !== id && !w.minimized);
-      setFocusedWindowId(remaining.length ? remaining[remaining.length - 1].id : null);
-    }
-  };
-
-  const minimizeWindow = (id) => {
-    setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, minimized: true } : w)));
-    if (focusedWindowId === id) setFocusedWindowId(null);
-  };
-
-  const toggleMaximizeWindow = (id) => {
-    setWindows((prev) =>
-      prev.map((w) => (w.id === id ? { ...w, maximized: !w.maximized } : w))
-    );
-  };
-
-  const activeWindow = useMemo(
-    () => windows.find((w) => w.id === focusedWindowId && !w.minimized) || null,
-    [windows, focusedWindowId]
-  );
-
-  // Open Google Workspace directly into the teacher's @sanbuenaventura.org account
-  const openGoogleWorkspaceApp = (gws) => {
-    const email = osUser?.email || activeTeacher?.email || '';
-    const url = new URL(gws.baseUrl);
-    if (email) url.searchParams.set('authuser', email);
-    window.open(url.toString(), '_blank', 'noopener,noreferrer');
-  };
-
-  // =========================================================================
-  // WIDGET 1 DATA: MINIMALIST MONTHLY DOT CALENDAR (ONLY ACTIVITIES & TRIPS)
-  // =========================================================================
-  const todayKey = useMemo(() => toDateKey(now), [now]);
-
-  const activitiesByDate = useMemo(() => {
-    const map = {};
-    for (const act of calendarFeed.activities) {
-      if (!map[act.dateKey]) map[act.dateKey] = [];
-      map[act.dateKey].push(act);
-    }
-    return map;
-  }, [calendarFeed.activities]);
-
-  const monthGrid = useMemo(() => {
-    const year = viewMonthDate.getFullYear();
-    const month = viewMonthDate.getMonth();
-    const firstDay = new Date(year, month, 1);
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    // Monday = 0 ... Sunday = 6
-    const startOffset = (firstDay.getDay() + 6) % 7;
-
-    const cells = [];
-    for (let i = 0; i < startOffset; i++) cells.push(null);
-    for (let day = 1; day <= daysInMonth; day++) {
-      const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      cells.push({
-        day,
-        dateKey,
-        isToday: dateKey === todayKey,
-        events: activitiesByDate[dateKey] || [],
+  const toggleFavoriteApp = useCallback(
+    (appId) => {
+      const exists = prefs.favorites.includes(appId);
+      updatePreferences({
+        favorites: exists
+          ? prefs.favorites.filter((id) => id !== appId)
+          : [...prefs.favorites, appId],
       });
-    }
-    return {
-      monthLabel: MONTH_NAMES_ES[month],
-      year,
-      cells,
-    };
-  }, [viewMonthDate, todayKey, activitiesByDate]);
-
-  const selectedDayEvents = useMemo(
-    () => (selectedDateKey ? activitiesByDate[selectedDateKey] || [] : []),
-    [selectedDateKey, activitiesByDate]
+    },
+    [prefs.favorites, updatePreferences]
   );
 
-  // =========================================================================
-  // WIDGET 2 DATA: ACTIVIDADES DE LA SEMANA (CLEAN 3-4 LINES)
-  // =========================================================================
-  const weeklyActivitiesList = useMemo(() => {
-    // 1. Custom items added directly on the desktop widget
-    const custom = customWeekItems.map((it) => ({
-      id: it.id,
-      time: it.time || 'Semana',
-      title: it.text,
-      isCustom: true,
-    }));
+  const togglePinDockApp = useCallback(
+    (appId) => {
+      const pinned = prefs.dock.pinnedAppIds || [];
+      const exists = pinned.includes(appId);
+      updatePreferences({
+        dock: {
+          ...prefs.dock,
+          pinnedAppIds: exists ? pinned.filter((id) => id !== appId) : [...pinned, appId],
+        },
+      });
+    },
+    [prefs.dock, updatePreferences]
+  );
 
-    // 2. Live Google Calendar Activities in current 7-day window (or next upcoming if holiday)
-    const startWindow = new Date(now);
-    startWindow.setHours(0, 0, 0, 0);
-    const startKey = toDateKey(startWindow);
-    const endWindow = new Date(startWindow);
-    endWindow.setDate(endWindow.getDate() + 7);
-    const endKey = toDateKey(endWindow);
+  // Acciones rápidas disparadas desde Buscador Universal ⌘K
+  const handleSpotlightAction = useCallback(
+    (action) => {
+      if (action === 'open-rain-protocol') onOpenRainProtocol?.();
+      else if (action === 'open-patios-ei') onOpenInfantilPatios?.();
+      else if (action === 'open-patios-ep') onOpenPrimariaPatios?.();
+      else if (action === 'open-aiudateca') openAppById('aiudateca');
+      else if (action === 'open-site-tutoriales') openAppById('site-tutoriales');
+      else if (action === 'open-about') openSystemWindow('about');
+      else if (action === 'open-widgets') openSystemWindow('widgets');
+      else if (action === 'open-overview') setOverviewOpen(true);
+      else if (action === 'toggle-rain') onToggleRainMode?.();
+      else if (action === 'toggle-dark') {
+        updatePreferences({ appearance: isSystemDark ? 'light' : 'dark' });
+      } else if (action.startsWith('workspace:')) {
+        const wsId = action.split(':')[1];
+        updatePreferences({
+          workspaces: { ...prefs.workspaces, activeWorkspaceId: wsId },
+        });
+      }
+    },
+    [
+      onOpenRainProtocol,
+      onOpenInfantilPatios,
+      onOpenPrimariaPatios,
+      openAppById,
+      openSystemWindow,
+      onToggleRainMode,
+      isSystemDark,
+      prefs.workspaces,
+      updatePreferences,
+    ]
+  );
 
-    let weekCal = calendarFeed.activities.filter(
-      (a) => a.dateKey >= startKey && a.dateKey <= endKey
-    );
+  // Contexto compartido con los 19 widgets modulares
+  const widgetContext = useMemo(
+    () => ({
+      now,
+      osUser,
+      activeTeacher,
+      calendarFeed,
+      workspaceDay,
+      workspaceLoading,
+      weeklyPlans,
+      notices,
+      rainModeToday,
+      prefs,
+      appsById,
+      updatePreferences,
+      onToggleRainMode,
+      onOpenRainProtocol,
+      onOpenApp: openAppWindow,
+      onOpenAppById: openAppById,
+      onOpenSystemWindow: openSystemWindow,
+      onOpenGoogleWorkspace: openGoogleWorkspace,
+    }),
+    [
+      now,
+      osUser,
+      activeTeacher,
+      calendarFeed,
+      workspaceDay,
+      workspaceLoading,
+      weeklyPlans,
+      notices,
+      rainModeToday,
+      prefs,
+      appsById,
+      updatePreferences,
+      onToggleRainMode,
+      onOpenRainProtocol,
+      openAppWindow,
+      openAppById,
+      openSystemWindow,
+      openGoogleWorkspace,
+    ]
+  );
 
-    let isUpcomingFallback = false;
-    if (weekCal.length === 0 && custom.length === 0) {
-      weekCal = calendarFeed.activities.filter((a) => a.dateKey >= startKey).slice(0, 4);
-      isUpcomingFallback = weekCal.length > 0;
-    }
-
-    const mappedCal = weekCal.slice(0, 4).map((a) => {
-      const [, m, d] = a.dateKey.split('-');
-      const shortDate = `${Number(d)}/${Number(m)}`;
-      return {
-        id: a.id,
-        time: a.time && a.time !== '00:00' ? a.time : shortDate,
-        title: a.title,
-        sub: isUpcomingFallback ? shortDate : '',
-      };
-    });
-
-    // 3. Fallback to portal's active weekly plan items if calendar is empty
-    if (custom.length === 0 && mappedCal.length === 0 && weeklyPlans.length > 0) {
-      const plan = weeklyPlans.find((p) => p.isCurrent) || weeklyPlans[0];
-      const flat = (plan?.days || [])
-        .flatMap((d) =>
-          (d.items || []).map((it, idx) => ({
-            id: `wp-${d.day}-${idx}`,
-            time: d.day.slice(0, 3),
-            title: typeof it === 'string' ? it : it.text || '',
-          }))
-        )
-        .filter((x) => x.title)
-        .slice(0, 3);
-      return { items: flat, isUpcomingFallback: false };
-    }
-
-    return {
-      items: [...custom, ...mappedCal].slice(0, 4),
-      isUpcomingFallback,
-    };
-  }, [customWeekItems, calendarFeed.activities, now, weeklyPlans]);
-
-  const handleAddCustomWeekItem = (e) => {
-    e.preventDefault();
-    if (!newWeekText.trim()) return;
-    const next = [
-      { id: `cw-${Date.now()}`, time: newWeekTime.trim() || 'Hoy', text: newWeekText.trim() },
-      ...customWeekItems,
-    ];
-    setCustomWeekItems(next);
-    localStorage.setItem('sb_os_custom_week_items', JSON.stringify(next));
-    setNewWeekText('');
-    setAddingWeekItem(false);
-  };
-
-  const handleRemoveCustomWeekItem = (id) => {
-    const next = customWeekItems.filter((x) => x.id !== id);
-    setCustomWeekItems(next);
-    localStorage.setItem('sb_os_custom_week_items', JSON.stringify(next));
-  };
-
-  // =========================================================================
-  // WIDGET 3 DATA: SUSTITUCIONES HOY (SEPARATE FROM CALENDAR!)
-  // =========================================================================
-  const todaySubstitutions = useMemo(() => {
-    const todaySubs = calendarFeed.substitutions.filter((s) => s.dateKey === todayKey);
-    if (todaySubs.length > 0) {
-      return { items: todaySubs.slice(0, 4), isUpcoming: false };
-    }
-    const upcoming = calendarFeed.substitutions
-      .filter((s) => s.dateKey > todayKey)
-      .slice(0, 3);
-    return { items: upcoming, isUpcoming: true };
-  }, [calendarFeed.substitutions, todayKey]);
-
-  // Spotlight search results
-  const spotlightMatches = useMemo(() => {
-    const q = spotlightQuery.trim().toLowerCase();
-    return filterAppsForUser(osUser, true)
-      .filter(
-        (a) =>
-          !q ||
-          a.name.toLowerCase().includes(q) ||
-          a.description.toLowerCase().includes(q)
-      )
-      .slice(0, 8);
-  }, [spotlightQuery, osUser]);
+  const renderSystemWindowContent = (win) => (
+    <Suspense fallback={<PanelLoadingFallback />}>
+      {win.type === 'settings' && (
+        <SystemSettingsApp
+          prefs={prefs}
+          updatePreferences={updatePreferences}
+          restoreDefaultDesktop={restoreDefaultDesktop}
+          syncState={syncState}
+          osUser={osUser}
+          availableApps={authorizedApps.filter((a) => !a.isSystem)}
+          initialSection={settingsSection}
+          onOpenWidgetStudio={() => openSystemWindow('widgets')}
+          onOpenWelcomeWizard={() => setWelcomeModalOpen(true)}
+        />
+      )}
+      {win.type === 'widgets' && (
+        <WidgetStudioApp
+          prefs={prefs}
+          updatePreferences={updatePreferences}
+          widgetContext={widgetContext}
+        />
+      )}
+      {win.type === 'about' && (
+        <AboutOsApp
+          osUser={osUser}
+          onOpenAppById={openAppById}
+          onOpenWelcomeWizard={() => setWelcomeModalOpen(true)}
+        />
+      )}
+    </Suspense>
+  );
 
   const formattedBarDate = now.toLocaleDateString('es-ES', {
     weekday: 'short',
@@ -699,7 +874,7 @@ export default function SanBuenaventuraOsDesktop({
   });
 
   // =========================================================================
-  // LOCK SCREEN (@sanbuenaventura.org GATE)
+  // 1. PANTALLA DE BLOQUEO INSTITUCIONAL (@sanbuenaventura.org)
   // =========================================================================
   const isLocked = !osUser && !guestUnlocked;
 
@@ -708,10 +883,9 @@ export default function SanBuenaventuraOsDesktop({
       <div
         style={wallpaper.style}
         className={`h-dvh w-screen overflow-hidden flex flex-col items-center justify-between py-14 px-4 select-none ${
-          isDarkWall ? 'text-white' : 'text-slate-800'
+          isDarkSurface ? 'text-white' : 'text-slate-800'
         }`}
       >
-        {/* Lock screen clock */}
         <div className="text-center mt-4">
           <div className="text-sm font-semibold capitalize opacity-75 tracking-wide">
             {now.toLocaleDateString('es-ES', {
@@ -725,22 +899,19 @@ export default function SanBuenaventuraOsDesktop({
           </div>
         </div>
 
-        {/* Center Sign-In Glass Card */}
-        <div
-          className={`w-full max-w-sm rounded-3xl p-7 backdrop-blur-2xl border shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)] text-center space-y-5 ${
-            isDarkWall
-              ? 'bg-slate-900/65 border-white/15 text-white'
-              : 'bg-white/75 border-white/90 text-slate-900'
-          }`}
-        >
-          <div className="w-16 h-16 mx-auto rounded-[20px] bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] text-white shadow-[0_12px_26px_-6px_rgba(37,99,235,0.45),inset_0_1px_1px_rgba(255,255,255,0.45)] flex items-center justify-center">
-            <GraduationCap className="w-8 h-8 text-white" strokeWidth={1.8} />
+        <div className="w-full max-w-sm os-surface-widget p-7 text-center space-y-5">
+          <div className="w-16 h-16 mx-auto rounded-[20px] bg-white/95 shadow-[0_12px_26px_-6px_rgba(30,90,168,0.26),inset_0_1px_1px_rgba(255,255,255,0.9)] border border-slate-200/80 flex items-center justify-center p-2">
+            <img
+              src="/app-logo.png"
+              alt="Colegio San Buenaventura"
+              className="w-full h-full object-contain rounded-xl"
+            />
           </div>
 
           <div>
             <h1 className="text-lg font-bold tracking-tight">San Buenaventura OS</h1>
             <p className="text-xs opacity-65 mt-1">
-              Escritorio docente · Educación Infantil y Primaria
+              Espacio digital docente · Educación Infantil y Primaria
             </p>
           </div>
 
@@ -752,6 +923,7 @@ export default function SanBuenaventuraOsDesktop({
 
           <div className="space-y-2.5">
             <button
+              type="button"
               onClick={() => {
                 setAuthError('');
                 signInWithSchoolGoogle().catch((e) => setAuthError(e.message));
@@ -764,155 +936,331 @@ export default function SanBuenaventuraOsDesktop({
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 setGuestUnlocked(true);
-                localStorage.setItem('sb_os_preview_unlocked', 'true');
+                sessionStorage.setItem('sb_os_demo_session', 'true');
               }}
               className="w-full py-2 px-4 rounded-xl text-xs font-medium opacity-65 hover:opacity-100 transition cursor-pointer"
             >
-              Abrir vista previa del escritorio →
+              Explorar Modo Demo (datos ficticios) →
             </button>
           </div>
         </div>
 
-        <div className="text-[11px] font-medium opacity-55">
-          Colegio San Buenaventura · Acceso protegido por Google Workspace
+        <div className="text-[11px] font-medium opacity-60">
+          Colegio San Buenaventura · Acceso institucional protegido por Google Workspace
         </div>
       </div>
     );
   }
 
-  // Glass surface tokens
-  const widgetGlass = isDarkWall
-    ? 'bg-slate-900/60 border-white/12 text-slate-100 shadow-[0_14px_34px_-10px_rgba(0,0,0,0.45)]'
-    : 'bg-white/72 border-white/85 text-slate-800 shadow-[0_12px_32px_-10px_rgba(15,23,42,0.09),0_2px_6px_rgba(15,23,42,0.03)]';
+  // =========================================================================
+  // 2. DISTRIBUCIÓN TÁCTIL ESPECÍFICA PARA MÓVILES (< 768px)
+  // =========================================================================
+  if (isMobileViewport) {
+    const mobileApps = workspaceFilterIds
+      ? authorizedApps.filter((a) => workspaceFilterIds.includes(a.id))
+      : authorizedApps;
 
-  const popoverGlass = isDarkWall
-    ? 'bg-slate-900/95 border-white/15 text-slate-100 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.65)]'
-    : 'bg-white/96 border-slate-200/90 text-slate-800 shadow-[0_20px_45px_-10px_rgba(15,23,42,0.18)]';
+    return (
+      <>
+        <MobileTouchOs
+          now={now}
+          wallpaperStyle={wallpaper.style}
+          isDarkSurface={isDarkSurface}
+          osUser={osUser}
+          userDisplayName={userDisplayName}
+          activeWorkspace={activeWorkspace}
+          allWorkspaces={allWorkspaces}
+          apps={mobileApps}
+          activeWidgets={visibleWidgets}
+          widgetContext={widgetContext}
+          windows={windows}
+          focusedWindowId={focusedWindowId}
+          rainModeToday={rainModeToday}
+          driveDocsApps={driveDocsApps}
+          onSelectWorkspace={(wsId) =>
+            updatePreferences({
+              workspaces: { ...prefs.workspaces, activeWorkspaceId: wsId },
+            })
+          }
+          onToggleRainMode={onToggleRainMode}
+          onOpenSpotlight={() => setSpotlightOpen(true)}
+          onOpenProfileMenu={() => setProfileMenuOpen((v) => !v)}
+          onOpenApp={openAppWindow}
+          onOpenGoogleWorkspace={openGoogleWorkspace}
+          onOpenWidgetStudio={() => openSystemWindow('widgets')}
+          onOpenSettings={(sec) => openSystemWindow('settings', sec)}
+          onFocusWindow={focusOrRestoreWindow}
+          onMinimizeWindow={minimizeWindow}
+          onCloseWindow={closeWindow}
+          onReloadWindow={reloadWindow}
+          onRadarSlotRef={onRadarSlotRef}
+          onAulaSlotRef={onAulaSlotRef}
+          renderSystemWindowContent={renderSystemWindowContent}
+        />
 
-  const menuBarGlass = isDarkWall
-    ? 'bg-slate-950/55 border-white/10 text-slate-100'
-    : 'bg-white/62 border-white/75 text-slate-800';
+        {profileMenuOpen && (
+          <div
+            className="fixed inset-0 z-50 bg-black/30 flex items-start justify-end p-3 pt-14"
+            onClick={() => setProfileMenuOpen(false)}
+          >
+            <div
+              className="w-64 p-3 os-surface-popover space-y-2.5 text-xs"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="font-bold truncate">
+                {osUser ? osUser.name : 'Modo Demo (datos ficticios)'}
+              </div>
+              {!osUser && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    signInWithSchoolGoogle().catch((e) => setAuthError(e.message));
+                  }}
+                  className="w-full py-2 px-3 rounded-xl os-btn-accent font-semibold"
+                >
+                  Iniciar sesión @sanbuenaventura.org
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  onSwitchToClassic?.();
+                }}
+                className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-black/5"
+              >
+                Abrir Portal clásico anterior
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  if (osUser) signOutSchool();
+                  setGuestUnlocked(false);
+                  sessionStorage.removeItem('sb_os_demo_session');
+                }}
+                className="w-full text-left px-2 py-1.5 rounded-lg text-rose-600 font-semibold flex items-center gap-1.5"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>{osUser ? 'Cerrar sesión' : 'Bloquear'}</span>
+              </button>
+            </div>
+          </div>
+        )}
 
-  const dockGlass = isDarkWall
-    ? 'bg-slate-900/60 border-white/15 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.6)]'
-    : 'bg-white/65 border-white/85 shadow-[0_18px_42px_-10px_rgba(15,23,42,0.16),0_2px_8px_rgba(15,23,42,0.05)]';
+        <UniversalSpotlight
+          open={spotlightOpen}
+          osUser={osUser}
+          allApps={authorizedApps}
+          usageCounts={prefs.usageCounts}
+          recentAppIds={prefs.recentAppIds}
+          workspaces={allWorkspaces}
+          onClose={() => setSpotlightOpen(false)}
+          onOpenApp={openAppWindow}
+          onOpenSettingsSection={(sec) => openSystemWindow('settings', sec)}
+          onExecuteAction={handleSpotlightAction}
+        />
+      </>
+    );
+  }
+
+  // =========================================================================
+  // 3. ESCRITORIO COMPLETO PARA ORDENADORES, CHROMEBOOKS Y TABLETS
+  // =========================================================================
+  const dockPos = prefs.dock.position || 'bottom';
+  const mainPaddingClass =
+    dockPos === 'left'
+      ? 'pl-20 pr-6 pb-8'
+      : dockPos === 'right'
+        ? 'pl-7 pr-20 pb-8'
+        : 'px-6 sm:px-9 pb-24';
+
+  const handleWidgetMove = (instanceId, delta) => {
+    const arr = prefs.widgets.active || [];
+    const idx = arr.findIndex((w) => w.instanceId === instanceId);
+    if (idx === -1) return;
+    const nextIdx = idx + delta;
+    if (nextIdx < 0 || nextIdx >= arr.length) return;
+    const copy = [...arr];
+    const [moved] = copy.splice(idx, 1);
+    copy.splice(nextIdx, 0, moved);
+    updatePreferences({ widgets: { ...prefs.widgets, active: copy } });
+  };
+
+  const handleWidgetResize = (instanceId, size) => {
+    const next = (prefs.widgets.active || []).map((w) =>
+      w.instanceId === instanceId ? { ...w, size } : w
+    );
+    updatePreferences({ widgets: { ...prefs.widgets, active: next } });
+  };
+
+  const handleWidgetRemove = (instanceId) => {
+    const next = (prefs.widgets.active || []).filter((w) => w.instanceId !== instanceId);
+    updatePreferences({ widgets: { ...prefs.widgets, active: next } });
+  };
 
   return (
     <div
       style={wallpaper.style}
       className={`h-dvh w-screen overflow-hidden flex flex-col justify-between relative select-none transition-colors duration-300 ${
-        isDarkWall ? 'text-slate-100' : 'text-slate-800'
+        isSystemDark ? 'text-slate-100' : 'text-slate-800'
       }`}
       onClick={() => {
-        setWallpaperMenuOpen(false);
         setProfileMenuOpen(false);
+        setWorkspaceMenuOpen(false);
       }}
     >
-      {/* ====================================================================
-          1. BARRA DE MENÚ SUPERIOR ESTILO macOS (28-32px TRANSLÚCIDA)
-      ==================================================================== */}
+      {/* BARRA SUPERIOR TRANSLÚCIDA DEL SISTEMA */}
       <header
-        className={`h-8 px-3.5 flex items-center justify-between gap-4 backdrop-blur-2xl border-b text-[12px] z-30 shrink-0 ${menuBarGlass}`}
+        className={`h-8 px-3.5 os-surface-menubar flex items-center justify-between gap-3 text-[12px] z-[55] shrink-0 ${
+          isSystemDark ? 'text-slate-100' : 'text-slate-800'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Left macOS Menus */}
-        <div className="flex items-center gap-4 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
           <button
-            onClick={() => {
-              setFocusedWindowId(null);
-              setLaunchpadOpen(false);
-            }}
-            className="flex items-center gap-2 font-bold tracking-[-0.01em] cursor-pointer"
+            type="button"
+            onClick={() => openSystemWindow('about')}
+            className="flex items-center gap-2 font-bold tracking-[-0.01em] cursor-pointer hover:opacity-85"
+            title="Acerca de San Buenaventura OS"
           >
-            <span className="w-4 h-4 rounded-[5px] bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] text-white text-[10px] font-bold flex items-center justify-center shadow-2xs">
-              SB
-            </span>
+            <SanBuenaventuraShield className="w-4 h-4 shrink-0" />
             <span className="truncate">San Buenaventura OS</span>
           </button>
 
-          <nav className="hidden sm:flex items-center gap-1 font-medium opacity-85">
+          {/* Selector rápido de Espacios / Modos de Trabajo */}
+          <div className="relative">
             <button
+              type="button"
+              onClick={() => {
+                setWorkspaceMenuOpen((v) => !v);
+                setProfileMenuOpen(false);
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold os-bg-accent-soft cursor-pointer"
+              title="Cambiar modo de trabajo"
+            >
+              <span>{activeWorkspace.shortName || activeWorkspace.name}</span>
+              <ChevronDown className="w-3 h-3 opacity-75" />
+            </button>
+
+            {workspaceMenuOpen && (
+              <div className="absolute left-0 mt-1.5 w-60 p-1.5 os-surface-popover z-50 space-y-0.5">
+                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider opacity-50">
+                  Modos de Trabajo
+                </div>
+                {allWorkspaces.map((ws) => {
+                  const selected = ws.id === activeWorkspace.id;
+                  return (
+                    <button
+                      key={ws.id}
+                      type="button"
+                      onClick={() => {
+                        updatePreferences({
+                          workspaces: { ...prefs.workspaces, activeWorkspaceId: ws.id },
+                        });
+                        setWorkspaceMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition cursor-pointer ${
+                        selected
+                          ? 'os-btn-accent font-semibold'
+                          : 'hover:bg-black/5 dark:hover:bg-white/10'
+                      }`}
+                    >
+                      <span className="truncate">{ws.name}</span>
+                      {selected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                    </button>
+                  );
+                })}
+                <div className="my-1 border-t border-black/5 dark:border-white/10" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWorkspaceMenuOpen(false);
+                    setWorkspaceModalOpen(true);
+                  }}
+                  className="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-medium hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                >
+                  Configurar espacios propios...
+                </button>
+              </div>
+            )}
+          </div>
+
+          <nav className="hidden lg:flex items-center gap-0.5 font-medium opacity-85">
+            <button
+              type="button"
               onClick={() => setLaunchpadOpen((v) => !v)}
               className="px-2 py-0.5 rounded hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
             >
               Aplicaciones
             </button>
             <button
+              type="button"
               onClick={() => openSystemWindow('radar')}
               className="px-2 py-0.5 rounded hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
             >
               Horarios y Radar
             </button>
             <button
+              type="button"
               onClick={() => openSystemWindow('aula')}
               className="px-2 py-0.5 rounded hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
             >
               Kit de Aula
             </button>
             <button
-              onClick={() => openSystemWindow('folders')}
+              type="button"
+              onClick={() => openSystemWindow('widgets')}
               className="px-2 py-0.5 rounded hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
             >
-              Carpetas Drive
+              Widget Studio
             </button>
-
-            {/* Wallpaper selector */}
-            <div className="relative">
-              <button
-                onClick={() => {
-                  setWallpaperMenuOpen((v) => !v);
-                  setProfileMenuOpen(false);
-                }}
-                className="px-2 py-0.5 rounded hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer inline-flex items-center gap-1"
-              >
-                <ImageIcon className="w-3 h-3 opacity-70" />
-                <span>Fondo</span>
-              </button>
-
-              {wallpaperMenuOpen && (
-                <div
-                  className={`absolute left-0 mt-1.5 w-44 p-1.5 rounded-2xl backdrop-blur-2xl border z-50 ${popoverGlass}`}
-                >
-                  {Object.values(WALLPAPERS).map((wp) => (
-                    <button
-                      key={wp.id}
-                      onClick={() => handleSelectWallpaper(wp.id)}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer ${
-                        wallpaperId === wp.id
-                          ? 'bg-[#007AFF] text-white'
-                          : 'hover:bg-black/5 dark:hover:bg-white/10'
-                      }`}
-                    >
-                      <span>{wp.name}</span>
-                      {wallpaperId === wp.id && <span>✓</span>}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={() => openSystemWindow('settings', 'appearance')}
+              className="px-2 py-0.5 rounded hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
+            >
+              Ajustes
+            </button>
           </nav>
         </div>
 
-        {/* Right macOS Status & Controls */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          {/* Minimal Search Pill */}
+        {/* Controles derechos de la barra superior */}
+        <div className="flex items-center gap-2 shrink-0">
+          {!osUser && (
+            <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/25">
+              Modo Demo · Datos ficticios
+            </span>
+          )}
+
+          {windows.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setOverviewOpen((v) => !v)}
+              title="Vista general de ventanas abiertas"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-black/[0.04] dark:bg-white/10 hover:opacity-90 cursor-pointer"
+            >
+              <Layers className="w-3 h-3 opacity-75" />
+              <span>{windows.length}</span>
+            </button>
+          )}
+
           <button
+            type="button"
             onClick={() => setSpotlightOpen(true)}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border transition cursor-pointer ${
-              isDarkWall
-                ? 'bg-white/10 border-white/10 hover:bg-white/15 text-slate-200'
-                : 'bg-black/[0.04] border-black/[0.06] hover:bg-black/[0.07] text-slate-600'
-            }`}
+            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/[0.04] dark:bg-white/10 border border-black/[0.06] dark:border-white/10 hover:opacity-90 transition cursor-pointer"
           >
             <Search className="w-3 h-3 opacity-70" />
             <span className="hidden md:inline">Buscar</span>
             <span className="font-mono text-[10px] opacity-60">⌘K</span>
           </button>
 
-          {/* Subtle Rain Mode Status Icon */}
           <button
+            type="button"
             onClick={onToggleRainMode}
             onContextMenu={(e) => {
               e.preventDefault();
@@ -920,28 +1268,27 @@ export default function SanBuenaventuraOsDesktop({
             }}
             title={
               rainModeToday
-                ? 'Modo Lluvia ACTIVO (clic para desactivar)'
+                ? 'Modo Lluvia ACTIVO (clic derecho: ver protocolo)'
                 : 'Activar Modo Lluvia'
             }
             className={`p-1 rounded-md transition cursor-pointer ${
               rainModeToday
-                ? 'bg-[#007AFF] text-white'
+                ? 'os-btn-accent'
                 : 'opacity-70 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10'
             }`}
           >
             <CloudRain className="w-3.5 h-3.5" />
           </button>
 
-          {/* User Pill + Dropdown */}
+          {/* Menú de Usuario */}
           <div className="relative">
             <button
+              type="button"
               onClick={() => {
                 setProfileMenuOpen((v) => !v);
-                setWallpaperMenuOpen(false);
+                setWorkspaceMenuOpen(false);
               }}
-              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11.5px] font-semibold transition cursor-pointer ${
-                isDarkWall ? 'hover:bg-white/10' : 'hover:bg-black/5'
-              }`}
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11.5px] font-semibold hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
             >
               {osUser?.avatarUrl ? (
                 <img
@@ -950,90 +1297,114 @@ export default function SanBuenaventuraOsDesktop({
                   className="w-4 h-4 rounded-full object-cover"
                 />
               ) : (
-                <span className="w-4 h-4 rounded-full bg-[#007AFF] text-white text-[9.5px] font-bold flex items-center justify-center">
+                <span className="w-4 h-4 rounded-full os-btn-accent text-[9.5px] font-bold flex items-center justify-center">
                   {userDisplayName[0]}
                 </span>
               )}
-              <span className="max-w-[110px] truncate">{userDisplayName}</span>
+              <span className="max-w-[115px] truncate">{userDisplayName}</span>
             </button>
 
             {profileMenuOpen && (
-              <div
-                className={`absolute right-0 mt-1.5 w-64 p-3 rounded-2xl backdrop-blur-2xl border z-50 space-y-2.5 ${popoverGlass}`}
-              >
+              <div className="absolute right-0 mt-1.5 w-68 p-3 os-surface-popover z-50 space-y-2.5">
                 <div className="pb-2 border-b border-black/5 dark:border-white/10">
                   <div className="font-bold text-xs truncate">
-                    {osUser ? osUser.name : activeTeacher?.name || 'Vista previa docente'}
+                    {osUser ? osUser.name : 'Vista previa sin autenticar'}
                   </div>
                   <div className="text-[11px] opacity-65 leading-snug mt-0.5">
                     {osUser
                       ? `${osUser.email} · ${osUser.roleLabel}`
-                      : 'Conecta @sanbuenaventura.org para SSO automático'}
+                      : 'Datos demostrativos · Inicia sesión con @sanbuenaventura.org'}
                   </div>
+                  {osUser && (
+                    <div className="text-[10.5px] opacity-60 mt-1 flex items-center gap-1.5">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          syncState === 'synced' ? 'bg-emerald-500' : 'bg-amber-400'
+                        }`}
+                      />
+                      <span>
+                        {syncState === 'synced'
+                          ? 'Escritorio sincronizado en la nube'
+                          : 'Sincronizando preferencias...'}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {!osUser && (
-                  <>
-                    <button
-                      onClick={() => {
-                        setProfileMenuOpen(false);
-                        signInWithSchoolGoogle().catch((e) => setAuthError(e.message));
-                      }}
-                      className="w-full py-2 px-3 rounded-xl bg-[#007AFF] hover:bg-blue-600 text-white font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
-                    >
-                      <GoogleGLogo className="w-3.5 h-3.5 bg-white rounded-full p-0.5" />
-                      <span>Iniciar sesión con Google</span>
-                    </button>
-
-                    <div>
-                      <label className="text-[10px] font-semibold uppercase tracking-wider opacity-60 block mb-1">
-                        Simular perfil docente
-                      </label>
-                      <select
-                        value={myTeacherId}
-                        onChange={(e) => onSelectTeacherId?.(e.target.value)}
-                        className="w-full text-xs px-2 py-1.5 rounded-lg bg-black/5 dark:bg-white/10 outline-none"
-                      >
-                        <option value="">Elegir docente...</option>
-                        {SCHOOL_TEACHERS.map((t) => (
-                          <option key={t.id} value={t.id} className="text-slate-900">
-                            {t.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      signInWithSchoolGoogle().catch((e) => setAuthError(e.message));
+                    }}
+                    className="w-full py-2 px-3 rounded-xl os-btn-accent font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+                  >
+                    <GoogleGLogo className="w-3.5 h-3.5 bg-white rounded-full p-0.5" />
+                    <span>Iniciar sesión con Google</span>
+                  </button>
                 )}
 
-                <div className="pt-1 border-t border-black/5 dark:border-white/10 flex flex-col gap-1 text-xs">
-                  {rainModeToday && (
-                    <button
-                      onClick={() => {
-                        setProfileMenuOpen(false);
-                        onOpenRainProtocol?.();
-                      }}
-                      className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                {canSimulateProfile && (
+                  <div>
+                    <label className="text-[10px] font-semibold uppercase tracking-wider opacity-60 block mb-1">
+                      Simular perfil docente (Dirección/Dev)
+                    </label>
+                    <select
+                      value={myTeacherId}
+                      onChange={(e) => onSelectTeacherId?.(e.target.value)}
+                      className="w-full text-xs px-2 py-1.5 rounded-lg bg-black/5 dark:bg-white/10 outline-none"
                     >
-                      Ver distribución de Lluvia
-                    </button>
-                  )}
+                      <option value="">Elegir docente...</option>
+                      {SCHOOL_TEACHERS.map((t) => (
+                        <option key={t.id} value={t.id} className="text-slate-900">
+                          {t.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div className="pt-1 border-t border-black/5 dark:border-white/10 flex flex-col gap-0.5 text-xs">
                   <button
+                    type="button"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      openSystemWindow('settings', 'appearance');
+                    }}
+                    className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2 cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5 opacity-70" />
+                    <span>Configuración del Sistema...</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      setWelcomeModalOpen(true);
+                    }}
+                    className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2 cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 opacity-70" />
+                    <span>Asistente de personalización</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => {
                       setProfileMenuOpen(false);
                       onSwitchToClassic?.();
                     }}
-                    className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer opacity-75"
+                    className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer opacity-80"
                   >
                     Abrir Portal clásico anterior
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
                       setProfileMenuOpen(false);
-                      if (osUser) {
-                        signOutSchool();
-                      }
+                      if (osUser) signOutSchool();
                       setGuestUnlocked(false);
-                      localStorage.setItem('sb_os_preview_unlocked', 'false');
+                      sessionStorage.removeItem('sb_os_demo_session');
                     }}
                     className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1.5 cursor-pointer"
                   >
@@ -1045,16 +1416,30 @@ export default function SanBuenaventuraOsDesktop({
             )}
           </div>
 
-          {/* Clock */}
           <span className="font-medium capitalize tabular-nums opacity-90">
             {formattedBarDate} &nbsp;{formattedClock}
           </span>
         </div>
       </header>
 
-      {/* Toast & Auth Diagnostic Banner */}
-      {(toast || authError) && (
-        <div className="fixed top-11 right-4 z-50 max-w-sm space-y-2">
+      {/* Notificaciones discretas y aviso controlado de nueva versión PWA */}
+      {(toast || authError || waitingSw) && (
+        <div className="fixed top-11 right-4 z-[85] max-w-sm space-y-2">
+          {waitingSw && (
+            <div className="os-surface-popover p-3 flex items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2">
+                <DownloadCloud className="w-4 h-4 os-text-accent shrink-0" />
+                <span>Nueva actualización lista (sin perder tu trabajo)</span>
+              </div>
+              <button
+                type="button"
+                onClick={applyPwaUpdateNow}
+                className="px-2.5 py-1 rounded-lg os-btn-accent font-semibold shrink-0 cursor-pointer"
+              >
+                Actualizar
+              </button>
+            </div>
+          )}
           {toast && (
             <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-900/90 text-white backdrop-blur-xl text-xs font-medium shadow-xl">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -1065,7 +1450,7 @@ export default function SanBuenaventuraOsDesktop({
             <div className="flex items-start gap-2 px-3.5 py-2.5 rounded-2xl bg-rose-600/95 text-white backdrop-blur-xl text-xs shadow-xl">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span className="leading-snug">{authError}</span>
-              <button onClick={() => setAuthError('')} className="ml-1 cursor-pointer">
+              <button type="button" onClick={() => setAuthError('')} className="ml-1 cursor-pointer">
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -1073,563 +1458,132 @@ export default function SanBuenaventuraOsDesktop({
         </div>
       )}
 
-      {/* ====================================================================
-          2. ÁREA CENTRAL DEL ESCRITORIO: ICONOS A LA IZQUIERDA + WIDGETS iOS A LA DERECHA
-      ==================================================================== */}
-      <main className="flex-1 min-h-0 w-full max-w-[1540px] mx-auto px-5 sm:px-9 pt-6 pb-24 flex flex-col lg:flex-row items-start justify-between gap-8 overflow-y-auto lg:overflow-hidden">
-        {/* IZQUIERDA: CUADRÍCULA LIMPIA 4x3 DE ICONOS macOS (COMO BOCETO 1) */}
-        <section
-          aria-label="Aplicaciones del Escritorio"
-          className="grid grid-cols-3 sm:grid-cols-4 gap-x-3 sm:gap-x-5 gap-y-6 pt-1"
-        >
-          {desktopApps.map((app) => {
-            const isOpen = windows.some((w) => w.id === app.id);
-            return (
-              <button
-                key={app.id}
-                onClick={() => openAppWindow(app)}
-                className="group flex flex-col items-center gap-2 w-[104px] cursor-pointer focus:outline-none"
-                title={app.description}
-              >
-                <div className="relative transition-transform duration-200 ease-out group-hover:scale-105 group-active:scale-95">
-                  <SquircleAppIcon app={app} size="desktop" />
-                  {isOpen && (
-                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#007AFF] ring-2 ring-white" />
-                  )}
-                </div>
-                <span
-                  className={`text-[12px] font-medium leading-tight text-center tracking-[-0.01em] whitespace-nowrap px-1 rounded ${
-                    isDarkWall
-                      ? 'text-slate-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]'
-                      : 'text-slate-700'
-                  }`}
-                >
-                  {app.desktopLabel || app.name}
-                </span>
-              </button>
-            );
-          })}
-        </section>
+      {/* LIENZO PRINCIPAL DEL ESCRITORIO: CUADRÍCULA DINÁMICA + COLUMNA DE WIDGETS */}
+      <main
+        className={`flex-1 min-h-0 w-full max-w-[1600px] mx-auto pt-5 ${mainPaddingClass} flex flex-col lg:flex-row items-start justify-between gap-8 overflow-y-auto`}
+      >
+        <DesktopGrid
+          items={prefs.desktop.items}
+          appsById={appsById}
+          iconSize={prefs.desktop.iconSize}
+          showLabels={prefs.desktop.showLabels}
+          sortBy={prefs.desktop.sortBy}
+          usageCounts={prefs.usageCounts}
+          favorites={prefs.favorites}
+          openWindowIds={windows.map((w) => w.id)}
+          isDarkSurface={Boolean(wallpaper.isDarkCanvas)}
+          isDemoMode={!osUser}
+          workspaceFilterIds={workspaceFilterIds}
+          pinnedDockIds={prefs.dock.pinnedAppIds}
+          onOpenApp={openAppWindow}
+          onUpdateItems={(nextItems) =>
+            updatePreferences({ desktop: { ...prefs.desktop, items: nextItems } })
+          }
+          onChangeDesktopPrefs={(patch) =>
+            updatePreferences({ desktop: { ...prefs.desktop, ...patch } })
+          }
+          onRestoreDefaults={restoreDefaultDesktop}
+          onToggleFavorite={toggleFavoriteApp}
+          onTogglePinDock={togglePinDockApp}
+          onOpenLaunchpad={() => setLaunchpadOpen(true)}
+          onOpenWidgetStudio={() => openSystemWindow('widgets')}
+          onOpenSettings={() => openSystemWindow('settings', 'desktop')}
+        />
 
-        {/* DERECHA: COLUMNA DE 3 WIDGETS ESTILO iPHONE / macOS (MINIMALISTAS, SIN SATURAR) */}
+        {/* Columna derecha de Widgets Modulares */}
         <aside
           aria-label="Widgets del Escritorio"
-          className="w-full lg:w-[296px] shrink-0 space-y-3.5"
+          className="w-full lg:w-[306px] shrink-0 space-y-3"
         >
-          {/* WIDGET 1: CALENDARIO MENSUAL MINIMALISTA (SOLO NÚMEROS + PUNTITOS DE ACTIVIDADES/SALIDAS) */}
-          <div className={`rounded-[24px] p-4 backdrop-blur-2xl border ${widgetGlass}`}>
-            <div className="flex items-center justify-between mb-2.5 px-1">
+          {visibleWidgets.map((inst) => (
+            <RenderWidgetInstance
+              key={inst.instanceId}
+              instance={inst}
+              ctx={widgetContext}
+              editMode={widgetsEditMode}
+              onMove={handleWidgetMove}
+              onResize={handleWidgetResize}
+              onRemove={handleWidgetRemove}
+            />
+          ))}
+
+          {/* Controles discretos al pie de la columna de widgets */}
+          <div className="flex items-center justify-end gap-1.5 pt-0.5">
+            {!activeWorkspace?.widgetIds && (
               <button
-                onClick={() => {
-                  const d = new Date();
-                  setViewMonthDate(new Date(d.getFullYear(), d.getMonth(), 1));
-                  setSelectedDateKey(null);
-                }}
-                className="text-[14px] font-bold tracking-tight cursor-pointer hover:opacity-75"
-                title="Volver al mes actual"
+                type="button"
+                onClick={() => setWidgetsEditMode((v) => !v)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-medium bg-black/[0.06] dark:bg-white/10 hover:opacity-100 opacity-75 transition inline-flex items-center gap-1 cursor-pointer ${
+                  wallpaper.isDarkCanvas ? 'text-slate-100' : 'text-slate-800'
+                }`}
               >
-                {monthGrid.monthLabel}
-                {monthGrid.year !== now.getFullYear() ? ` ${monthGrid.year}` : ''}
+                <Pencil className="w-3 h-3" />
+                <span>{widgetsEditMode ? 'Listo' : 'Ordenar'}</span>
               </button>
-
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => {
-                    setViewMonthDate(
-                      (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
-                    );
-                    setSelectedDateKey(null);
-                  }}
-                  className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 opacity-65 hover:opacity-100 cursor-pointer"
-                  aria-label="Mes anterior"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => {
-                    setViewMonthDate(
-                      (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
-                    );
-                    setSelectedDateKey(null);
-                  }}
-                  className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 opacity-65 hover:opacity-100 cursor-pointer"
-                  aria-label="Mes siguiente"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Cabecera L M X J V S D */}
-            <div className="grid grid-cols-7 text-center text-[10.5px] font-semibold opacity-45 mb-1">
-              {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => (
-                <div key={d}>{d}</div>
-              ))}
-            </div>
-
-            {/* Días con puntitos sutiles (cero barras saturadas) */}
-            <div className="grid grid-cols-7 gap-y-1 text-center">
-              {monthGrid.cells.map((cell, idx) => {
-                if (!cell) return <div key={`empty-${idx}`} className="h-7" />;
-                const isSelected = selectedDateKey === cell.dateKey;
-                const isWeekend = idx % 7 >= 5;
-                const dots = cell.events.slice(0, 3);
-
-                return (
-                  <button
-                    key={cell.dateKey}
-                    onClick={() =>
-                      setSelectedDateKey((prev) =>
-                        prev === cell.dateKey ? null : cell.dateKey
-                      )
-                    }
-                    className="h-7 flex flex-col items-center justify-center relative cursor-pointer group"
-                  >
-                    <span
-                      className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] tabular-nums transition ${
-                        cell.isToday
-                          ? 'bg-[#007AFF] text-white font-bold shadow-xs'
-                          : isSelected
-                            ? 'bg-black/10 dark:bg-white/15 font-bold'
-                            : isWeekend
-                              ? 'opacity-45 font-medium'
-                              : 'font-medium group-hover:bg-black/5 dark:group-hover:bg-white/10'
-                      }`}
-                    >
-                      {cell.day}
-                    </span>
-
-                    {dots.length > 0 && (
-                      <span className="flex items-center gap-0.5 -mt-0.5">
-                        {dots.map((ev, k) => (
-                          <span
-                            key={k}
-                            className={`w-1 h-1 rounded-full ${
-                              ev.kind === 'salida'
-                                ? 'bg-[#007AFF]'
-                                : ev.kind === 'especial'
-                                  ? 'bg-emerald-500'
-                                  : 'bg-orange-400'
-                            }`}
-                          />
-                        ))}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Bandeja minimalista desplegable al tocar un día con actividad */}
-            {selectedDateKey && (
-              <div className="mt-2.5 pt-2.5 border-t border-black/5 dark:border-white/10 space-y-1">
-                {selectedDayEvents.length > 0 ? (
-                  selectedDayEvents.slice(0, 3).map((ev) => (
-                    <div key={ev.id} className="flex items-baseline gap-2 text-[11.5px]">
-                      <span className="font-mono text-[10.5px] font-semibold text-[#007AFF] shrink-0 tabular-nums">
-                        {ev.time && ev.time !== '00:00' ? ev.time : 'Todo el día'}
-                      </span>
-                      <span className="truncate font-medium">{ev.title}</span>
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-[11px] opacity-55">Sin actividades o salidas este día.</div>
-                )}
-              </div>
             )}
-          </div>
-
-          {/* WIDGET 2: ACTIVIDADES DE LA SEMANA (CON OPCIÓN DE AÑADIR NOTA PROPIA) */}
-          <div className={`rounded-[24px] p-4 backdrop-blur-2xl border ${widgetGlass}`}>
-            <div className="flex items-center justify-between mb-2.5">
-              <div className="flex items-center gap-1.5">
-                <CalendarIcon className="w-3.5 h-3.5 text-[#007AFF]" />
-                <h2 className="text-[13px] font-bold tracking-tight">
-                  {weeklyActivitiesList.isUpcomingFallback
-                    ? 'Próximas Actividades'
-                    : 'Actividades de la Semana'}
-                </h2>
-              </div>
-              <button
-                onClick={() => setAddingWeekItem((v) => !v)}
-                className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 opacity-60 hover:opacity-100 cursor-pointer"
-                title="Añadir actividad destacada al widget"
-              >
-                <Plus className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {addingWeekItem && (
-              <form onSubmit={handleAddCustomWeekItem} className="mb-2.5 flex items-center gap-1.5">
-                <input
-                  type="text"
-                  value={newWeekTime}
-                  onChange={(e) => setNewWeekTime(e.target.value)}
-                  placeholder="09:00"
-                  className="w-14 text-[11px] font-mono px-2 py-1 rounded-lg bg-black/5 dark:bg-white/10 outline-none"
-                />
-                <input
-                  type="text"
-                  required
-                  value={newWeekText}
-                  onChange={(e) => setNewWeekText(e.target.value)}
-                  placeholder="Nueva actividad..."
-                  className="flex-1 text-[11.5px] px-2.5 py-1 rounded-lg bg-black/5 dark:bg-white/10 outline-none"
-                />
-                <button
-                  type="submit"
-                  className="px-2 py-1 rounded-lg bg-[#007AFF] text-white text-[11px] font-semibold cursor-pointer"
-                >
-                  OK
-                </button>
-              </form>
-            )}
-
-            {weeklyActivitiesList.items.length > 0 ? (
-              <ul className="space-y-2">
-                {weeklyActivitiesList.items.map((item) => (
-                  <li
-                    key={item.id}
-                    className="flex items-baseline justify-between gap-2.5 text-[12px] group"
-                  >
-                    <div className="flex items-baseline gap-2.5 min-w-0">
-                      <span className="font-bold tabular-nums text-[11.5px] opacity-80 shrink-0 w-10">
-                        {item.time}
-                      </span>
-                      <span className="line-clamp-2 font-medium opacity-90 leading-snug">
-                        {item.title}
-                      </span>
-                    </div>
-                    {item.isCustom && (
-                      <button
-                        onClick={() => handleRemoveCustomWeekItem(item.id)}
-                        className="opacity-0 group-hover:opacity-60 hover:!opacity-100 text-[10px] cursor-pointer"
-                        title="Quitar"
-                      >
-                        ✕
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-[12px] opacity-55">Sin actividades programadas esta semana.</p>
-            )}
-          </div>
-
-          {/* WIDGET 3: SUSTITUCIONES HOY (BANNER LATERAL INDEPENDIENTE) */}
-          <div className={`rounded-[24px] p-4 backdrop-blur-2xl border ${widgetGlass}`}>
             <button
-              onClick={() =>
-                openAppWindow(OS_APPS_CATALOG.find((a) => a.id === 'sustituciones-app'))
-              }
-              className="w-full flex items-center justify-between mb-2 text-left cursor-pointer group"
+              type="button"
+              onClick={() => openSystemWindow('widgets')}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/[0.06] dark:bg-white/10 hover:opacity-100 opacity-80 transition inline-flex items-center gap-1 cursor-pointer ${
+                wallpaper.isDarkCanvas ? 'text-slate-100' : 'text-slate-800'
+              }`}
             >
-              <div className="flex items-center gap-1.5">
-                <ArrowLeftRight className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <h2 className="text-[13px] font-bold tracking-tight">
-                  {todaySubstitutions.isUpcoming ? 'Sustituciones' : 'Sustituciones Hoy'}
-                </h2>
-              </div>
-              <span className="text-[10.5px] font-semibold text-[#007AFF] opacity-0 group-hover:opacity-100 transition">
-                Abrir
-              </span>
+              <LayoutGrid className="w-3 h-3" />
+              <span>Editar widgets</span>
             </button>
-
-            {!todaySubstitutions.isUpcoming && todaySubstitutions.items.length > 0 ? (
-              <ul className="space-y-1.5">
-                {todaySubstitutions.items.map((sub) => (
-                  <li key={sub.id} className="text-[12px] flex items-baseline gap-2">
-                    <span className="font-bold tabular-nums text-[11.5px] opacity-75 shrink-0">
-                      {sub.time || 'Hoy'}
-                    </span>
-                    <span className="truncate font-medium">
-                      {sub.substituteTeacher && sub.absentTeacher
-                        ? `${sub.absentTeacher.split(' ')[0]} por ${sub.substituteTeacher.split(' ')[0]}`
-                        : sub.title}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="space-y-1.5">
-                <div className="text-[12px] opacity-65 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>Sin sustituciones pendientes hoy</span>
-                </div>
-                {todaySubstitutions.items.slice(0, 2).map((sub) => {
-                  const [, m, d] = sub.dateKey.split('-');
-                  return (
-                    <div key={sub.id} className="text-[11px] opacity-55 flex items-baseline gap-2">
-                      <span className="font-mono shrink-0">
-                        {Number(d)}/{Number(m)}
-                      </span>
-                      <span className="truncate">{sub.title}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
           </div>
         </aside>
       </main>
 
-      {/* ====================================================================
-          3. GESTOR DE VENTANAS FLOTANTES / MAXIMIZABLES ESTILO macOS
-      ==================================================================== */}
-      {activeWindow && (
-        <div
-          className={`fixed z-40 transition-all duration-200 ease-out flex flex-col ${
-            activeWindow.maximized
-              ? 'top-9 inset-x-2 bottom-20'
-              : 'top-12 left-1/2 -translate-x-1/2 w-[min(1120px,94vw)] h-[min(760px,78vh)]'
-          }`}
-        >
-          <div
-            className={`w-full h-full rounded-2xl overflow-hidden flex flex-col border shadow-[0_32px_90px_-15px_rgba(15,23,42,0.35),0_0_0_1px_rgba(255,255,255,0.2)] ${
-              isDarkWall
-                ? 'bg-slate-900/95 border-white/15'
-                : 'bg-white/95 border-slate-200/90'
-            }`}
-          >
-            {/* Barra de título macOS con semáforo */}
-            <div
-              className={`h-10 px-4 flex items-center justify-between gap-3 border-b backdrop-blur-xl shrink-0 ${
-                isDarkWall
-                  ? 'bg-slate-900/90 border-white/10'
-                  : 'bg-slate-100/90 border-slate-200/80'
-              }`}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => closeWindow(activeWindow.id)}
-                    className="w-3 h-3 rounded-full bg-[#FF5F57] border border-black/10 hover:brightness-90 cursor-pointer"
-                    title="Cerrar"
-                  />
-                  <button
-                    onClick={() => minimizeWindow(activeWindow.id)}
-                    className="w-3 h-3 rounded-full bg-[#FEBC2E] border border-black/10 hover:brightness-90 cursor-pointer"
-                    title="Minimizar al Dock"
-                  />
-                  <button
-                    onClick={() => toggleMaximizeWindow(activeWindow.id)}
-                    className="w-3 h-3 rounded-full bg-[#28C840] border border-black/10 hover:brightness-90 cursor-pointer"
-                    title={activeWindow.maximized ? 'Restaurar ventana' : 'Maximizar'}
-                  />
-                </div>
+      {/* GESTOR MULTITAREA DE VENTANAS PERSISTENTES */}
+      <WindowManager
+        windows={windows}
+        focusedWindowId={focusedWindowId}
+        overviewOpen={overviewOpen}
+        dockPosition={dockPos}
+        osUser={osUser}
+        driveDocsApps={driveDocsApps}
+        onFocusWindow={focusOrRestoreWindow}
+        onCloseWindow={closeWindow}
+        onCloseAllWindows={closeAllWindows}
+        onMinimizeWindow={minimizeWindow}
+        onToggleMaximize={toggleMaximizeWindow}
+        onSnapWindow={snapWindow}
+        onPairSplitView={pairSplitView}
+        onUpdateWindowBounds={updateWindowBounds}
+        onReloadWindow={reloadWindow}
+        onWakeWindow={focusOrRestoreWindow}
+        onCloseOverview={() => setOverviewOpen(false)}
+        onRadarSlotRef={onRadarSlotRef}
+        onAulaSlotRef={onAulaSlotRef}
+        renderSystemWindowContent={renderSystemWindowContent}
+      />
 
-                <span className="text-[12.5px] font-semibold truncate">
-                  {activeWindow.app.name}
-                </span>
+      {/* DOCK AVANZADO */}
+      <OsDock
+        now={now}
+        dockPrefs={prefs.dock}
+        appsById={appsById}
+        windows={windows}
+        focusedWindowId={focusedWindowId}
+        recentAppIds={prefs.recentAppIds}
+        onOpenGoogleWorkspace={openGoogleWorkspace}
+        onToggleLaunchpad={() => setLaunchpadOpen((v) => !v)}
+        onOpenApp={openAppWindow}
+        onFocusOrRestoreWindow={focusOrRestoreWindow}
+        onMinimizeWindow={minimizeWindow}
+        onCloseWindow={closeWindow}
+        onToggleOverview={() => setOverviewOpen((v) => !v)}
+        onUpdateDockPrefs={(patch) =>
+          updatePreferences({ dock: { ...prefs.dock, ...patch } })
+        }
+        onOpenSettings={(sec) => openSystemWindow('settings', sec)}
+      />
 
-                {activeWindow.ssoMode === 'sso' && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                    <KeyRound className="w-2.5 h-2.5" />
-                    SSO Conectado
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                {activeWindow.type === 'url' && (
-                  <>
-                    <button
-                      onClick={() =>
-                        setWindows((prev) =>
-                          prev.map((w) =>
-                            w.id === activeWindow.id
-                              ? { ...w, reloadKey: w.reloadKey + 1 }
-                              : w
-                          )
-                        )
-                      }
-                      className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-                      title="Recargar"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5 opacity-70" />
-                    </button>
-                    <button
-                      onClick={() =>
-                        window.open(activeWindow.url, '_blank', 'noopener,noreferrer')
-                      }
-                      className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-                      title="Abrir en pestaña independiente"
-                    >
-                      <span>Abrir fuera</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </button>
-                  </>
-                )}
-                <button
-                  onClick={() => toggleMaximizeWindow(activeWindow.id)}
-                  className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-                  title="Alternar pantalla completa"
-                >
-                  {activeWindow.maximized ? (
-                    <Minimize2 className="w-3.5 h-3.5 opacity-70" />
-                  ) : (
-                    <Maximize2 className="w-3.5 h-3.5 opacity-70" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Cuerpo de la ventana */}
-            <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-slate-950">
-              {activeWindow.type === 'url' && (
-                <iframe
-                  key={`${activeWindow.id}-${activeWindow.reloadKey}`}
-                  src={activeWindow.url}
-                  title={activeWindow.app.name}
-                  className="w-full h-full flex-1 border-0 bg-white"
-                  allow="clipboard-read; clipboard-write; microphone; camera"
-                />
-              )}
-
-              {activeWindow.type === 'radar' && (
-                <div
-                  ref={onRadarSlotRef}
-                  className="flex-1 min-h-0 flex flex-col overflow-hidden"
-                />
-              )}
-
-              {activeWindow.type === 'aula' && (
-                <div
-                  ref={onAulaSlotRef}
-                  className="flex-1 min-h-0 flex flex-col overflow-hidden"
-                />
-              )}
-
-              {activeWindow.type === 'folders' && (
-                <div className="flex-1 overflow-y-auto p-6 bg-slate-50/70 dark:bg-slate-900">
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-                    Carpetas oficiales de Google Drive y portales internos de Educación Infantil y Primaria:
-                  </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                    {driveDocsApps.map((doc) => (
-                      <a
-                        key={doc.id}
-                        href={doc.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-white/10 hover:border-[#007AFF] hover:shadow-md transition flex flex-col items-start gap-2.5"
-                      >
-                        <SquircleAppIcon app={doc} size="small" />
-                        <div>
-                          <div className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
-                            {doc.name}
-                          </div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
-                            {doc.description}
-                          </div>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ====================================================================
-          4. DOCK INFERIOR FLOTANTE macOS (GOOGLE WORKSPACE + LAUNCHPAD + APPS ABIERTAS)
-      ==================================================================== */}
-      <nav
-        aria-label="Dock de Google Workspace y Aplicaciones"
-        className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 max-w-[96vw]"
-      >
-        <div
-          className={`flex items-center gap-2 sm:gap-2.5 px-3.5 pt-2 pb-2.5 rounded-[22px] backdrop-blur-2xl border overflow-x-auto ${dockGlass}`}
-        >
-          {/* Google Workspace Direct Icons */}
-          {GOOGLE_WORKSPACE_APPS.map((gws) => (
-            <button
-              key={gws.id}
-              onClick={() => openGoogleWorkspaceApp(gws)}
-              title={`Abrir ${gws.name} (@sanbuenaventura.org)`}
-              className="transition-transform duration-150 hover:-translate-y-1.5 active:scale-95 cursor-pointer shrink-0"
-            >
-              {gws.id === 'gws-gmail' && <GmailDockIcon />}
-              {gws.id === 'gws-drive' && <DriveDockIcon />}
-              {gws.id === 'gws-classroom' && <ClassroomDockIcon />}
-              {gws.id === 'gws-calendar' && <CalendarDockIcon dayNumber={now.getDate()} />}
-              {gws.id === 'gws-docs' && <DocsDockIcon />}
-            </button>
-          ))}
-
-          {/* Glass Divider */}
-          <div className="w-px h-8 bg-black/10 dark:bg-white/15 mx-0.5 shrink-0" />
-
-          {/* Launchpad (All 33 Apps) */}
-          <button
-            onClick={() => setLaunchpadOpen((v) => !v)}
-            title="Todas las aplicaciones (Launchpad)"
-            className="transition-transform duration-150 hover:-translate-y-1.5 active:scale-95 cursor-pointer shrink-0"
-          >
-            <LaunchpadDockIcon />
-          </button>
-
-          {/* Official Drive Folders Finder */}
-          <button
-            onClick={() => openSystemWindow('folders')}
-            title="Carpetas Oficiales de Google Drive"
-            className="relative transition-transform duration-150 hover:-translate-y-1.5 active:scale-95 cursor-pointer shrink-0"
-          >
-            <DriveFoldersDockIcon />
-            {windows.some((w) => w.id === 'sys-folders') && (
-              <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-slate-700 dark:bg-white" />
-            )}
-          </button>
-
-          {/* Horarios & Radar 27 */}
-          <button
-            onClick={() => openSystemWindow('radar')}
-            title="Horarios, Radar 27 Aulas y Sustituciones"
-            className="relative transition-transform duration-150 hover:-translate-y-1.5 active:scale-95 cursor-pointer shrink-0"
-          >
-            <SquircleAppIcon
-              app={{
-                icon: 'Radio',
-                squircle: 'bg-gradient-to-b from-[#38BDF8] to-[#0284C7] text-white',
-              }}
-              size="dock"
-            />
-            {windows.some((w) => w.id === 'sys-radar') && (
-              <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-slate-700 dark:bg-white" />
-            )}
-          </button>
-
-          {/* Currently Running App Windows in Dock */}
-          {windows
-            .filter((w) => w.type === 'url' || w.id === 'sys-aula')
-            .map((win) => (
-              <button
-                key={win.id}
-                onClick={() => {
-                  setWindows((prev) =>
-                    prev.map((w) => (w.id === win.id ? { ...w, minimized: false } : w))
-                  );
-                  setFocusedWindowId(win.id);
-                }}
-                title={win.app.name}
-                className="relative transition-transform duration-150 hover:-translate-y-1.5 active:scale-95 cursor-pointer shrink-0"
-              >
-                <SquircleAppIcon app={win.app} size="dock" />
-                <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#007AFF]" />
-              </button>
-            ))}
-        </div>
-      </nav>
-
-      {/* ====================================================================
-          5. LAUNCHPAD A PANTALLA COMPLETA (LAS 33 APLICACIONES Y CARPETAS)
-      ==================================================================== */}
+      {/* LAUNCHPAD CON LAS 33 APLICACIONES + OPCIÓN DE AÑADIR AL ESCRITORIO */}
       {launchpadOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-2xl flex flex-col items-center pt-12 pb-24 px-6 overflow-y-auto"
+          className="fixed inset-0 z-[90] bg-slate-900/50 backdrop-blur-2xl flex flex-col items-center pt-12 pb-24 px-6 overflow-y-auto"
           onClick={() => setLaunchpadOpen(false)}
         >
           <div
@@ -1638,6 +1592,7 @@ export default function SanBuenaventuraOsDesktop({
           >
             <div className="flex flex-wrap items-center justify-center gap-2">
               <button
+                type="button"
                 onClick={() => setLaunchpadDomain('all')}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                   launchpadDomain === 'all'
@@ -1650,6 +1605,7 @@ export default function SanBuenaventuraOsDesktop({
               {OS_DOMAINS.map((d) => (
                 <button
                   key={d.id}
+                  type="button"
                   onClick={() => setLaunchpadDomain(d.id)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                     launchpadDomain === d.id
@@ -1660,73 +1616,93 @@ export default function SanBuenaventuraOsDesktop({
                   {d.shortTitle}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => setLaunchpadDomain('sistema')}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                  launchpadDomain === 'sistema'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'bg-white/15 text-white hover:bg-white/25'
+                }`}
+              >
+                Sistema
+              </button>
             </div>
 
             <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-y-7 gap-x-4 place-items-center pt-2">
-              {filterAppsForUser(osUser, true)
+              {authorizedApps
                 .filter((a) => launchpadDomain === 'all' || a.domain === launchpadDomain)
-                .map((app) => (
-                  <button
-                    key={app.id}
-                    onClick={() => openAppWindow(app)}
-                    className="group flex flex-col items-center gap-2 w-24 cursor-pointer"
-                  >
-                    <div className="transition-transform duration-150 group-hover:scale-105">
-                      <SquircleAppIcon app={app} size="desktop" />
+                .map((app) => {
+                  const locked = !osUser && isPrivateInstitutionalResource(app);
+                  return (
+                    <div
+                      key={app.id}
+                      className="relative group flex flex-col items-center gap-2 w-24"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => openAppWindow(app)}
+                        className="flex flex-col items-center gap-2 cursor-pointer"
+                      >
+                        <div className="transition-transform duration-150 group-hover:scale-105">
+                          <OsAppIcon app={app} variant="desktop" locked={locked} />
+                        </div>
+                        <span className="text-xs font-medium text-white text-center line-clamp-1 drop-shadow">
+                          {app.desktopLabel || app.name}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => addAppToDesktop(app.id)}
+                        title="Añadir acceso al escritorio"
+                        className="opacity-0 group-hover:opacity-100 transition absolute -top-1.5 right-2 w-5 h-5 rounded-full bg-white text-slate-900 shadow flex items-center justify-center cursor-pointer hover:scale-110"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
                     </div>
-                    <span className="text-xs font-medium text-white text-center line-clamp-1 drop-shadow">
-                      {app.desktopLabel || app.name}
-                    </span>
-                  </button>
-                ))}
+                  );
+                })}
             </div>
           </div>
         </div>
       )}
 
-      {/* ====================================================================
-          6. SPOTLIGHT (⌘K) MINIMALISTA ESTILO macOS
-      ==================================================================== */}
-      {spotlightOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/25 backdrop-blur-xs flex items-start justify-center pt-[16vh] px-4"
-          onClick={() => setSpotlightOpen(false)}
-        >
-          <div
-            className={`w-full max-w-lg rounded-2xl backdrop-blur-2xl border overflow-hidden ${widgetGlass}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-black/5 dark:border-white/10">
-              <Search className="w-4 h-4 text-[#007AFF]" />
-              <input
-                ref={spotlightRef}
-                type="text"
-                value={spotlightQuery}
-                onChange={(e) => setSpotlightQuery(e.target.value)}
-                placeholder="Abrir aplicación o carpeta..."
-                className="flex-1 bg-transparent outline-none text-sm font-medium"
-              />
-            </div>
-            <div className="max-h-72 overflow-y-auto p-2 space-y-0.5">
-              {spotlightMatches.map((app) => (
-                <button
-                  key={app.id}
-                  onClick={() => openAppWindow(app)}
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#007AFF] hover:text-white transition text-left cursor-pointer group"
-                >
-                  <SquircleAppIcon app={app} size="small" />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold truncate">{app.name}</div>
-                    <div className="text-[11px] opacity-65 group-hover:opacity-90 truncate">
-                      {app.description}
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* BUSCADOR UNIVERSAL (⌘K) */}
+      <UniversalSpotlight
+        open={spotlightOpen}
+        osUser={osUser}
+        allApps={authorizedApps}
+        usageCounts={prefs.usageCounts}
+        recentAppIds={prefs.recentAppIds}
+        workspaces={allWorkspaces}
+        onClose={() => setSpotlightOpen(false)}
+        onOpenApp={openAppWindow}
+        onOpenSettingsSection={(sec) => openSystemWindow('settings', sec)}
+        onExecuteAction={handleSpotlightAction}
+      />
+
+      {/* MODALES DIFERIDOS: BIENVENIDA Y GESTOR DE ESPACIOS DE TRABAJO */}
+      <Suspense fallback={null}>
+        {welcomeModalOpen && (
+          <WelcomeOnboardingModal
+            open={welcomeModalOpen}
+            prefs={prefs}
+            availableApps={authorizedApps.filter((a) => !a.isSystem)}
+            updatePreferences={updatePreferences}
+            onClose={() => setWelcomeModalOpen(false)}
+          />
+        )}
+        {workspaceModalOpen && (
+          <WorkspaceManagerModal
+            open={workspaceModalOpen}
+            prefs={prefs}
+            availableApps={authorizedApps}
+            updatePreferences={updatePreferences}
+            onClose={() => setWorkspaceModalOpen(false)}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

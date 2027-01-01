@@ -5958,6 +5958,8 @@ export const TEACHER_SCHEDULES = {
 // Horario específico con franjas individualizadas y alumnos de Daniel Asenjo (PT)
 export const DANIEL_ASENJO_DRIVE_URL = "https://drive.google.com/file/d/1SX1gaGiksN99EGozOlbY498Ex5Ka_D45/view?usp=sharing";
 
+// Horarios de especialistas PT/AL (PII de menores protegida en Supabase RLS public.os_support_schedules)
+
 export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
   "0": [
     {
@@ -5967,9 +5969,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "6º EP C",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Álvaro Lionel Astupiña, Mª Laura Gonzales, María Cantero, Cristhian Hristov",
+      "students": "Grupo Apoyo 6º EP C",
       "turn": "mañana",
-      "studentsShort": "Álvaro, Mª Laura, María, Cristhian"
+      "studentsShort": "Apoyo 6º EP C"
     },
     {
       "start": "10:30",
@@ -5978,9 +5980,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "5 años C",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Mª Fernanda Mendoza, Mª Flor Mendoza",
+      "students": "Grupo Apoyo 5 años C",
       "turn": "mañana",
-      "studentsShort": "Mª Fernanda, Mª Flor"
+      "studentsShort": "Apoyo 5 años C"
     },
     {
       "start": "11:00",
@@ -5989,9 +5991,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "2º EP C",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Juliette Cardoza, Oliver Luna",
+      "students": "Grupo Apoyo 2º EP C",
       "turn": "mañana",
-      "studentsShort": "Juliette, Oliver"
+      "studentsShort": "Apoyo 2º EP C"
     },
     {
       "start": "11:30",
@@ -6000,9 +6002,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "1º ESO B",
       "stage": "Secundaria",
       "materia": "Matemáticas (Apoyo PT)",
-      "students": "Derek de León",
+      "students": "Grupo Apoyo 1º ESO B",
       "turn": "mañana",
-      "studentsShort": "Derek de León"
+      "studentsShort": "Apoyo 1º ESO B"
     },
     {
       "start": "14:00",
@@ -6011,9 +6013,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "4 años A",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Jeyco Andree Cerda, Jorge de la Purificación",
+      "students": "Grupo Apoyo 4 años A",
       "turn": "tarde",
-      "studentsShort": "Jeyco, Jorge"
+      "studentsShort": "Apoyo 4 años A"
     },
     {
       "start": "14:30",
@@ -6022,9 +6024,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "3 años B",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Ian Milan Vaca",
+      "students": "Grupo Apoyo 3 años B",
       "turn": "tarde",
-      "studentsShort": "Ian Milan"
+      "studentsShort": "Apoyo 3 años B"
     },
     {
       "start": "15:15",
@@ -6033,9 +6035,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "4º EP A",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Adrian Chuquimango, Dylan Villalba (ACNEAE)",
+      "students": "Grupo Apoyo 4º EP A",
       "turn": "tarde",
-      "studentsShort": "Adrian, Dylan (ACNEAE)"
+      "studentsShort": "Apoyo 4º EP A"
     }
   ],
   "1": [
@@ -6046,9 +6048,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "3 años B",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Ian Milan Vaca",
+      "students": "Grupo Apoyo 3 años B",
       "turn": "mañana",
-      "studentsShort": "Ian Milan"
+      "studentsShort": "Apoyo 3 años B"
     },
     {
       "start": "09:10",
@@ -6057,9 +6059,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "1º ESO B",
       "stage": "Secundaria",
       "materia": "Lengua Castellana (Apoyo PT)",
-      "students": "Derek de León",
+      "students": "Grupo Apoyo 1º ESO B",
       "turn": "mañana",
-      "studentsShort": "Derek de León"
+      "studentsShort": "Apoyo 1º ESO B"
     },
     {
       "start": "10:30",
@@ -6068,9 +6070,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "4 años A",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Jeyco Andree Cerda, Jorge de la Purificación",
+      "students": "Grupo Apoyo 4 años A",
       "turn": "mañana",
-      "studentsShort": "Jeyco, Jorge"
+      "studentsShort": "Apoyo 4 años A"
     },
     {
       "start": "11:00",
@@ -6079,9 +6081,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "5º EP A / 6º EP A",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Jhonathan Chino Camacho (5ºA), Ysabella Cardoza (6ºA)",
+      "students": "Grupo Apoyo 5º EP A / 6º EP A",
       "turn": "mañana",
-      "studentsShort": "Jhonathan (5ºA), Ysabella (6ºA)"
+      "studentsShort": "Apoyo 5º EP A / 6º EP A"
     },
     {
       "start": "11:45",
@@ -6090,9 +6092,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "2º EP C",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Juliette Cardoza, Oliver Luna",
+      "students": "Grupo Apoyo 2º EP C",
       "turn": "mañana",
-      "studentsShort": "Juliette, Oliver"
+      "studentsShort": "Apoyo 2º EP C"
     },
     {
       "start": "14:15",
@@ -6101,9 +6103,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "6º EP C",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Álvaro Lionel Astupiña, Mª Laura Gonzales, María Cantero, Cristhian Hristov",
+      "students": "Grupo Apoyo 6º EP C",
       "turn": "tarde",
-      "studentsShort": "Álvaro, Mª Laura, María, Cristhian"
+      "studentsShort": "Apoyo 6º EP C"
     },
     {
       "start": "15:15",
@@ -6112,9 +6114,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "5 años C",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Mª Fernanda Mendoza, Mª Flor Mendoza",
+      "students": "Grupo Apoyo 5 años C",
       "turn": "tarde",
-      "studentsShort": "Mª Fernanda, Mª Flor"
+      "studentsShort": "Apoyo 5 años C"
     }
   ],
   "2": [
@@ -6125,9 +6127,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "5º EP A / 6º EP A",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Jhonathan Chino Camacho (5ºA), Ysabella Cardoza (6ºA)",
+      "students": "Grupo Apoyo 5º EP A / 6º EP A",
       "turn": "mañana",
-      "studentsShort": "Jhonathan (5ºA), Ysabella (6ºA)"
+      "studentsShort": "Apoyo 5º EP A / 6º EP A"
     },
     {
       "start": "10:30",
@@ -6136,9 +6138,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "5 años C",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Mª Fernanda Mendoza, Mª Flor Mendoza",
+      "students": "Grupo Apoyo 5 años C",
       "turn": "mañana",
-      "studentsShort": "Mª Fernanda, Mª Flor"
+      "studentsShort": "Apoyo 5 años C"
     },
     {
       "start": "11:15",
@@ -6147,9 +6149,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "4 años A",
       "stage": "Infantil",
       "materia": "Psicomotricidad (Apoyo PT)",
-      "students": "Jeyco Andree Cerda, Jorge de la Purificación",
+      "students": "Grupo Apoyo 4 años A",
       "turn": "mañana",
-      "studentsShort": "Jeyco, Jorge"
+      "studentsShort": "Apoyo 4 años A"
     },
     {
       "start": "14:00",
@@ -6158,9 +6160,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "4 años A",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Jeyco Andree Cerda, Jorge de la Purificación",
+      "students": "Grupo Apoyo 4 años A",
       "turn": "tarde",
-      "studentsShort": "Jeyco, Jorge"
+      "studentsShort": "Apoyo 4 años A"
     },
     {
       "start": "14:30",
@@ -6169,9 +6171,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "3 años B",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Ian Milan Vaca",
+      "students": "Grupo Apoyo 3 años B",
       "turn": "tarde",
-      "studentsShort": "Ian Milan"
+      "studentsShort": "Apoyo 3 años B"
     },
     {
       "start": "15:15",
@@ -6180,9 +6182,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "6º EP C",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Álvaro Lionel Astupiña, Mª Laura Gonzales, María Cantero, Cristhian Hristov",
+      "students": "Grupo Apoyo 6º EP C",
       "turn": "tarde",
-      "studentsShort": "Álvaro, Mª Laura, María, Cristhian"
+      "studentsShort": "Apoyo 6º EP C"
     }
   ],
   "3": [
@@ -6193,9 +6195,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "3 años B",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Ian Milan Vaca",
+      "students": "Grupo Apoyo 3 años B",
       "turn": "mañana",
-      "studentsShort": "Ian Milan"
+      "studentsShort": "Apoyo 3 años B"
     },
     {
       "start": "09:10",
@@ -6204,9 +6206,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "4º ESO DIV2",
       "stage": "Secundaria",
       "materia": "Ámbito / PT (2º PDC)",
-      "students": "Rubén Pérez (4ºB 2ºPDC), Andrés Nafría (4ºC 2ºPDC)",
+      "students": "Grupo Apoyo 4º ESO DIV2",
       "turn": "mañana",
-      "studentsShort": "Rubén, Andrés (2º PDC)"
+      "studentsShort": "Apoyo 4º ESO DIV2"
     },
     {
       "start": "10:30",
@@ -6215,9 +6217,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "5 años C",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Mª Fernanda Mendoza, Mª Flor Mendoza",
+      "students": "Grupo Apoyo 5 años C",
       "turn": "mañana",
-      "studentsShort": "Mª Fernanda, Mª Flor"
+      "studentsShort": "Apoyo 5 años C"
     },
     {
       "start": "11:00",
@@ -6226,9 +6228,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "6º EP C",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Álvaro Lionel Astupiña, Mª Laura Gonzales, María Cantero, Cristhian Hristov",
+      "students": "Grupo Apoyo 6º EP C",
       "turn": "mañana",
-      "studentsShort": "Álvaro, Mª Laura, María, Cristhian"
+      "studentsShort": "Apoyo 6º EP C"
     },
     {
       "start": "11:45",
@@ -6237,9 +6239,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "5º EP A / 6º EP A",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Jhonathan Chino Camacho (5ºA), Ysabella Cardoza (6ºA)",
+      "students": "Grupo Apoyo 5º EP A / 6º EP A",
       "turn": "mañana",
-      "studentsShort": "Jhonathan (5ºA), Ysabella (6ºA)"
+      "studentsShort": "Apoyo 5º EP A / 6º EP A"
     },
     {
       "start": "14:00",
@@ -6248,9 +6250,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "4 años A",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Jeyco Andree Cerda, Jorge de la Purificación",
+      "students": "Grupo Apoyo 4 años A",
       "turn": "tarde",
-      "studentsShort": "Jeyco, Jorge"
+      "studentsShort": "Apoyo 4 años A"
     },
     {
       "start": "14:30",
@@ -6259,9 +6261,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "3 años B",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Ian Milan Vaca",
+      "students": "Grupo Apoyo 3 años B",
       "turn": "tarde",
-      "studentsShort": "Ian Milan"
+      "studentsShort": "Apoyo 3 años B"
     },
     {
       "start": "15:30",
@@ -6270,9 +6272,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "2º EP C",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Juliette Cardoza, Oliver Luna",
+      "students": "Grupo Apoyo 2º EP C",
       "turn": "tarde",
-      "studentsShort": "Juliette, Oliver"
+      "studentsShort": "Apoyo 2º EP C"
     }
   ],
   "4": [
@@ -6283,9 +6285,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "5º EP A / 6º EP A",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Jhonathan Chino Camacho (5ºA), Ysabella Cardoza (6ºA)",
+      "students": "Grupo Apoyo 5º EP A / 6º EP A",
       "turn": "mañana",
-      "studentsShort": "Jhonathan (5ºA), Ysabella (6ºA)"
+      "studentsShort": "Apoyo 5º EP A / 6º EP A"
     },
     {
       "start": "10:05",
@@ -6294,9 +6296,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "2º ESO C",
       "stage": "Secundaria",
       "materia": "Apoyo PT",
-      "students": "Carlos Álvarez",
+      "students": "Grupo Apoyo 2º ESO C",
       "turn": "mañana",
-      "studentsShort": "Carlos Álvarez"
+      "studentsShort": "Apoyo 2º ESO C"
     },
     {
       "start": "11:00",
@@ -6305,9 +6307,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "3 años B",
       "stage": "Infantil",
       "materia": "Apoyo PT",
-      "students": "Ian Milan Vaca",
+      "students": "Grupo Apoyo 3 años B",
       "turn": "mañana",
-      "studentsShort": "Ian Milan"
+      "studentsShort": "Apoyo 3 años B"
     },
     {
       "start": "11:30",
@@ -6316,9 +6318,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "4º ESO DIV2",
       "stage": "Secundaria",
       "materia": "Ámbito / PT (2º PDC)",
-      "students": "Rubén Pérez (4ºB 2ºPDC), Andrés Nafría (4ºC 2ºPDC)",
+      "students": "Grupo Apoyo 4º ESO DIV2",
       "turn": "mañana",
-      "studentsShort": "Rubén, Andrés (2º PDC)"
+      "studentsShort": "Apoyo 4º ESO DIV2"
     },
     {
       "start": "14:15",
@@ -6327,9 +6329,9 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "4º EP A",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Adrian Chuquimango, Dylan Villalba (ACNEAE)",
+      "students": "Grupo Apoyo 4º EP A",
       "turn": "tarde",
-      "studentsShort": "Adrian, Dylan (ACNEAE)"
+      "studentsShort": "Apoyo 4º EP A"
     },
     {
       "start": "15:15",
@@ -6338,132 +6340,12 @@ export const DANIEL_ASENJO_CUSTOM_TIMETABLE = {
       "aula": "2º EP C",
       "stage": "Primaria",
       "materia": "Apoyo PT",
-      "students": "Juliette Cardoza, Oliver Luna",
+      "students": "Grupo Apoyo 2º EP C",
       "turn": "tarde",
-      "studentsShort": "Juliette, Oliver"
+      "studentsShort": "Apoyo 2º EP C"
     }
   ]
 };
-
-export const DANIEL_ASENJO_STUDENTS = [
-  {
-    "stage": "Educación Infantil",
-    "badge": "Infantil",
-    "badgeColor": "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300 border-pink-200 dark:border-pink-800",
-    "groups": [
-      {
-        "curso": "3 años B",
-        "tutor": "Patricia Rodríguez",
-        "alumnos": [
-          "Ian Milan Vaca"
-        ]
-      },
-      {
-        "curso": "4 años A",
-        "tutor": "Eva Romo",
-        "alumnos": [
-          "Jeyco Andree Cerda",
-          "Jorge de la Purificación"
-        ]
-      },
-      {
-        "curso": "5 años C",
-        "tutor": "Marta Muñoz",
-        "alumnos": [
-          "Mª Fernanda Mendoza",
-          "Mª Flor Mendoza"
-        ]
-      }
-    ]
-  },
-  {
-    "stage": "Educación Primaria",
-    "badge": "Primaria",
-    "badgeColor": "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800",
-    "groups": [
-      {
-        "curso": "2º EP C",
-        "tutor": "José Manuel Santos",
-        "alumnos": [
-          "Juliette Cardoza",
-          "Oliver Luna"
-        ]
-      },
-      {
-        "curso": "4º EP A",
-        "tutor": "Lorena Moreno",
-        "alumnos": [
-          "Adrian Chuquimango",
-          "Dylan Villalba (ACNEAE)"
-        ]
-      },
-      {
-        "curso": "5º EP A",
-        "tutor": "Beatriz de León",
-        "alumnos": [
-          "Jhonathan Chino Camacho"
-        ]
-      },
-      {
-        "curso": "6º EP A",
-        "tutor": "Álvaro Ortega",
-        "alumnos": [
-          "Ysabella Cardoza"
-        ]
-      },
-      {
-        "curso": "6º EP C",
-        "tutor": "María Pilar Pérez",
-        "alumnos": [
-          "Álvaro Lionel Astupiña",
-          "Mª Laura Gonzales",
-          "María Cantero",
-          "Cristhian Hristov"
-        ]
-      }
-    ]
-  },
-  {
-    "stage": "Educación Secundaria (ESO)",
-    "badge": "Secundaria",
-    "badgeColor": "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 border-violet-200 dark:border-violet-800",
-    "groups": [
-      {
-        "curso": "1º ESO B",
-        "tutor": "Secundaria",
-        "alumnos": [
-          "Derek de León (Matemáticas y Lengua)"
-        ]
-      },
-      {
-        "curso": "2º ESO C",
-        "tutor": "Secundaria",
-        "alumnos": [
-          "Carlos Álvarez"
-        ]
-      },
-      {
-        "curso": "4º ESO DIV2 (2º PDC)",
-        "tutor": "Secundaria / Diversificación",
-        "alumnos": [
-          "Rubén Pérez (4ºB - 2ºPDC)",
-          "Andrés Nafría (4ºC - 2ºPDC)"
-        ]
-      }
-    ]
-  }
-];
-
-export const DANIEL_ASENJO_OBSERVATIONS = [
-  {
-    "student": "Jorge de la Purificación (4 años A)",
-    "obs": "Lunes y Jueves no viene por la tarde al colegio. Martes, Miércoles y Viernes jornada reducida 09:00 - 12:15."
-  },
-  {
-    "student": "Mª Flor y Mª Fernanda Mendoza (5 años C)",
-    "obs": "Miércoles salen a las 15:00 del colegio. Jueves salen a las 15:30."
-  }
-];
 
 export const DANIEL_ASENJO_MATRIX_SLOTS = [
   {
@@ -6479,8 +6361,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "3 años B",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Ian Milan Vaca",
-        "studentsShort": "Ian Milan"
+        "students": "Grupo Apoyo 3 años B",
+        "studentsShort": "Apoyo 3 años B"
       },
       "3": {
         "time": "08:45 - 09:10",
@@ -6489,8 +6371,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "3 años B",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Ian Milan Vaca",
-        "studentsShort": "Ian Milan"
+        "students": "Grupo Apoyo 3 años B",
+        "studentsShort": "Apoyo 3 años B"
       }
     }
   },
@@ -6507,8 +6389,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "6º EP C",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Álvaro Lionel Astupiña, Mª Laura Gonzales, María Cantero, Cristhian Hristov",
-        "studentsShort": "Álvaro, Mª Laura, María, Cristhian"
+        "students": "Grupo Apoyo 6º EP C",
+        "studentsShort": "Apoyo 6º EP C"
       },
       "1": {
         "time": "09:10 - 10:05",
@@ -6517,8 +6399,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "1º ESO B",
         "stage": "Secundaria",
         "materia": "Lengua Castellana (Apoyo PT)",
-        "students": "Derek de León",
-        "studentsShort": "Derek de León"
+        "students": "Grupo Apoyo 1º ESO B",
+        "studentsShort": "Apoyo 1º ESO B"
       },
       "2": {
         "time": "09:00 - 10:00",
@@ -6527,8 +6409,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "5º EP A / 6º EP A",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Jhonathan Chino Camacho (5ºA), Ysabella Cardoza (6ºA)",
-        "studentsShort": "Jhonathan (5ºA), Ysabella (6ºA)"
+        "students": "Grupo Apoyo 5º EP A / 6º EP A",
+        "studentsShort": "Apoyo 5º EP A / 6º EP A"
       },
       "3": {
         "time": "09:10 - 10:05",
@@ -6537,8 +6419,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "4º ESO DIV2",
         "stage": "Secundaria",
         "materia": "Ámbito / PT (2º PDC)",
-        "students": "Rubén Pérez (4ºB 2ºPDC), Andrés Nafría (4ºC 2ºPDC)",
-        "studentsShort": "Rubén, Andrés (2º PDC)"
+        "students": "Grupo Apoyo 4º ESO DIV2",
+        "studentsShort": "Apoyo 4º ESO DIV2"
       },
       "4": {
         "time": "09:00 - 10:05",
@@ -6547,8 +6429,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "5º EP A / 6º EP A",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Jhonathan Chino Camacho (5ºA), Ysabella Cardoza (6ºA)",
-        "studentsShort": "Jhonathan (5ºA), Ysabella (6ºA)"
+        "students": "Grupo Apoyo 5º EP A / 6º EP A",
+        "studentsShort": "Apoyo 5º EP A / 6º EP A"
       }
     }
   },
@@ -6565,8 +6447,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "2º ESO C",
         "stage": "Secundaria",
         "materia": "Apoyo PT",
-        "students": "Carlos Álvarez",
-        "studentsShort": "Carlos Álvarez"
+        "students": "Grupo Apoyo 2º ESO C",
+        "studentsShort": "Apoyo 2º ESO C"
       }
     }
   },
@@ -6583,8 +6465,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "5 años C",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Mª Fernanda Mendoza, Mª Flor Mendoza",
-        "studentsShort": "Mª Fernanda, Mª Flor"
+        "students": "Grupo Apoyo 5 años C",
+        "studentsShort": "Apoyo 5 años C"
       },
       "1": {
         "time": "10:30 - 11:00",
@@ -6593,8 +6475,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "4 años A",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Jeyco Andree Cerda, Jorge de la Purificación",
-        "studentsShort": "Jeyco, Jorge"
+        "students": "Grupo Apoyo 4 años A",
+        "studentsShort": "Apoyo 4 años A"
       },
       "2": {
         "time": "10:30 - 11:15",
@@ -6603,8 +6485,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "5 años C",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Mª Fernanda Mendoza, Mª Flor Mendoza",
-        "studentsShort": "Mª Fernanda, Mª Flor"
+        "students": "Grupo Apoyo 5 años C",
+        "studentsShort": "Apoyo 5 años C"
       },
       "3": {
         "time": "10:30 - 11:00",
@@ -6613,8 +6495,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "5 años C",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Mª Fernanda Mendoza, Mª Flor Mendoza",
-        "studentsShort": "Mª Fernanda, Mª Flor"
+        "students": "Grupo Apoyo 5 años C",
+        "studentsShort": "Apoyo 5 años C"
       },
       "4": {
         "time": "10:05 - 11:00",
@@ -6622,9 +6504,9 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "end": "11:00",
         "aula": "2º ESO C",
         "stage": "Secundaria",
-        "materia": "Apoyo PT (cont.)",
-        "students": "Carlos Álvarez",
-        "studentsShort": "Carlos Álvarez",
+        "materia": "Apoyo PT",
+        "students": "Grupo Apoyo 2º ESO C",
+        "studentsShort": "Apoyo 2º ESO C",
         "isContinued": true
       }
     }
@@ -6642,8 +6524,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "2º EP C",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Juliette Cardoza, Oliver Luna",
-        "studentsShort": "Juliette, Oliver"
+        "students": "Grupo Apoyo 2º EP C",
+        "studentsShort": "Apoyo 2º EP C"
       },
       "1": {
         "time": "11:00 - 11:45",
@@ -6652,8 +6534,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "5º EP A / 6º EP A",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Jhonathan Chino Camacho (5ºA), Ysabella Cardoza (6ºA)",
-        "studentsShort": "Jhonathan (5ºA), Ysabella (6ºA)"
+        "students": "Grupo Apoyo 5º EP A / 6º EP A",
+        "studentsShort": "Apoyo 5º EP A / 6º EP A"
       },
       "2": {
         "time": "11:15 - 12:25",
@@ -6662,8 +6544,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "4 años A",
         "stage": "Infantil",
         "materia": "Psicomotricidad (Apoyo PT)",
-        "students": "Jeyco Andree Cerda, Jorge de la Purificación",
-        "studentsShort": "Jeyco, Jorge (Psico)"
+        "students": "Grupo Apoyo 4 años A",
+        "studentsShort": "Apoyo 4 años A"
       },
       "3": {
         "time": "11:00 - 11:45",
@@ -6672,8 +6554,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "6º EP C",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Álvaro Lionel Astupiña, Mª Laura Gonzales, María Cantero, Cristhian Hristov",
-        "studentsShort": "Álvaro, Mª Laura, María, Cristhian"
+        "students": "Grupo Apoyo 6º EP C",
+        "studentsShort": "Apoyo 6º EP C"
       },
       "4": {
         "time": "11:00 - 11:30",
@@ -6682,8 +6564,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "3 años B",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Ian Milan Vaca",
-        "studentsShort": "Ian Milan"
+        "students": "Grupo Apoyo 3 años B",
+        "studentsShort": "Apoyo 3 años B"
       }
     }
   },
@@ -6700,8 +6582,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "1º ESO B",
         "stage": "Secundaria",
         "materia": "Matemáticas (Apoyo PT)",
-        "students": "Derek de León",
-        "studentsShort": "Derek de León"
+        "students": "Grupo Apoyo 1º ESO B",
+        "studentsShort": "Apoyo 1º ESO B"
       },
       "1": {
         "time": "11:45 - 12:30",
@@ -6710,8 +6592,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "2º EP C",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Juliette Cardoza, Oliver Luna",
-        "studentsShort": "Juliette, Oliver"
+        "students": "Grupo Apoyo 2º EP C",
+        "studentsShort": "Apoyo 2º EP C"
       },
       "2": {
         "time": "11:15 - 12:25",
@@ -6719,9 +6601,9 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "end": "12:25",
         "aula": "4 años A",
         "stage": "Infantil",
-        "materia": "Psicomotricidad (cont.)",
-        "students": "Jeyco Andree Cerda, Jorge de la Purificación",
-        "studentsShort": "Jeyco, Jorge (Psico)",
+        "materia": "Psicomotricidad",
+        "students": "Grupo Apoyo 4 años A",
+        "studentsShort": "Apoyo 4 años A",
         "isContinued": true
       },
       "3": {
@@ -6731,8 +6613,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "5º EP A / 6º EP A",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Jhonathan Chino Camacho (5ºA), Ysabella Cardoza (6ºA)",
-        "studentsShort": "Jhonathan (5ºA), Ysabella (6ºA)"
+        "students": "Grupo Apoyo 5º EP A / 6º EP A",
+        "studentsShort": "Apoyo 5º EP A / 6º EP A"
       },
       "4": {
         "time": "11:30 - 12:25",
@@ -6741,8 +6623,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "4º ESO DIV2",
         "stage": "Secundaria",
         "materia": "Ámbito / PT (2º PDC)",
-        "students": "Rubén Pérez (4ºB 2ºPDC), Andrés Nafría (4ºC 2ºPDC)",
-        "studentsShort": "Rubén, Andrés (2º PDC)"
+        "students": "Grupo Apoyo 4º ESO DIV2",
+        "studentsShort": "Apoyo 4º ESO DIV2"
       }
     }
   },
@@ -6766,8 +6648,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "4 años A",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Jeyco Andree Cerda, Jorge de la Purificación",
-        "studentsShort": "Jeyco, Jorge"
+        "students": "Grupo Apoyo 4 años A",
+        "studentsShort": "Apoyo 4 años A"
       },
       "1": {
         "time": "14:15 - 15:15",
@@ -6776,8 +6658,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "6º EP C",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Álvaro Lionel Astupiña, Mª Laura Gonzales, María Cantero, Cristhian Hristov",
-        "studentsShort": "Alumnos 6º C"
+        "students": "Grupo Apoyo 6º EP C",
+        "studentsShort": "Apoyo 6º EP C"
       },
       "2": {
         "time": "14:00 - 14:30",
@@ -6786,8 +6668,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "4 años A",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Jeyco Andree Cerda, Jorge de la Purificación",
-        "studentsShort": "Jeyco, Jorge"
+        "students": "Grupo Apoyo 4 años A",
+        "studentsShort": "Apoyo 4 años A"
       },
       "3": {
         "time": "14:00 - 14:45",
@@ -6796,8 +6678,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "4 años A",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Jeyco Andree Cerda, Jorge de la Purificación",
-        "studentsShort": "Jeyco, Jorge"
+        "students": "Grupo Apoyo 4 años A",
+        "studentsShort": "Apoyo 4 años A"
       },
       "4": {
         "time": "14:15 - 15:00",
@@ -6806,8 +6688,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "4º EP A",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Adrian Chuquimango, Dylan Villalba (ACNEAE)",
-        "studentsShort": "Adrian, Dylan"
+        "students": "Grupo Apoyo 4º EP A",
+        "studentsShort": "Apoyo 4º EP A"
       }
     }
   },
@@ -6824,8 +6706,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "3 años B",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Ian Milan Vaca",
-        "studentsShort": "Ian Milan"
+        "students": "Grupo Apoyo 3 años B",
+        "studentsShort": "Apoyo 3 años B"
       },
       "1": {
         "time": "14:15 - 15:15",
@@ -6833,9 +6715,9 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "end": "15:15",
         "aula": "6º EP C",
         "stage": "Primaria",
-        "materia": "Apoyo PT (cont.)",
-        "students": "Alumnos 6º C",
-        "studentsShort": "Alumnos 6º C",
+        "materia": "Apoyo PT",
+        "students": "Grupo Apoyo 6º EP C",
+        "studentsShort": "Apoyo 6º EP C",
         "isContinued": true
       },
       "2": {
@@ -6845,8 +6727,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "3 años B",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Ian Milan Vaca",
-        "studentsShort": "Ian Milan"
+        "students": "Grupo Apoyo 3 años B",
+        "studentsShort": "Apoyo 3 años B"
       },
       "3": {
         "time": "14:30 - 15:15",
@@ -6855,8 +6737,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "3 años B",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Ian Milan Vaca",
-        "studentsShort": "Ian Milan"
+        "students": "Grupo Apoyo 3 años B",
+        "studentsShort": "Apoyo 3 años B"
       },
       "4": {
         "time": "14:15 - 15:00",
@@ -6864,9 +6746,9 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "end": "15:00",
         "aula": "4º EP A",
         "stage": "Primaria",
-        "materia": "Apoyo PT (cont.)",
-        "students": "Adrian Chuquimango, Dylan Villalba (ACNEAE)",
-        "studentsShort": "Adrian, Dylan",
+        "materia": "Apoyo PT",
+        "students": "Grupo Apoyo 4º EP A",
+        "studentsShort": "Apoyo 4º EP A",
         "isContinued": true
       }
     }
@@ -6884,8 +6766,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "4º EP A",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Adrian Chuquimango, Dylan Villalba (ACNEAE)",
-        "studentsShort": "Adrian, Dylan"
+        "students": "Grupo Apoyo 4º EP A",
+        "studentsShort": "Apoyo 4º EP A"
       },
       "1": {
         "time": "15:15 - 16:00",
@@ -6894,8 +6776,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "5 años C",
         "stage": "Infantil",
         "materia": "Apoyo PT",
-        "students": "Mª Fernanda Mendoza, Mª Flor Mendoza",
-        "studentsShort": "Mª Fernanda, Mª Flor"
+        "students": "Grupo Apoyo 5 años C",
+        "studentsShort": "Apoyo 5 años C"
       },
       "2": {
         "time": "15:15 - 16:15",
@@ -6904,8 +6786,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "6º EP C",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Álvaro Lionel Astupiña, Mª Laura Gonzales, María Cantero, Cristhian Hristov",
-        "studentsShort": "Alumnos 6º C"
+        "students": "Grupo Apoyo 6º EP C",
+        "studentsShort": "Apoyo 6º EP C"
       },
       "3": {
         "time": "15:30 - 16:15",
@@ -6914,8 +6796,8 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "2º EP C",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Juliette Cardoza, Oliver Luna",
-        "studentsShort": "Juliette, Oliver"
+        "students": "Grupo Apoyo 2º EP C",
+        "studentsShort": "Apoyo 2º EP C"
       },
       "4": {
         "time": "15:15 - 16:15",
@@ -6924,22 +6806,126 @@ export const DANIEL_ASENJO_MATRIX_SLOTS = [
         "aula": "2º EP C",
         "stage": "Primaria",
         "materia": "Apoyo PT",
-        "students": "Juliette Cardoza, Oliver Luna",
-        "studentsShort": "Juliette, Oliver"
+        "students": "Grupo Apoyo 2º EP C",
+        "studentsShort": "Apoyo 2º EP C"
       }
     }
   }
 ];
 
+export const DANIEL_ASENJO_STUDENTS = [
+  {
+    "stage": "Educación Infantil",
+    "badge": "Infantil",
+    "badgeColor": "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300 border-pink-200 dark:border-pink-800",
+    "groups": [
+      {
+        "curso": "3 años B",
+        "tutor": "Patricia Rodríguez",
+        "alumnos": [
+          "Alumno/a PT 3 años B #1 (inicia sesión @sanbuenaventura.org)"
+        ]
+      },
+      {
+        "curso": "4 años A",
+        "tutor": "Eva Romo",
+        "alumnos": [
+          "Alumno/a PT 4 años A #1 (inicia sesión @sanbuenaventura.org)",
+          "Alumno/a PT 4 años A #2 (inicia sesión @sanbuenaventura.org)"
+        ]
+      },
+      {
+        "curso": "5 años C",
+        "tutor": "Marta Muñoz",
+        "alumnos": [
+          "Alumno/a PT 5 años C #1 (inicia sesión @sanbuenaventura.org)",
+          "Alumno/a PT 5 años C #2 (inicia sesión @sanbuenaventura.org)"
+        ]
+      }
+    ]
+  },
+  {
+    "stage": "Educación Primaria",
+    "badge": "Primaria",
+    "badgeColor": "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800",
+    "groups": [
+      {
+        "curso": "2º EP C",
+        "tutor": "José Manuel Santos",
+        "alumnos": [
+          "Alumno/a PT 2º EP C #1 (inicia sesión @sanbuenaventura.org)",
+          "Alumno/a PT 2º EP C #2 (inicia sesión @sanbuenaventura.org)"
+        ]
+      },
+      {
+        "curso": "4º EP A",
+        "tutor": "Lorena Moreno",
+        "alumnos": [
+          "Alumno/a PT 4º EP A #1 (inicia sesión @sanbuenaventura.org)",
+          "Alumno/a PT 4º EP A #2 (inicia sesión @sanbuenaventura.org)"
+        ]
+      },
+      {
+        "curso": "5º EP A",
+        "tutor": "Beatriz de León",
+        "alumnos": [
+          "Alumno/a PT 5º EP A #1 (inicia sesión @sanbuenaventura.org)"
+        ]
+      },
+      {
+        "curso": "6º EP A",
+        "tutor": "Álvaro Ortega",
+        "alumnos": [
+          "Alumno/a PT 6º EP A #1 (inicia sesión @sanbuenaventura.org)"
+        ]
+      },
+      {
+        "curso": "6º EP C",
+        "tutor": "María Pilar Pérez",
+        "alumnos": [
+          "Alumno/a PT 6º EP C #1 (inicia sesión @sanbuenaventura.org)",
+          "Alumno/a PT 6º EP C #2 (inicia sesión @sanbuenaventura.org)",
+          "Alumno/a PT 6º EP C #3 (inicia sesión @sanbuenaventura.org)",
+          "Alumno/a PT 6º EP C #4 (inicia sesión @sanbuenaventura.org)"
+        ]
+      }
+    ]
+  },
+  {
+    "stage": "Educación Secundaria (ESO)",
+    "badge": "Secundaria",
+    "badgeColor": "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 border-violet-200 dark:border-violet-800",
+    "groups": [
+      {
+        "curso": "1º ESO B",
+        "tutor": "Secundaria",
+        "alumnos": [
+          "Alumno/a PT 1º ESO B #1 (inicia sesión @sanbuenaventura.org)"
+        ]
+      },
+      {
+        "curso": "2º ESO C",
+        "tutor": "Secundaria",
+        "alumnos": [
+          "Alumno/a PT 2º ESO C #1 (inicia sesión @sanbuenaventura.org)"
+        ]
+      },
+      {
+        "curso": "4º ESO DIV2 (2º PDC)",
+        "tutor": "Secundaria / Diversificación",
+        "alumnos": [
+          "Alumno/a PT 4º ESO DIV2 (2º PDC) #1 (inicia sesión @sanbuenaventura.org)",
+          "Alumno/a PT 4º ESO DIV2 (2º PDC) #2 (inicia sesión @sanbuenaventura.org)"
+        ]
+      }
+    ]
+  }
+];
 
-// ============================================================================
-// HORARIO DE APOYO OFICIAL · PROFESORADO (Primaria - San Buenaventura)
-// ============================================================================
+export const DANIEL_ASENJO_OBSERVATIONS = [{ student: "Información protegida (RGPD)", obs: "Inicia sesión con tu cuenta @sanbuenaventura.org para consultar las observaciones nominales de apoyo." }];
 
-// ============================================================================
-// DATOS OFICIALES: MARÍA VÁZQUEZ (APOYO AL / PT)
-// Horario completo con franjas individualizadas, grupos y alumnos asignados
-// ============================================================================
+export const MARIA_VAZQUEZ_DRIVE_URL = "";
+
 export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
   "0": [
     {
@@ -6948,10 +6934,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "08:15 - 09:10",
       "aula": "1º ESO C",
       "stage": "Secundaria",
-      "materia": "Lengua (Apoyo con Miguel)",
-      "students": "Miguel Martínez",
+      "materia": "Lengua",
+      "students": "Grupo Apoyo 1º ESO C",
       "turn": "mañana",
-      "studentsShort": "Miguel Martínez"
+      "studentsShort": "Apoyo 1º ESO C"
     },
     {
       "start": "09:10",
@@ -6959,10 +6945,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "09:10 - 10:00",
       "aula": "5 años A",
       "stage": "Infantil",
-      "materia": "Apoyo AL / PT (con Ainari)",
-      "students": "Ainara Vaquero Pisa",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 5 años A",
       "turn": "mañana",
-      "studentsShort": "Ainara Vaquero"
+      "studentsShort": "Apoyo 5 años A"
     },
     {
       "start": "10:30",
@@ -6970,10 +6956,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "10:30 - 11:10",
       "aula": "5 años B",
       "stage": "Infantil",
-      "materia": "Apoyo AL / PT (con Pauli y Valeria)",
-      "students": "Paula Colmenares Camacho, Valeria Almansa Luquero",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 5 años B",
       "turn": "mañana",
-      "studentsShort": "Paula y Valeria"
+      "studentsShort": "Apoyo 5 años B"
     },
     {
       "start": "11:10",
@@ -6981,10 +6967,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "11:10 - 11:45",
       "aula": "1º EP A",
       "stage": "Primaria",
-      "materia": "Apoyo AL / PT (con Daryel)",
-      "students": "Daryel Augusto",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 1º EP A",
       "turn": "mañana",
-      "studentsShort": "Daryel Augusto"
+      "studentsShort": "Apoyo 1º EP A"
     },
     {
       "start": "11:45",
@@ -6992,10 +6978,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "11:45 - 12:25",
       "aula": "3º EP C",
       "stage": "Primaria",
-      "materia": "Apoyo AL / PT (con Rodri y Alexander)",
-      "students": "Rodrigo Quiroz, Alexander Hristov",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 3º EP C",
       "turn": "mañana",
-      "studentsShort": "Rodri y Alexander"
+      "studentsShort": "Apoyo 3º EP C"
     },
     {
       "start": "12:25",
@@ -7003,10 +6989,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "12:25 - 13:20",
       "aula": "1º ESO C",
       "stage": "Secundaria",
-      "materia": "Geografía e Historia (con Leisa)",
-      "students": "Fernanda Leysa Villalba",
+      "materia": "Geografía e Historia",
+      "students": "Grupo Apoyo 1º ESO C",
       "turn": "mañana",
-      "studentsShort": "Fernanda Leysa"
+      "studentsShort": "Apoyo 1º ESO C"
     },
     {
       "start": "14:15",
@@ -7014,10 +7000,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "14:15 - 15:15",
       "aula": "4 años B",
       "stage": "Infantil",
-      "materia": "Apoyo AL / PT (con Dylan y André)",
-      "students": "Dylan Alvarenga Martínez, André Carballo Guzmán",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 4 años B",
       "turn": "tarde",
-      "studentsShort": "Dylan y André"
+      "studentsShort": "Apoyo 4 años B"
     },
     {
       "start": "15:15",
@@ -7025,10 +7011,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "15:15 - 16:15",
       "aula": "2º EP B",
       "stage": "Primaria",
-      "materia": "Apoyo AL / PT (con Diego)",
-      "students": "Diego Andrade",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 2º EP B",
       "turn": "tarde",
-      "studentsShort": "Diego Andrade"
+      "studentsShort": "Apoyo 2º EP B"
     }
   ],
   "1": [
@@ -7038,10 +7024,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "08:45 - 10:00",
       "aula": "4 años B",
       "stage": "Infantil",
-      "materia": "Apoyo AL / PT y Desayuno (con Dylan y André)",
-      "students": "Dylan Alvarenga Martínez, André Carballo Guzmán",
+      "materia": "Apoyo AL / PT y Desayuno",
+      "students": "Grupo Apoyo 4 años B",
       "turn": "mañana",
-      "studentsShort": "Dylan y André"
+      "studentsShort": "Apoyo 4 años B"
     },
     {
       "start": "10:30",
@@ -7049,10 +7035,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "10:30 - 11:00",
       "aula": "4 años C",
       "stage": "Infantil",
-      "materia": "Apoyo AL / PT (con Andrés)",
-      "students": "Andrés de las Heras Alonso",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 4 años C",
       "turn": "mañana",
-      "studentsShort": "Andrés de las Heras"
+      "studentsShort": "Apoyo 4 años C"
     },
     {
       "start": "11:00",
@@ -7060,10 +7046,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "11:00 - 11:45",
       "aula": "5º EP B",
       "stage": "Primaria",
-      "materia": "Apoyo AL / PT (sesión con Manuel)",
-      "students": "Manuel Aranda",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 5º EP B",
       "turn": "mañana",
-      "studentsShort": "Manuel Aranda"
+      "studentsShort": "Apoyo 5º EP B"
     },
     {
       "start": "11:45",
@@ -7071,10 +7057,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "11:45 - 12:30",
       "aula": "2º EP B",
       "stage": "Primaria",
-      "materia": "Lengua (Apoyo con Diego)",
-      "students": "Diego Andrade",
+      "materia": "Lengua",
+      "students": "Grupo Apoyo 2º EP B",
       "turn": "mañana",
-      "studentsShort": "Diego Andrade"
+      "studentsShort": "Apoyo 2º EP B"
     },
     {
       "start": "14:00",
@@ -7082,10 +7068,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "14:00 - 14:45",
       "aula": "5 años B",
       "stage": "Infantil",
-      "materia": "Apoyo AL / PT (con Pauli y Valeria)",
-      "students": "Paula Colmenares Camacho, Valeria Almansa Luquero",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 5 años B",
       "turn": "tarde",
-      "studentsShort": "Paula y Valeria"
+      "studentsShort": "Apoyo 5 años B"
     },
     {
       "start": "14:45",
@@ -7093,10 +7079,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "14:45 - 15:30",
       "aula": "4 años B",
       "stage": "Infantil",
-      "materia": "Apoyo AL / PT (con Dylan y André)",
-      "students": "Dylan Alvarenga Martínez, André Carballo Guzmán",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 4 años B",
       "turn": "tarde",
-      "studentsShort": "Dylan y André"
+      "studentsShort": "Apoyo 4 años B"
     },
     {
       "start": "15:30",
@@ -7104,10 +7090,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "15:30 - 16:15",
       "aula": "6º EP A",
       "stage": "Primaria",
-      "materia": "Apoyo AL / PT (con Darío)",
-      "students": "Darío Gómez Verdasco",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 6º EP A",
       "turn": "tarde",
-      "studentsShort": "Darío Gómez"
+      "studentsShort": "Apoyo 6º EP A"
     }
   ],
   "2": [
@@ -7117,10 +7103,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "08:15 - 09:10",
       "aula": "1º ESO C",
       "stage": "Secundaria",
-      "materia": "Geografía e Historia (con Leisa)",
-      "students": "Fernanda Leysa Villalba",
+      "materia": "Geografía e Historia",
+      "students": "Grupo Apoyo 1º ESO C",
       "turn": "mañana",
-      "studentsShort": "Fernanda Leysa"
+      "studentsShort": "Apoyo 1º ESO C"
     },
     {
       "start": "09:15",
@@ -7128,10 +7114,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "09:15 - 10:00",
       "aula": "3º EP C",
       "stage": "Primaria",
-      "materia": "Apoyo AL / PT (con Rodri y Alexander)",
-      "students": "Rodrigo Quiroz, Alexander Hristov",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 3º EP C",
       "turn": "mañana",
-      "studentsShort": "Rodri y Alexander"
+      "studentsShort": "Apoyo 3º EP C"
     },
     {
       "start": "10:30",
@@ -7139,10 +7125,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "10:30 - 11:30",
       "aula": "5 años A",
       "stage": "Infantil",
-      "materia": "Apoyo AL / PT (con Ainari)",
-      "students": "Ainara Vaquero Pisa",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 5 años A",
       "turn": "mañana",
-      "studentsShort": "Ainara Vaquero"
+      "studentsShort": "Apoyo 5 años A"
     },
     {
       "start": "11:45",
@@ -7150,10 +7136,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "11:45 - 12:30",
       "aula": "1º EP A",
       "stage": "Primaria",
-      "materia": "Apoyo AL / PT (con Daryel)",
-      "students": "Daryel Augusto",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 1º EP A",
       "turn": "mañana",
-      "studentsShort": "Daryel Augusto"
+      "studentsShort": "Apoyo 1º EP A"
     },
     {
       "start": "14:00",
@@ -7161,10 +7147,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "14:00 - 15:00",
       "aula": "5 años B",
       "stage": "Infantil",
-      "materia": "Apoyo AL / PT (con Pauli y Valeria)",
-      "students": "Paula Colmenares Camacho, Valeria Almansa Luquero",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 5 años B",
       "turn": "tarde",
-      "studentsShort": "Paula y Valeria"
+      "studentsShort": "Apoyo 5 años B"
     },
     {
       "start": "15:00",
@@ -7172,10 +7158,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "15:00 - 15:30",
       "aula": "4 años B",
       "stage": "Infantil",
-      "materia": "Apoyo AL / PT (Solo con André)",
-      "students": "André Carballo Guzmán",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 4 años B",
       "turn": "tarde",
-      "studentsShort": "André Carballo"
+      "studentsShort": "Apoyo 4 años B"
     }
   ],
   "3": [
@@ -7186,9 +7172,9 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "aula": "Oratorio",
       "stage": "Primaria",
       "materia": "Oratorio 1ºA / 2ºA",
-      "students": "Grupos 1º EP A y 2º EP A",
+      "students": "Grupo Apoyo Oratorio",
       "turn": "mañana",
-      "studentsShort": "1ºA / 2ºA"
+      "studentsShort": "Apoyo Oratorio"
     },
     {
       "start": "09:45",
@@ -7197,9 +7183,9 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "aula": "Oratorio",
       "stage": "Primaria",
       "materia": "Oratorio 1ºB / 2ºB",
-      "students": "Grupos 1º EP B y 2º EP B",
+      "students": "Grupo Apoyo Oratorio",
       "turn": "mañana",
-      "studentsShort": "1ºB / 2ºB"
+      "studentsShort": "Apoyo Oratorio"
     },
     {
       "start": "10:30",
@@ -7207,10 +7193,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "10:30 - 11:00",
       "aula": "Patio Primaria",
       "stage": "Primaria",
-      "materia": "Recreo Primaria (por CULPA de Dani)",
-      "students": "Supervisión de Patio",
+      "materia": "Recreo Primaria",
+      "students": "Grupo Apoyo Patio Primaria",
       "turn": "mañana",
-      "studentsShort": "Patio x CULPA de Dani"
+      "studentsShort": "Apoyo Patio Primaria"
     },
     {
       "start": "11:00",
@@ -7219,9 +7205,9 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "aula": "Oratorio",
       "stage": "Primaria",
       "materia": "Oratorio 1ºC / 2ºC",
-      "students": "Grupos 1º EP C y 2º EP C",
+      "students": "Grupo Apoyo Oratorio",
       "turn": "mañana",
-      "studentsShort": "1ºC / 2ºC"
+      "studentsShort": "Apoyo Oratorio"
     },
     {
       "start": "11:45",
@@ -7229,10 +7215,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "11:45 - 12:30",
       "aula": "3º EP C",
       "stage": "Primaria",
-      "materia": "Apoyo AL / PT (con Rodri y Alexander)",
-      "students": "Rodrigo Quiroz, Alexander Hristov",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 3º EP C",
       "turn": "mañana",
-      "studentsShort": "Rodri y Alexander"
+      "studentsShort": "Apoyo 3º EP C"
     },
     {
       "start": "14:15",
@@ -7240,10 +7226,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "14:15 - 15:00",
       "aula": "5º EP B",
       "stage": "Primaria",
-      "materia": "Apoyo AL / PT (con Manuel · Extensión/doble Darío 6ºA)",
-      "students": "Manuel Aranda, Darío Gómez Verdasco",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 5º EP B",
       "turn": "tarde",
-      "studentsShort": "Manuel Aranda (y Darío)"
+      "studentsShort": "Apoyo 5º EP B"
     },
     {
       "start": "15:00",
@@ -7251,10 +7237,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "15:00 - 16:00",
       "aula": "4 años C",
       "stage": "Infantil",
-      "materia": "Apoyo AL / PT (con Andrés)",
-      "students": "Andrés de las Heras Alonso",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 4 años C",
       "turn": "tarde",
-      "studentsShort": "Andrés de las Heras"
+      "studentsShort": "Apoyo 4 años C"
     }
   ],
   "4": [
@@ -7264,10 +7250,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "09:00 - 09:30",
       "aula": "2º EP B",
       "stage": "Primaria",
-      "materia": "Lengua / Lectura (con Diego)",
-      "students": "Diego Andrade",
+      "materia": "Lengua / Lectura",
+      "students": "Grupo Apoyo 2º EP B",
       "turn": "mañana",
-      "studentsShort": "Diego Andrade"
+      "studentsShort": "Apoyo 2º EP B"
     },
     {
       "start": "09:30",
@@ -7275,10 +7261,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "09:30 - 10:05",
       "aula": "1º EP A",
       "stage": "Primaria",
-      "materia": "Apoyo AL / PT (con Daryel)",
-      "students": "Daryel Augusto",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 1º EP A",
       "turn": "mañana",
-      "studentsShort": "Daryel Augusto"
+      "studentsShort": "Apoyo 1º EP A"
     },
     {
       "start": "10:05",
@@ -7286,10 +7272,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "10:05 - 11:00",
       "aula": "1º ESO C",
       "stage": "Secundaria",
-      "materia": "Inglés (Apoyo con Miguel)",
-      "students": "Miguel Martínez",
+      "materia": "Inglés",
+      "students": "Grupo Apoyo 1º ESO C",
       "turn": "mañana",
-      "studentsShort": "Miguel Martínez"
+      "studentsShort": "Apoyo 1º ESO C"
     },
     {
       "start": "11:00",
@@ -7297,10 +7283,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "11:00 - 11:45",
       "aula": "4 años C",
       "stage": "Infantil",
-      "materia": "Apoyo AL / PT (con Andrés)",
-      "students": "Andrés de las Heras Alonso",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 4 años C",
       "turn": "mañana",
-      "studentsShort": "Andrés de las Heras"
+      "studentsShort": "Apoyo 4 años C"
     },
     {
       "start": "11:45",
@@ -7308,10 +7294,10 @@ export const MARIA_VAZQUEZ_CUSTOM_TIMETABLE = {
       "time": "11:45 - 12:30",
       "aula": "6º EP A",
       "stage": "Primaria",
-      "materia": "Apoyo AL / PT (con Darío)",
-      "students": "Darío Gómez Verdasco",
+      "materia": "Apoyo AL / PT",
+      "students": "Grupo Apoyo 6º EP A",
       "turn": "mañana",
-      "studentsShort": "Darío Gómez"
+      "studentsShort": "Apoyo 6º EP A"
     }
   ]
 };
@@ -7326,30 +7312,48 @@ export const MARIA_VAZQUEZ_STUDENTS = [
         "aula": "4 años B",
         "tutor": "Nuria",
         "students": [
-          { "name": "André Carballo Guzmán", "details": "Terapia fuera del cole (miércoles y jueves)" },
-          { "name": "Dylan Alvarenga Martínez", "details": "Atención temprana y dos días por semana a Crecovi" }
+          {
+            "name": "Alumno/a AL/PT 4 años B #1",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          },
+          {
+            "name": "Alumno/a AL/PT 4 años B #2",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          }
         ]
       },
       {
         "aula": "4 años C",
         "tutor": "Gema",
         "students": [
-          { "name": "Andrés de las Heras Alonso", "details": "Terapia: Lunes se va y no vuelve; Martes y Miércoles sólo mañanas; Jueves y Viernes día completo" }
+          {
+            "name": "Alumno/a AL/PT 4 años C #1",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          }
         ]
       },
       {
         "aula": "5 años A",
         "tutor": "Mamen",
         "students": [
-          { "name": "Ainara Vaquero Pisa", "details": "Apoyo individualizado de lenguaje y comunicación" }
+          {
+            "name": "Alumno/a AL/PT 5 años A #1",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          }
         ]
       },
       {
         "aula": "5 años B",
         "tutor": "Paula",
         "students": [
-          { "name": "Paula Colmenares Camacho", "details": "Apoyo de lenguaje y audición" },
-          { "name": "Valeria Almansa Luquero", "details": "Apoyo de lenguaje y audición" }
+          {
+            "name": "Alumno/a AL/PT 5 años B #1",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          },
+          {
+            "name": "Alumno/a AL/PT 5 años B #2",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          }
         ]
       }
     ]
@@ -7363,36 +7367,54 @@ export const MARIA_VAZQUEZ_STUDENTS = [
         "aula": "1º EP A",
         "tutor": "Pilar F.",
         "students": [
-          { "name": "Daryel Augusto", "details": "Apoyo curricular y lectoescritura" }
+          {
+            "name": "Alumno/a AL/PT 1º EP A #1",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          }
         ]
       },
       {
         "aula": "2º EP B",
         "tutor": "Óscar",
         "students": [
-          { "name": "Diego Andrade", "details": "Lengua y lectura comprensiva" }
+          {
+            "name": "Alumno/a AL/PT 2º EP B #1",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          }
         ]
       },
       {
         "aula": "3º EP C",
         "tutor": "Pili",
         "students": [
-          { "name": "Alexander Hristov", "details": "Apoyo grupal AL/PT" },
-          { "name": "Rodrigo Quiroz", "details": "Apoyo grupal AL/PT" }
+          {
+            "name": "Alumno/a AL/PT 3º EP C #1",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          },
+          {
+            "name": "Alumno/a AL/PT 3º EP C #2",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          }
         ]
       },
       {
         "aula": "5º EP B",
         "tutor": "Lorena",
         "students": [
-          { "name": "Manuel Aranda", "details": "Apoyo AL/PT individualizado" }
+          {
+            "name": "Alumno/a AL/PT 5º EP B #1",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          }
         ]
       },
       {
         "aula": "6º EP A",
         "tutor": "Pedro Vega",
         "students": [
-          { "name": "Darío Gómez Verdasco", "details": "Apoyo curricular específico" }
+          {
+            "name": "Alumno/a AL/PT 6º EP A #1",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          }
         ]
       }
     ]
@@ -7406,32 +7428,21 @@ export const MARIA_VAZQUEZ_STUDENTS = [
         "aula": "1º ESO C",
         "tutor": "Miguel / Leisa",
         "students": [
-          { "name": "Miguel Martínez", "details": "Apoyo en Lengua e Inglés" },
-          { "name": "Fernanda Leysa Villalba", "details": "Apoyo en Geografía e Historia" }
+          {
+            "name": "Alumno/a AL/PT 1º ESO C #1",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          },
+          {
+            "name": "Alumno/a AL/PT 1º ESO C #2",
+            "details": "Datos protegidos por RGPD (requiere sesión @sanbuenaventura.org)"
+          }
         ]
       }
     ]
   }
 ];
 
-export const MARIA_VAZQUEZ_OBSERVATIONS = [
-  {
-    "student": "André Carballo Guzmán (4 años B)",
-    "obs": "Miércoles y jueves acude a terapia fuera del colegio."
-  },
-  {
-    "student": "Dylan Alvarenga Martínez (4 años B)",
-    "obs": "Acude a Atención Temprana y dos días por semana a Crecovi."
-  },
-  {
-    "student": "Andrés de las Heras Alonso (4 años C)",
-    "obs": "Va a terapia: los lunes se marcha y ya no asiste. Martes y miércoles sólo acude por la mañana. Jueves y viernes asiste el día completo al colegio."
-  },
-  {
-    "student": "Manuel Aranda y Darío Gómez (5ºB y 6ºA)",
-    "obs": "Jueves de 14:15 a 15:00 en 5ºB con Manuel con posibilidad de extensión y sesión doble compartida con Darío de 6ºA."
-  }
-];
+export const MARIA_VAZQUEZ_OBSERVATIONS = [{ student: "Información protegida (RGPD)", obs: "Inicia sesión con tu cuenta @sanbuenaventura.org para consultar las observaciones nominales de apoyo." }];
 
 export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
   {
@@ -7446,9 +7457,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "09:10",
         "aula": "1º ESO C",
         "stage": "Secundaria",
-        "materia": "Lengua con Miguel",
-        "students": "Miguel Martínez",
-        "studentsShort": "Miguel Martínez"
+        "materia": "Lengua",
+        "students": "Grupo Apoyo 1º ESO C",
+        "studentsShort": "Apoyo 1º ESO C"
       },
       "2": {
         "time": "08:15 - 09:10",
@@ -7456,9 +7467,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "09:10",
         "aula": "1º ESO C",
         "stage": "Secundaria",
-        "materia": "GeH con Leisa",
-        "students": "Fernanda Leysa Villalba",
-        "studentsShort": "Fernanda Leysa"
+        "materia": "GeH",
+        "students": "Grupo Apoyo 1º ESO C",
+        "studentsShort": "Apoyo 1º ESO C"
       }
     }
   },
@@ -7474,9 +7485,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "10:00",
         "aula": "5 años A",
         "stage": "Infantil",
-        "materia": "Apoyo con Ainari",
-        "students": "Ainara Vaquero Pisa",
-        "studentsShort": "Ainara Vaquero"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 5 años A",
+        "studentsShort": "Apoyo 5 años A"
       },
       "1": {
         "time": "08:45 - 10:00",
@@ -7484,9 +7495,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "10:00",
         "aula": "4 años B",
         "stage": "Infantil",
-        "materia": "Dylan y André (con desayuno)",
-        "students": "Dylan Alvarenga, André Carballo",
-        "studentsShort": "Dylan y André"
+        "materia": "Apoyo AL / PT",
+        "students": "Grupo Apoyo 4 años B",
+        "studentsShort": "Apoyo 4 años B"
       },
       "2": {
         "time": "09:15 - 10:00",
@@ -7494,9 +7505,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "10:00",
         "aula": "3º EP C",
         "stage": "Primaria",
-        "materia": "Apoyo con Rodri y Alexander",
-        "students": "Rodrigo Quiroz, Alexander Hristov",
-        "studentsShort": "Rodri y Alexander"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 3º EP C",
+        "studentsShort": "Apoyo 3º EP C"
       },
       "3": {
         "time": "09:00 - 09:45",
@@ -7505,8 +7516,8 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "aula": "Oratorio",
         "stage": "Primaria",
         "materia": "Oratorio 1ºA / 2ºA",
-        "students": "Grupos 1ºA y 2ºA",
-        "studentsShort": "1ºA / 2ºA"
+        "students": "Grupo Apoyo Oratorio",
+        "studentsShort": "Apoyo Oratorio"
       },
       "4": {
         "time": "09:00 - 09:30",
@@ -7514,9 +7525,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "09:30",
         "aula": "2º EP B",
         "stage": "Primaria",
-        "materia": "Lengua / Lectura con Diego",
-        "students": "Diego Andrade",
-        "studentsShort": "Diego Andrade"
+        "materia": "Lengua / Lectura",
+        "students": "Grupo Apoyo 2º EP B",
+        "studentsShort": "Apoyo 2º EP B"
       }
     }
   },
@@ -7533,8 +7544,8 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "aula": "Oratorio",
         "stage": "Primaria",
         "materia": "Oratorio 1ºB / 2ºB",
-        "students": "Grupos 1ºB y 2ºB",
-        "studentsShort": "1ºB / 2ºB"
+        "students": "Grupo Apoyo Oratorio",
+        "studentsShort": "Apoyo Oratorio"
       },
       "4": {
         "time": "09:30 - 10:05",
@@ -7542,9 +7553,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "10:05",
         "aula": "1º EP A",
         "stage": "Primaria",
-        "materia": "Apoyo con Daryel",
-        "students": "Daryel Augusto",
-        "studentsShort": "Daryel Augusto"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 1º EP A",
+        "studentsShort": "Apoyo 1º EP A"
       }
     }
   },
@@ -7560,9 +7571,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "11:10",
         "aula": "5 años B",
         "stage": "Infantil",
-        "materia": "Apoyo con Pauli y Valeria",
-        "students": "Paula Colmenares, Valeria Almansa",
-        "studentsShort": "Paula y Valeria"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 5 años B",
+        "studentsShort": "Apoyo 5 años B"
       },
       "1": {
         "time": "10:30 - 11:00",
@@ -7570,9 +7581,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "11:00",
         "aula": "4 años C",
         "stage": "Infantil",
-        "materia": "Apoyo con Andrés",
-        "students": "Andrés de las Heras Alonso",
-        "studentsShort": "Andrés de las Heras"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 4 años C",
+        "studentsShort": "Apoyo 4 años C"
       },
       "2": {
         "time": "10:30 - 11:30",
@@ -7580,9 +7591,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "11:30",
         "aula": "5 años A",
         "stage": "Infantil",
-        "materia": "Apoyo con Ainari",
-        "students": "Ainara Vaquero Pisa",
-        "studentsShort": "Ainara Vaquero"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 5 años A",
+        "studentsShort": "Apoyo 5 años A"
       },
       "3": {
         "time": "10:30 - 11:00",
@@ -7590,9 +7601,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "11:00",
         "aula": "Patio Primaria",
         "stage": "Primaria",
-        "materia": "Recreo Primaria (por CULPA de Dani)",
-        "students": "Supervisión Recreo",
-        "studentsShort": "Patio x CULPA de Dani"
+        "materia": "Recreo Primaria",
+        "students": "Grupo Apoyo Patio Primaria",
+        "studentsShort": "Apoyo Patio Primaria"
       },
       "4": {
         "time": "10:05 - 11:00",
@@ -7600,9 +7611,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "11:00",
         "aula": "1º ESO C",
         "stage": "Secundaria",
-        "materia": "Inglés con Miguel",
-        "students": "Miguel Martínez",
-        "studentsShort": "Miguel Martínez"
+        "materia": "Inglés",
+        "students": "Grupo Apoyo 1º ESO C",
+        "studentsShort": "Apoyo 1º ESO C"
       }
     }
   },
@@ -7618,9 +7629,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "11:45",
         "aula": "1º EP A",
         "stage": "Primaria",
-        "materia": "Apoyo con Daryel",
-        "students": "Daryel Augusto",
-        "studentsShort": "Daryel Augusto"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 1º EP A",
+        "studentsShort": "Apoyo 1º EP A"
       },
       "1": {
         "time": "11:00 - 11:45",
@@ -7628,9 +7639,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "11:45",
         "aula": "5º EP B",
         "stage": "Primaria",
-        "materia": "Sesión con Manuel",
-        "students": "Manuel Aranda",
-        "studentsShort": "Manuel Aranda"
+        "materia": "Sesión",
+        "students": "Grupo Apoyo 5º EP B",
+        "studentsShort": "Apoyo 5º EP B"
       },
       "3": {
         "time": "11:00 - 11:45",
@@ -7639,8 +7650,8 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "aula": "Oratorio",
         "stage": "Primaria",
         "materia": "Oratorio 1ºC / 2ºC",
-        "students": "Grupos 1ºC y 2ºC",
-        "studentsShort": "1ºC / 2ºC"
+        "students": "Grupo Apoyo Oratorio",
+        "studentsShort": "Apoyo Oratorio"
       },
       "4": {
         "time": "11:00 - 11:45",
@@ -7648,9 +7659,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "11:45",
         "aula": "4 años C",
         "stage": "Infantil",
-        "materia": "Apoyo con Andrés",
-        "students": "Andrés de las Heras Alonso",
-        "studentsShort": "Andrés de las Heras"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 4 años C",
+        "studentsShort": "Apoyo 4 años C"
       }
     }
   },
@@ -7666,9 +7677,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "13:20",
         "aula": "3º EP C / 1º ESO C",
         "stage": "Primaria",
-        "materia": "Rodri y Alex (hasta 12:25) / GeH Leisa 1ºESO (hasta 13:20)",
-        "students": "Rodri, Alexander, Fernanda Leysa",
-        "studentsShort": "3ºC y 1º ESO C"
+        "materia": "Apoyo AL / PT (hasta 12:25) / GeH 1º ESO (hasta 13:20)",
+        "students": "Grupo Apoyo 3º EP C / 1º ESO C",
+        "studentsShort": "Apoyo 3º EP C / 1º ESO C"
       },
       "1": {
         "time": "11:45 - 12:30",
@@ -7676,9 +7687,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "12:30",
         "aula": "2º EP B",
         "stage": "Primaria",
-        "materia": "Lengua con Diego",
-        "students": "Diego Andrade",
-        "studentsShort": "Diego Andrade"
+        "materia": "Lengua",
+        "students": "Grupo Apoyo 2º EP B",
+        "studentsShort": "Apoyo 2º EP B"
       },
       "2": {
         "time": "11:45 - 12:30",
@@ -7686,9 +7697,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "12:30",
         "aula": "1º EP A",
         "stage": "Primaria",
-        "materia": "Apoyo con Daryel",
-        "students": "Daryel Augusto",
-        "studentsShort": "Daryel Augusto"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 1º EP A",
+        "studentsShort": "Apoyo 1º EP A"
       },
       "3": {
         "time": "11:45 - 12:30",
@@ -7696,9 +7707,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "12:30",
         "aula": "3º EP C",
         "stage": "Primaria",
-        "materia": "Apoyo con Rodri y Alexander",
-        "students": "Rodrigo Quiroz, Alexander Hristov",
-        "studentsShort": "Rodri y Alexander"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 3º EP C",
+        "studentsShort": "Apoyo 3º EP C"
       },
       "4": {
         "time": "11:45 - 12:30",
@@ -7706,9 +7717,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "12:30",
         "aula": "6º EP A",
         "stage": "Primaria",
-        "materia": "Apoyo con Darío",
-        "students": "Darío Gómez Verdasco",
-        "studentsShort": "Darío Gómez"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 6º EP A",
+        "studentsShort": "Apoyo 6º EP A"
       }
     }
   },
@@ -7724,9 +7735,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "15:15",
         "aula": "4 años B",
         "stage": "Infantil",
-        "materia": "Apoyo con Dylan y André",
-        "students": "Dylan Alvarenga, André Carballo",
-        "studentsShort": "Dylan y André"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 4 años B",
+        "studentsShort": "Apoyo 4 años B"
       },
       "1": {
         "time": "14:00 - 14:45",
@@ -7734,9 +7745,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "14:45",
         "aula": "5 años B",
         "stage": "Infantil",
-        "materia": "Apoyo con Pauli y Valeria",
-        "students": "Paula Colmenares, Valeria Almansa",
-        "studentsShort": "Paula y Valeria"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 5 años B",
+        "studentsShort": "Apoyo 5 años B"
       },
       "2": {
         "time": "14:00 - 15:00",
@@ -7744,9 +7755,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "15:00",
         "aula": "5 años B",
         "stage": "Infantil",
-        "materia": "Apoyo con Pauli y Valeria",
-        "students": "Paula Colmenares, Valeria Almansa",
-        "studentsShort": "Paula y Valeria"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 5 años B",
+        "studentsShort": "Apoyo 5 años B"
       },
       "3": {
         "time": "14:15 - 15:00",
@@ -7754,9 +7765,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "15:00",
         "aula": "5º EP B",
         "stage": "Primaria",
-        "materia": "Sesión con Manuel (y Darío de 6ºA)",
-        "students": "Manuel Aranda, Darío Gómez",
-        "studentsShort": "Manuel Aranda (y Darío)"
+        "materia": "Sesión",
+        "students": "Grupo Apoyo 5º EP B",
+        "studentsShort": "Apoyo 5º EP B"
       }
     }
   },
@@ -7772,9 +7783,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "16:15",
         "aula": "2º EP B",
         "stage": "Primaria",
-        "materia": "Apoyo con Diego",
-        "students": "Diego Andrade",
-        "studentsShort": "Diego Andrade"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 2º EP B",
+        "studentsShort": "Apoyo 2º EP B"
       },
       "1": {
         "time": "14:45 - 15:30 / 15:30 - 16:15",
@@ -7782,9 +7793,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "16:15",
         "aula": "4 años B / 6º EP A",
         "stage": "Primaria",
-        "materia": "Dylan y André (hasta 15:30) / Darío 6ºA (hasta 16:15)",
-        "students": "Dylan, André, Darío Gómez",
-        "studentsShort": "Dylan, André, Darío"
+        "materia": "Apoyo AL / PT (hasta 15:30) / Apoyo 6º EP A (hasta 16:15)",
+        "students": "Grupo Apoyo 4 años B / 6º EP A",
+        "studentsShort": "Apoyo 4 años B / 6º EP A"
       },
       "2": {
         "time": "15:00 - 15:30",
@@ -7792,9 +7803,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "15:30",
         "aula": "4 años B",
         "stage": "Infantil",
-        "materia": "Solo con André",
-        "students": "André Carballo Guzmán",
-        "studentsShort": "André Carballo"
+        "materia": "Solo",
+        "students": "Grupo Apoyo 4 años B",
+        "studentsShort": "Apoyo 4 años B"
       },
       "3": {
         "time": "15:00 - 16:00",
@@ -7802,9 +7813,9 @@ export const MARIA_VAZQUEZ_MATRIX_SLOTS = [
         "end": "16:00",
         "aula": "4 años C",
         "stage": "Infantil",
-        "materia": "Apoyo con Andrés",
-        "students": "Andrés de las Heras Alonso",
-        "studentsShort": "Andrés de las Heras"
+        "materia": "Apoyo",
+        "students": "Grupo Apoyo 4 años C",
+        "studentsShort": "Apoyo 4 años C"
       }
     }
   }
@@ -9366,3 +9377,58 @@ export function getRainProtocolForTeacher(teacherObj) {
   const info = RAIN_PROTOCOL_BY_GRADE[grade];
   return info ? { grade, ...info } : null;
 }
+
+const ANON_SNAPSHOT = {
+  dasenjo: {
+    timetable: JSON.parse(JSON.stringify(DANIEL_ASENJO_CUSTOM_TIMETABLE)),
+    students: JSON.parse(JSON.stringify(DANIEL_ASENJO_STUDENTS)),
+    observations: JSON.parse(JSON.stringify(DANIEL_ASENJO_OBSERVATIONS)),
+    matrixSlots: JSON.parse(JSON.stringify(DANIEL_ASENJO_MATRIX_SLOTS)),
+  },
+  mvazquez: {
+    timetable: JSON.parse(JSON.stringify(MARIA_VAZQUEZ_CUSTOM_TIMETABLE)),
+    students: JSON.parse(JSON.stringify(MARIA_VAZQUEZ_STUDENTS)),
+    observations: JSON.parse(JSON.stringify(MARIA_VAZQUEZ_OBSERVATIONS)),
+    matrixSlots: JSON.parse(JSON.stringify(MARIA_VAZQUEZ_MATRIX_SLOTS)),
+  },
+};
+
+function replaceObjectInPlace(target, source) {
+  if (!target || !source || typeof source !== 'object') return;
+  for (const k of Object.keys(target)) delete target[k];
+  Object.assign(target, JSON.parse(JSON.stringify(source)));
+}
+
+function replaceArrayInPlace(target, source) {
+  if (!Array.isArray(target) || !Array.isArray(source)) return;
+  target.splice(0, target.length, ...JSON.parse(JSON.stringify(source)));
+}
+
+export function hydrateSupportSchedules(rows = []) {
+  if (!Array.isArray(rows)) return;
+  for (const row of rows) {
+    if (row.specialist_id === 'dasenjo') {
+      if (row.timetable) replaceObjectInPlace(DANIEL_ASENJO_CUSTOM_TIMETABLE, row.timetable);
+      if (row.students) replaceArrayInPlace(DANIEL_ASENJO_STUDENTS, row.students);
+      if (row.observations) replaceArrayInPlace(DANIEL_ASENJO_OBSERVATIONS, row.observations);
+      if (row.matrix_slots) replaceArrayInPlace(DANIEL_ASENJO_MATRIX_SLOTS, row.matrix_slots);
+    } else if (row.specialist_id === 'mvazquez') {
+      if (row.timetable) replaceObjectInPlace(MARIA_VAZQUEZ_CUSTOM_TIMETABLE, row.timetable);
+      if (row.students) replaceArrayInPlace(MARIA_VAZQUEZ_STUDENTS, row.students);
+      if (row.observations) replaceArrayInPlace(MARIA_VAZQUEZ_OBSERVATIONS, row.observations);
+      if (row.matrix_slots) replaceArrayInPlace(MARIA_VAZQUEZ_MATRIX_SLOTS, row.matrix_slots);
+    }
+  }
+}
+
+export function resetSupportSchedules() {
+  replaceObjectInPlace(DANIEL_ASENJO_CUSTOM_TIMETABLE, ANON_SNAPSHOT.dasenjo.timetable);
+  replaceArrayInPlace(DANIEL_ASENJO_STUDENTS, ANON_SNAPSHOT.dasenjo.students);
+  replaceArrayInPlace(DANIEL_ASENJO_OBSERVATIONS, ANON_SNAPSHOT.dasenjo.observations);
+  replaceArrayInPlace(DANIEL_ASENJO_MATRIX_SLOTS, ANON_SNAPSHOT.dasenjo.matrixSlots);
+  replaceObjectInPlace(MARIA_VAZQUEZ_CUSTOM_TIMETABLE, ANON_SNAPSHOT.mvazquez.timetable);
+  replaceArrayInPlace(MARIA_VAZQUEZ_STUDENTS, ANON_SNAPSHOT.mvazquez.students);
+  replaceArrayInPlace(MARIA_VAZQUEZ_OBSERVATIONS, ANON_SNAPSHOT.mvazquez.observations);
+  replaceArrayInPlace(MARIA_VAZQUEZ_MATRIX_SLOTS, ANON_SNAPSHOT.mvazquez.matrixSlots);
+}
+

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'portal-san-buenaventura-v52';
+const CACHE_NAME = 'san-buenaventura-os-v53';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
@@ -7,31 +7,42 @@ const PRECACHE_ASSETS = [
   '/icon-192.png',
   '/icon-512.png',
   '/icon-maskable-192.png',
-  '/icon-maskable-512.png'
+  '/icon-maskable-512.png',
 ];
 
+// Instalación sin skipWaiting forzoso para evitar recargas inesperadas con formularios o actas abiertas
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(PRECACHE_ASSETS).catch((err) => {
         console.warn('Pre-cache partial skip:', err);
       });
-    }).then(() => self.skipWaiting())
+    })
   );
+});
+
+// Solo activar inmediatamente cuando el usuario confirme desde la interfaz (SKIP_WAITING)
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            console.log('Eliminando caché obsoleta del Portal:', key);
-            return caches.delete(key);
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.map((key) => {
+            if (key !== CACHE_NAME) {
+              return caches.delete(key);
+            }
+            return Promise.resolve();
+          })
+        )
+      )
+      .then(() => self.clients.claim())
   );
 });
 
@@ -40,7 +51,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navegación (HTML del portal): SIEMPRE intentar Network primero para garantizar la versión más reciente
+  // No cachear nunca llamadas API autenticadas o de Supabase
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.pathname.startsWith('/api/') || reqUrl.hostname.includes('supabase.co')) {
+    return;
+  }
+
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
@@ -53,14 +69,11 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => {
-          return caches.match('/index.html') || caches.match('/');
-        })
+        .catch(() => caches.match('/index.html') || caches.match('/'))
     );
     return;
   }
 
-  // Assets estáticos (JS, CSS, imágenes): Network first con fallback a caché
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
@@ -72,8 +85,6 @@ self.addEventListener('fetch', (event) => {
         }
         return networkResponse;
       })
-      .catch(() => {
-        return caches.match(event.request);
-      })
+      .catch(() => caches.match(event.request))
   );
 });
