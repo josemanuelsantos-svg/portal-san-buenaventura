@@ -49,6 +49,7 @@ import { RenderWidgetInstance } from '../widgets/WidgetComponents';
 const SystemSettingsApp = React.lazy(() => import('./os/SystemSettingsApp'));
 const WidgetStudioApp = React.lazy(() => import('../widgets/WidgetStudioApp'));
 const AboutOsApp = React.lazy(() => import('./os/AboutOsApp'));
+const AiBridgeApp = React.lazy(() => import('./os/AiBridgeApp'));
 const WelcomeOnboardingModal = React.lazy(() => import('./os/WelcomeOnboardingModal'));
 const WorkspaceManagerModal = React.lazy(() => import('../workspaces/WorkspaceManagerModal'));
 
@@ -443,6 +444,15 @@ export default function SanBuenaventuraOsDesktop({
       }
 
       recordAppUsage(app.id);
+
+      if (app.isGoogleWorkspace && app.url) {
+        const email = osUser?.email || activeTeacher?.email || '';
+        const wsUrl = new URL(app.url);
+        if (email) wsUrl.searchParams.set('authuser', email);
+        window.open(wsUrl.toString(), '_blank', 'noopener,noreferrer');
+        return;
+      }
+
       const { url, mode } = await getSsoLaunchUrl(app, osUser);
       if (!url) return;
 
@@ -860,6 +870,18 @@ export default function SanBuenaventuraOsDesktop({
           onOpenWelcomeWizard={() => setWelcomeModalOpen(true)}
         />
       )}
+      {win.type === 'ai-bridge' && (
+        <AiBridgeApp
+          osUser={osUser}
+          activeTeacher={activeTeacher}
+          prefs={prefs}
+          workspaceDay={workspaceDay}
+          driveDocsApps={driveDocsApps}
+          updatePreferences={updatePreferences}
+          onOpenGoogleWorkspace={openGoogleWorkspace}
+          onShowToast={showToast}
+        />
+      )}
     </Suspense>
   );
 
@@ -1211,6 +1233,13 @@ export default function SanBuenaventuraOsDesktop({
               className="px-2 py-0.5 rounded hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
             >
               Kit de Aula
+            </button>
+            <button
+              type="button"
+              onClick={() => openSystemWindow('ai-bridge')}
+              className="px-2 py-0.5 rounded hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
+            >
+              Gemini & Notebook
             </button>
             <button
               type="button"

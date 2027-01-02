@@ -23,10 +23,13 @@ export function GoogleGLogo({ className = 'w-4 h-4' }) {
   );
 }
 
-export function GmailDockIcon() {
+const DOCK_TILE_BASE =
+  'bg-gradient-to-b from-white to-[#F4F7FB] shadow-[0_6px_14px_-3px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] border border-slate-200/75 flex items-center justify-center select-none';
+
+export function GmailDockIcon({ sizeClass = 'w-11 h-11 rounded-[13px]' }) {
   return (
-    <div className="w-11 h-11 rounded-[13px] bg-white shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-slate-200/70 flex items-center justify-center">
-      <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+    <div className={`${sizeClass} ${DOCK_TILE_BASE}`}>
+      <svg viewBox="0 0 24 24" className="w-[56%] h-[56%]" aria-hidden="true">
         <path fill="#4285F4" d="M2 6.5v11.25c0 .69.56 1.25 1.25 1.25H6V9.8l-4-3.3z" />
         <path fill="#34A853" d="M18 19h2.75c.69 0 1.25-.56 1.25-1.25V6.5l-4 3.3V19z" />
         <path fill="#FBBC04" d="M18 5.2v4.6l4-3.3V5.75C22 4.4 20.46 3.63 19.38 4.45L18 5.2z" />
@@ -37,10 +40,10 @@ export function GmailDockIcon() {
   );
 }
 
-export function DriveDockIcon() {
+export function DriveDockIcon({ sizeClass = 'w-11 h-11 rounded-[13px]' }) {
   return (
-    <div className="w-11 h-11 rounded-[13px] bg-white shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-slate-200/70 flex items-center justify-center">
-      <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+    <div className={`${sizeClass} ${DOCK_TILE_BASE}`}>
+      <svg viewBox="0 0 24 24" className="w-[56%] h-[56%]" aria-hidden="true">
         <path fill="#0066DA" d="M4.6 15.8l2.2 3.8c.2.35.53.61.92.73L11.5 14H3.8c0 .63.28 1.25.8 1.8z" />
         <path fill="#00AC47" d="M12 3.6L8.2 10.2 4.4 16.5c-.4-.55-.6-1.17-.6-1.8L9.3 5.1c.39-.68 1.12-1.5 2.7-1.5z" />
         <path fill="#EA4335" d="M16.3 20.33c.39-.12.72-.38.92-.73l2.18-3.8c.52-.55.8-1.17.8-1.8h-7.7l3.8 6.33z" />
@@ -52,11 +55,11 @@ export function DriveDockIcon() {
   );
 }
 
-export function ClassroomDockIcon() {
+export function ClassroomDockIcon({ sizeClass = 'w-11 h-11 rounded-[13px]' }) {
   return (
-    <div className="w-11 h-11 rounded-[13px] bg-white shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-slate-200/70 flex items-center justify-center">
-      <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-        <rect x="2" y="4" width="20" height="16" rx="2.5" fill="#Fbbc04" />
+    <div className={`${sizeClass} ${DOCK_TILE_BASE}`}>
+      <svg viewBox="0 0 24 24" className="w-[58%] h-[58%]" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2.5" fill="#FBBC04" />
         <rect x="3.6" y="5.6" width="16.8" height="12.8" rx="1.3" fill="#0F9D58" />
         <circle cx="12" cy="10.2" r="2.1" fill="#FFFFFF" />
         <path d="M8.2 16.2c0-1.9 1.7-3.1 3.8-3.1s3.8 1.2 3.8 3.1" fill="#FFFFFF" />
@@ -66,21 +69,21 @@ export function ClassroomDockIcon() {
   );
 }
 
-export function CalendarDockIcon({ dayNumber = 31 }) {
+export function CalendarDockIcon({ dayNumber = 31, sizeClass = 'w-11 h-11 rounded-[13px]' }) {
   return (
-    <div className="w-11 h-11 rounded-[13px] bg-white shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-slate-200/70 flex flex-col items-center justify-center overflow-hidden">
-      <div className="w-full h-3 bg-[#1A73E8]" />
-      <div className="flex-1 flex items-center justify-center font-bold text-[15px] text-[#1A73E8] leading-none tabular-nums">
+    <div className={`${sizeClass} bg-white shadow-[0_6px_14px_-3px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] border border-slate-200/75 flex flex-col items-center justify-center overflow-hidden select-none`}>
+      <div className="w-full h-[27%] bg-gradient-to-b from-[#2B7DE9] to-[#1A73E8]" />
+      <div className="flex-1 flex items-center justify-center font-bold text-[14.5px] text-[#1E293B] leading-none tabular-nums">
         {dayNumber}
       </div>
     </div>
   );
 }
 
-export function DocsDockIcon() {
+export function DocsDockIcon({ sizeClass = 'w-11 h-11 rounded-[13px]' }) {
   return (
-    <div className="w-11 h-11 rounded-[13px] bg-white shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-slate-200/70 flex items-center justify-center">
-      <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
+    <div className={`${sizeClass} ${DOCK_TILE_BASE}`}>
+      <svg viewBox="0 0 24 24" className="w-[56%] h-[56%]" aria-hidden="true">
         <path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#4285F4" />
         <path d="M14 2v5h5z" fill="#A1C2FA" />
         <rect x="7.5" y="10.5" width="9" height="1.4" rx="0.6" fill="#FFFFFF" />
@@ -91,9 +94,67 @@ export function DocsDockIcon() {
   );
 }
 
+export function GeminiDockIcon({ sizeClass = 'w-11 h-11 rounded-[13px]' }) {
+  return (
+    <div className={`${sizeClass} ${DOCK_TILE_BASE}`}>
+      <svg viewBox="0 0 28 28" className="w-[62%] h-[62%]" aria-hidden="true">
+        <defs>
+          <linearGradient id="gwsGeminiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#1A73E8" />
+            <stop offset="48%" stopColor="#6366F1" />
+            <stop offset="100%" stopColor="#D946EF" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M14 2.2C14.35 8.65 19.35 13.65 25.8 14C19.35 14.35 14.35 19.35 14 25.8C13.65 19.35 8.65 14.35 2.2 14C8.65 13.65 13.65 8.65 14 2.2Z"
+          fill="url(#gwsGeminiGrad)"
+        />
+      </svg>
+    </div>
+  );
+}
+
+export function NotebookLmDockIcon({ sizeClass = 'w-11 h-11 rounded-[13px]' }) {
+  return (
+    <div className={`${sizeClass} bg-gradient-to-b from-[#1E293B] to-[#0F172A] shadow-[0_6px_14px_-3px_rgba(15,23,42,0.28),inset_0_1px_0_rgba(255,255,255,0.22)] border border-slate-700/80 flex items-center justify-center select-none`}>
+      <svg viewBox="0 0 28 28" className="w-[62%] h-[62%]" aria-hidden="true">
+        <defs>
+          <linearGradient id="gwsNblmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#6EE7B7" />
+            <stop offset="55%" stopColor="#38BDF8" />
+            <stop offset="100%" stopColor="#818CF8" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M5.5 20.5V14.5C5.5 9.8 9.3 6 14 6s8.5 3.8 8.5 8.5v6"
+          fill="none"
+          stroke="url(#gwsNblmGrad)"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+        />
+        <path
+          d="M9.2 20.5v-5.3c0-2.65 2.15-4.8 4.8-4.8s4.8 2.15 4.8 4.8v5.3"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          opacity="0.92"
+        />
+        <path
+          d="M12.8 20.5v-4.2a1.2 1.2 0 0 1 2.4 0v4.2"
+          fill="none"
+          stroke="#6EE7B7"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+        />
+      </svg>
+    </div>
+  );
+}
+
 export function LaunchpadDockIcon({ sizeClass = 'w-11 h-11 rounded-[13px]' }) {
   return (
-    <div className={`${sizeClass} bg-gradient-to-b from-slate-100 to-slate-200/90 dark:from-slate-700 dark:to-slate-800 shadow-[0_4px_12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.9)] border border-white/80 dark:border-white/15 p-2 grid grid-cols-3 gap-1 place-items-center`}>
+    <div className={`${sizeClass} bg-gradient-to-b from-white to-[#EEF3FA] dark:from-slate-700 dark:to-slate-800 shadow-[0_6px_14px_-3px_rgba(15,23,42,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] border border-slate-200/75 dark:border-white/15 p-2 grid grid-cols-3 gap-1 place-items-center`}>
       <span className="w-2 h-2 rounded-[3px] bg-sky-500" />
       <span className="w-2 h-2 rounded-[3px] bg-teal-500" />
       <span className="w-2 h-2 rounded-[3px] bg-orange-400" />
@@ -109,8 +170,8 @@ export function LaunchpadDockIcon({ sizeClass = 'w-11 h-11 rounded-[13px]' }) {
 
 export function DriveFoldersDockIcon({ sizeClass = 'w-11 h-11 rounded-[13px]' }) {
   return (
-    <div className={`${sizeClass} bg-gradient-to-b from-[#64B5F6] to-[#1E88E5] shadow-[0_4px_12px_rgba(30,136,229,0.28),inset_0_1px_1px_rgba(255,255,255,0.5)] flex items-center justify-center`}>
-      <svg viewBox="0 0 24 24" className="w-6 h-6 text-white" fill="currentColor" aria-hidden="true">
+    <div className={`${sizeClass} bg-gradient-to-b from-[#64B5F6] to-[#1E88E5] shadow-[0_6px_14px_-3px_rgba(30,136,229,0.3),inset_0_1px_1px_rgba(255,255,255,0.55)] flex items-center justify-center`}>
+      <svg viewBox="0 0 24 24" className="w-[58%] h-[58%] text-white" fill="currentColor" aria-hidden="true">
         <path d="M3.5 6.5A2.5 2.5 0 0 1 6 4h3.4a2 2 0 0 1 1.52.7l1.16 1.3H18A2.5 2.5 0 0 1 20.5 8.5v9A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-11z" />
       </svg>
     </div>

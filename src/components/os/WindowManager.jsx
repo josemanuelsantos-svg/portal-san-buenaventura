@@ -523,8 +523,8 @@ export default function WindowManager({
                   </div>
                 )}
 
-                {/* Ventanas nativas del sistema: settings, widgets, about */}
-                {['settings', 'widgets', 'about'].includes(win.type) &&
+                {/* Ventanas nativas del sistema: settings, widgets, about, ai-bridge */}
+                {['settings', 'widgets', 'about', 'ai-bridge'].includes(win.type) &&
                   renderSystemWindowContent?.(win)}
               </div>
 

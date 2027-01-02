@@ -34,6 +34,16 @@ export const GOOGLE_WORKSPACE_APPS = [
     name: 'Google Docs',
     baseUrl: 'https://docs.google.com/document/',
   },
+  {
+    id: 'gws-gemini',
+    name: 'Gemini',
+    baseUrl: 'https://gemini.google.com/app',
+  },
+  {
+    id: 'gws-notebooklm',
+    name: 'NotebookLM',
+    baseUrl: 'https://notebooklm.google.com/',
+  },
 ];
 
 export const OS_APPS_CATALOG = [
@@ -473,10 +483,54 @@ export const OS_APPS_CATALOG = [
     squircle: 'bg-gradient-to-b from-[#94A3B8] to-[#475569] text-white',
     embeddable: false,
   },
+  {
+    id: 'gemini-app',
+    name: 'Google Gemini Docente',
+    desktopLabel: 'Gemini',
+    description: 'Asistente generativo Google Workspace con protección de datos institucionales',
+    url: 'https://gemini.google.com/app',
+    domain: 'pedagogia',
+    roles: ['all'],
+    icon: 'Sparkles',
+    isGoogleWorkspace: true,
+    embeddable: false,
+    onDesktop: true,
+    desktopOrder: 13,
+  },
+  {
+    id: 'notebooklm-app',
+    name: 'Google NotebookLM',
+    desktopLabel: 'NotebookLM',
+    description: 'Cuadernos de investigación y estudio con fuentes de tu Google Drive escolar',
+    url: 'https://notebooklm.google.com/',
+    domain: 'pedagogia',
+    roles: ['all'],
+    icon: 'BookOpen',
+    isGoogleWorkspace: true,
+    embeddable: false,
+    onDesktop: true,
+    desktopOrder: 14,
+  },
 ];
 
 // Aplicaciones nativas del sistema San Buenaventura OS
 export const OS_SYSTEM_APPS = [
+  {
+    id: 'sys-ai-bridge',
+    systemType: 'ai-bridge',
+    name: 'Puente IA · Gemini & NotebookLM',
+    desktopLabel: 'Puente IA',
+    description: 'Conexión directa con tus cuadernos de NotebookLM, fuentes de Drive y prompts contextualizados para Gemini',
+    domain: 'sistema',
+    roles: ['all'],
+    shortcut: 'Alt+G',
+    icon: 'Sparkles',
+    squircle: 'bg-gradient-to-b from-[#1E3A8A] to-[#0F172A] text-white',
+    embeddable: true,
+    isSystem: true,
+    onDesktop: true,
+    desktopOrder: 15,
+  },
   {
     id: 'sys-radar',
     systemType: 'radar',

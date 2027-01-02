@@ -1331,6 +1331,109 @@ export function AiudatecaDuaWidget({ size = 'M', ctx }) {
   );
 }
 
+// 20. PUENTE DIRECTO GEMINI & NOTEBOOKLM
+export function GeminiNotebookBridgeWidget({ size = 'M', ctx }) {
+  const { osUser, activeTeacher, prefs, onOpenGoogleWorkspace, onOpenSystemWindow } = ctx;
+  const [quickPrompt, setQuickPrompt] = useState('');
+  const savedNotebooks = prefs.aiBridge?.notebooks || [];
+
+  const buildAuthUrl = (rawUrl) => {
+    try {
+      const u = new URL(rawUrl);
+      const email = osUser?.email || activeTeacher?.email || '';
+      if (email && u.hostname.endsWith('google.com')) u.searchParams.set('authuser', email);
+      return u.toString();
+    } catch {
+      return rawUrl;
+    }
+  };
+
+  const handleQuickSend = (e) => {
+    e.preventDefault();
+    if (quickPrompt.trim()) {
+      const stage = activeTeacher?.stage || osUser?.stage || 'Infantil y Primaria';
+      navigator.clipboard?.writeText(
+        `Contexto: Docente de ${stage} en Colegio San Buenaventura.\n\n${quickPrompt.trim()}`
+      );
+      setQuickPrompt('');
+    }
+    onOpenGoogleWorkspace('https://gemini.google.com/app');
+  };
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+          <h3 className="text-[12.5px] font-bold tracking-tight">Gemini & NotebookLM</h3>
+        </div>
+        <button
+          type="button"
+          onClick={() => onOpenSystemWindow('ai-bridge')}
+          className="text-[10.5px] font-semibold os-text-accent hover:underline cursor-pointer"
+        >
+          Puente IA
+        </button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-1.5">
+        <button
+          type="button"
+          onClick={() => onOpenGoogleWorkspace('https://gemini.google.com/app')}
+          className="px-2.5 py-1.5 rounded-xl os-btn-accent text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer"
+        >
+          <span>Gemini</span>
+          <ExternalLink className="w-3 h-3 opacity-80" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenGoogleWorkspace('https://notebooklm.google.com/')}
+          className="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer"
+        >
+          <span>NotebookLM</span>
+          <ExternalLink className="w-3 h-3 opacity-80" />
+        </button>
+      </div>
+
+      {size !== 'S' && (
+        <form onSubmit={handleQuickSend} className="flex items-center gap-1.5">
+          <input
+            type="text"
+            value={quickPrompt}
+            onChange={(e) => setQuickPrompt(e.target.value)}
+            placeholder="Preparar consulta para Gemini..."
+            className="flex-1 text-[11px] px-2.5 py-1.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] outline-none"
+          />
+          <button
+            type="submit"
+            title="Copiar consulta y abrir Gemini"
+            className="px-2 py-1.5 rounded-xl bg-black/[0.06] dark:bg-white/10 hover:bg-black/10 text-[10.5px] font-bold cursor-pointer"
+          >
+            ↗
+          </button>
+        </form>
+      )}
+
+      {size !== 'S' && savedNotebooks.length > 0 && (
+        <div className="space-y-1 pt-0.5">
+          {savedNotebooks.slice(0, size === 'L' ? 4 : 2).map((nb) => (
+            <a
+              key={nb.id}
+              href={buildAuthUrl(nb.url)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-black/[0.035] dark:bg-white/[0.06] hover:bg-black/[0.07] text-[11px]"
+            >
+              <span className="font-medium truncate">📓 {nb.title}</span>
+              <ExternalLink className="w-3 h-3 opacity-55 shrink-0" />
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export const WIDGET_COMPONENTS = {
   'calendar-month': CalendarMonthWidget,
   'weekly-activities': WeeklyActivitiesWidget,
@@ -1351,6 +1454,7 @@ export const WIDGET_COMPONENTS = {
   'event-countdown': EventCountdownWidget,
   'favorite-apps': FavoriteAppsWidget,
   'aiudateca-dua': AiudatecaDuaWidget,
+  'gemini-notebook-bridge': GeminiNotebookBridgeWidget,
 };
 
 export function RenderWidgetInstance({ instance, ctx, editMode = false, onRemove, onResize, onMove }) {

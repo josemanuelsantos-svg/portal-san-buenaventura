@@ -1,13 +1,14 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from './supabaseClient';
-import { OS_APPS_CATALOG } from '../data/osAppsCatalog';
+import { OS_APPS_CATALOG, OS_SYSTEM_APPS } from '../data/osAppsCatalog';
 import { applyDesignTokensToRoot, resolveSystemDark } from '../design/designTokens';
 
 export const PREFS_STORAGE_KEY = 'sb_os_prefs_v2';
-export const PREFS_SCHEMA_VERSION = 2;
+export const PREFS_SCHEMA_VERSION = 3;
 
 export function getDefaultDesktopItems() {
-  return OS_APPS_CATALOG.filter((a) => a.onDesktop)
+  return [...OS_APPS_CATALOG, ...OS_SYSTEM_APPS]
+    .filter((a) => a.onDesktop)
     .sort((a, b) => (a.desktopOrder || 99) - (b.desktopOrder || 99))
     .map((a) => ({ type: 'app', id: a.id }));
 }
@@ -17,6 +18,7 @@ export function getDefaultWidgets() {
     { instanceId: 'w-calendar-month', widgetId: 'calendar-month', size: 'M', config: {} },
     { instanceId: 'w-weekly-activities', widgetId: 'weekly-activities', size: 'M', config: {} },
     { instanceId: 'w-substitutions-general', widgetId: 'substitutions-general', size: 'M', config: {} },
+    { instanceId: 'w-gemini-notebook', widgetId: 'gemini-notebook-bridge', size: 'M', config: {} },
   ];
 }
 
@@ -45,7 +47,7 @@ export function buildDefaultPreferences() {
     },
     dock: {
       showWorkspaceApps: true,
-      pinnedAppIds: ['sys-folders', 'sys-radar', 'sys-aula', 'sys-widgets', 'sys-settings'],
+      pinnedAppIds: ['sys-ai-bridge', 'sys-folders', 'sys-radar', 'sys-aula', 'sys-widgets', 'sys-settings'],
       position: 'bottom', // 'bottom' | 'left' | 'right'
       size: 'medium', // 'small' | 'medium' | 'large'
       autoHide: false,
@@ -58,10 +60,15 @@ export function buildDefaultPreferences() {
       'dispositivos',
       'sustituciones-app',
       'aiudateca',
+      'gemini-app',
+      'notebooklm-app',
     ],
     usageCounts: {},
     recentAppIds: [],
     recentSearches: [],
+    aiBridge: {
+      notebooks: [],
+    },
     widgets: {
       active: getDefaultWidgets(),
       customWeekItems: [],
@@ -164,33 +171,69 @@ export function mergePreferencesWithDefaults(partial) {
   const defaults = buildDefaultPreferences();
   if (!partial || typeof partial !== 'object') return defaults;
 
+  const isUpgradeToV3 = (partial.schemaVersion || 2) < 3;
+
+  let desktopItems =
+    Array.isArray(partial.desktop?.items) && partial.desktop.items.length > 0
+      ? [...partial.desktop.items]
+      : defaults.desktop.items;
+
+  let dockPinned = Array.isArray(partial.dock?.pinnedAppIds)
+    ? [...partial.dock.pinnedAppIds]
+    : defaults.dock.pinnedAppIds;
+
+  let activeWidgets =
+    Array.isArray(partial.widgets?.active) && partial.widgets.active.length > 0
+      ? [...partial.widgets.active]
+      : defaults.widgets.active;
+
+  if (isUpgradeToV3) {
+    const existingDesktopIds = new Set(
+      desktopItems.flatMap((it) => (it.type === 'folder' ? it.appIds || [] : [it.id]))
+    );
+    for (const newId of ['gemini-app', 'notebooklm-app', 'sys-ai-bridge']) {
+      if (!existingDesktopIds.has(newId)) {
+        desktopItems.push({ type: 'app', id: newId });
+      }
+    }
+    if (!dockPinned.includes('sys-ai-bridge')) {
+      dockPinned = ['sys-ai-bridge', ...dockPinned];
+    }
+    if (!activeWidgets.some((w) => w.widgetId === 'gemini-notebook-bridge')) {
+      activeWidgets.push({
+        instanceId: 'w-gemini-notebook',
+        widgetId: 'gemini-notebook-bridge',
+        size: 'M',
+        config: {},
+      });
+    }
+  }
+
   return {
     ...defaults,
     ...partial,
+    schemaVersion: PREFS_SCHEMA_VERSION,
     accessibility: { ...defaults.accessibility, ...(partial.accessibility || {}) },
     notifications: { ...defaults.notifications, ...(partial.notifications || {}) },
     desktop: {
       ...defaults.desktop,
       ...(partial.desktop || {}),
-      items:
-        Array.isArray(partial.desktop?.items) && partial.desktop.items.length > 0
-          ? partial.desktop.items
-          : defaults.desktop.items,
+      items: desktopItems,
     },
     dock: {
       ...defaults.dock,
       ...(partial.dock || {}),
-      pinnedAppIds: Array.isArray(partial.dock?.pinnedAppIds)
-        ? partial.dock.pinnedAppIds
-        : defaults.dock.pinnedAppIds,
+      pinnedAppIds: dockPinned,
+    },
+    aiBridge: {
+      ...defaults.aiBridge,
+      ...(partial.aiBridge || {}),
+      notebooks: Array.isArray(partial.aiBridge?.notebooks) ? partial.aiBridge.notebooks : [],
     },
     widgets: {
       ...defaults.widgets,
       ...(partial.widgets || {}),
-      active:
-        Array.isArray(partial.widgets?.active) && partial.widgets.active.length > 0
-          ? partial.widgets.active
-          : defaults.widgets.active,
+      active: activeWidgets,
       customWeekItems: Array.isArray(partial.widgets?.customWeekItems)
         ? partial.widgets.customWeekItems
         : defaults.widgets.customWeekItems,

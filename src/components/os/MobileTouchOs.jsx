@@ -20,6 +20,8 @@ import {
   ClassroomDockIcon,
   CalendarDockIcon,
   DocsDockIcon,
+  GeminiDockIcon,
+  NotebookLmDockIcon,
   SanBuenaventuraShield,
 } from '../OsWorkspaceIcons';
 import OsAppIcon from './OsAppIcon';
@@ -127,14 +129,14 @@ export default function MobileTouchOs({
       <main className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-24 space-y-5">
         {mobileTab === 'home' && (
           <>
-            {/* Fila rápida Google Workspace */}
-            <div className="os-surface-widget p-3 flex items-center justify-around gap-2">
+            {/* Fila rápida Google Workspace + Gemini & NotebookLM */}
+            <div className="os-surface-widget p-3 flex items-center justify-between gap-2 overflow-x-auto">
               {GOOGLE_WORKSPACE_APPS.map((gws) => (
                 <button
                   key={gws.id}
                   type="button"
                   onClick={() => onOpenGoogleWorkspace(gws)}
-                  className="flex flex-col items-center gap-1"
+                  className="flex flex-col items-center gap-1 shrink-0 min-w-[46px]"
                   aria-label={gws.name}
                 >
                   {gws.id === 'gws-gmail' && <GmailDockIcon sizeClass="w-10 h-10 rounded-[12px]" />}
@@ -144,6 +146,8 @@ export default function MobileTouchOs({
                     <CalendarDockIcon dayNumber={now.getDate()} sizeClass="w-10 h-10 rounded-[12px]" />
                   )}
                   {gws.id === 'gws-docs' && <DocsDockIcon sizeClass="w-10 h-10 rounded-[12px]" />}
+                  {gws.id === 'gws-gemini' && <GeminiDockIcon sizeClass="w-10 h-10 rounded-[12px]" />}
+                  {gws.id === 'gws-notebooklm' && <NotebookLmDockIcon sizeClass="w-10 h-10 rounded-[12px]" />}
                   <span className="text-[10px] font-medium opacity-80">
                     {gws.name.replace('Google ', '')}
                   </span>
@@ -355,7 +359,7 @@ export default function MobileTouchOs({
                   )}
                 </div>
               )}
-              {['settings', 'widgets', 'about'].includes(win.type) &&
+              {['settings', 'widgets', 'about', 'ai-bridge'].includes(win.type) &&
                 renderSystemWindowContent?.(win)}
             </div>
           </div>

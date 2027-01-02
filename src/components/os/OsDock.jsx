@@ -17,6 +17,8 @@ import {
   ClassroomDockIcon,
   CalendarDockIcon,
   DocsDockIcon,
+  GeminiDockIcon,
+  NotebookLmDockIcon,
   LaunchpadDockIcon,
 } from '../OsWorkspaceIcons';
 import OsAppIcon from './OsAppIcon';
@@ -171,6 +173,8 @@ export default function OsDock({
                     <CalendarDockIcon dayNumber={now.getDate()} sizeClass={sizeCfg.box} />
                   )}
                   {gws.id === 'gws-docs' && <DocsDockIcon sizeClass={sizeCfg.box} />}
+                  {gws.id === 'gws-gemini' && <GeminiDockIcon sizeClass={sizeCfg.box} />}
+                  {gws.id === 'gws-notebooklm' && <NotebookLmDockIcon sizeClass={sizeCfg.box} />}
                 </button>
               ))}
               <div className={dividerClass} />

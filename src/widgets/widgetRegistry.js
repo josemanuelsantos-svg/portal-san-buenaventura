@@ -260,6 +260,19 @@ export const WIDGET_REGISTRY = [
     permissions: 'Acceso general',
     refreshPolicy: 'Instantáneo',
   },
+  {
+    id: 'gemini-notebook-bridge',
+    name: 'Gemini & NotebookLM',
+    icon: 'Sparkles',
+    category: 'workspace',
+    description: 'Puente directo a Gemini y a tus cuadernos fijados de NotebookLM con tu cuenta escolar.',
+    sizes: ['S', 'M', 'L'],
+    defaultSize: 'M',
+    dataSource: 'Google Workspace (?authuser) + Cuadernos sincronizados en Supabase',
+    configSchema: [],
+    permissions: 'Cuenta @sanbuenaventura.org',
+    refreshPolicy: 'En vivo',
+  },
 ];
 
 export const WIDGET_REGISTRY_BY_ID = Object.fromEntries(
